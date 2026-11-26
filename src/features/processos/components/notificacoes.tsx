@@ -64,7 +64,7 @@ export function Notificacoes() {
                variant="ghost"
                size="icon"
                className="relative size-9 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-               aria-label="Notificações"
+               aria-label={naoLidas ? `Notificações, ${naoLidas} não lidas` : "Notificações"}
             >
                <Bell className="size-4" />
                <AnimatePresence>
@@ -83,7 +83,7 @@ export function Notificacoes() {
                </AnimatePresence>
             </Button>
          </PopoverTrigger>
-         <PopoverContent align="end" className="w-[380px] p-0">
+         <PopoverContent align="end" className="w-[min(380px,calc(100vw-1rem))] p-0">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
                <p className="text-sm font-semibold">Notificações</p>
                <span className="text-[11px] text-muted-foreground">{persona.rotulo}</span>
@@ -111,7 +111,9 @@ export function Notificacoes() {
                                     nova && "bg-primary-soft/40",
                                  )}
                               >
-                                 <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", nova ? "bg-primary" : "bg-transparent")} />
+                                 <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", nova ? "bg-primary" : "bg-transparent")}>
+                                    {nova ? <span className="sr-only">Nova: </span> : null}
+                                 </span>
                                  <span className="min-w-0 flex-1">
                                     <span className="block text-sm font-medium leading-snug">
                                        {TEXTO[evento.tipo]?.(processo) ?? evento.descricao}

@@ -59,7 +59,7 @@ function Shell({
                {children ? <div className="mt-1 text-sm leading-relaxed text-muted-foreground">{children}</div> : null}
             </div>
          </div>
-         {actions ? <div className="mt-4 flex flex-wrap items-center gap-2 pl-8">{actions}</div> : null}
+         {actions ? <div className="mt-4 flex flex-wrap items-center gap-2 sm:pl-8">{actions}</div> : null}
       </motion.div>
    );
 }
@@ -133,7 +133,7 @@ export function ProximaAcao({ processo: p, onDecidir, onAbrirEmailCoordenacao, o
                   <>
                      {canDecidir ? (
                         <>
-                           <Button size="sm" className="bg-success hover:bg-success/90" onClick={() => onDecidir("APROVADO")}>
+                           <Button size="sm" onClick={() => onDecidir("APROVADO")}>
                               <ShieldCheck className="size-4" /> Aprovar
                            </Button>
                            <Button

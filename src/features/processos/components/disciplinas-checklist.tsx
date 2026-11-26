@@ -23,7 +23,7 @@ export function DisciplinasChecklist({ processo, onConcluido }: { processo: Proc
    const podeIntegrar = useCan("ava.integrar");
    const action = useProcessoAction();
    const [confirmar, setConfirmar] = useState(false);
-   const [pendente, setPendente] = useState<string | null>(null);
+   const mudanca = action.isPending ? action.variables?.action : null;
 
    const emAva = processo.status === "AGUARDANDO_AVA";
    const editavel = podeIntegrar && emAva;
@@ -32,8 +32,8 @@ export function DisciplinasChecklist({ processo, onConcluido }: { processo: Proc
    const todas = feitas === total;
 
    const toggle = (codigo: string, integrada: boolean) => {
-      setPendente(codigo);
-      action.mutate({ id: processo.id, action: { type: "disciplina", codigo, integrada } }, { onSettled: () => setPendente(null) });
+      if (!editavel || action.isPending) return;
+      action.mutate({ id: processo.id, action: { type: "disciplina", codigo, integrada } });
    };
 
    const concluir = () => {
@@ -53,10 +53,11 @@ export function DisciplinasChecklist({ processo, onConcluido }: { processo: Proc
          <div className="flex items-center gap-3">
             <Progress
                value={total ? (feitas / total) * 100 : 0}
+               aria-label="Disciplinas integradas no AVA"
                className="h-1.5 flex-1"
                indicatorClassName={todas ? "bg-success" : undefined}
             />
-            <span className="font-mono text-xs text-muted-foreground tabular">
+            <span role="status" className="font-mono text-xs text-muted-foreground tabular">
                {feitas}/{total} no AVA
             </span>
          </div>
@@ -65,29 +66,34 @@ export function DisciplinasChecklist({ processo, onConcluido }: { processo: Proc
             {processo.disciplinas.map(d => (
                <li key={d.codigo}>
                   <label
+                     aria-busy={mudanca?.type === "disciplina" && mudanca.codigo === d.codigo}
                      className={cn(
                         "flex items-center gap-3 px-3.5 py-2.5 transition-colors duration-200",
                         editavel ? "cursor-pointer hover:bg-surface" : "cursor-default",
                         d.integrada && "bg-success-soft/40",
                      )}
                   >
-                     {pendente === d.codigo ? (
-                        <Loader2 className="size-4 animate-spin text-muted-foreground" />
-                     ) : (
-                        <Checkbox checked={d.integrada} disabled={!editavel} onCheckedChange={v => toggle(d.codigo, v === true)} />
-                     )}
-                     <span className="font-mono text-[11px] text-muted-foreground tabular">{d.codigo}</span>
-                     <span className={cn("flex-1 text-sm transition-colors", d.integrada ? "text-foreground" : "text-foreground/90")}>
-                        {d.nome}
+                     <Checkbox
+                        checked={d.integrada}
+                        disabled={!editavel}
+                        aria-disabled={action.isPending || !editavel}
+                        onCheckedChange={v => toggle(d.codigo, v === true)}
+                     />
+                     <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className="font-mono text-[11px] text-muted-foreground tabular">{d.codigo}</span>
+                        <span className="text-sm">{d.nome}</span>
+                        {d.integradaEm ? (
+                           <motion.span
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              className="font-mono text-[10.5px] text-muted-foreground tabular"
+                           >
+                              {formatDateTime(d.integradaEm)}
+                           </motion.span>
+                        ) : null}
                      </span>
-                     {d.integradaEm ? (
-                        <motion.span
-                           initial={{ opacity: 0 }}
-                           animate={{ opacity: 1 }}
-                           className="font-mono text-[10.5px] text-muted-foreground tabular"
-                        >
-                           {formatDateTime(d.integradaEm)}
-                        </motion.span>
+                     {mudanca?.type === "disciplina" && mudanca.codigo === d.codigo ? (
+                        <Loader2 aria-hidden className="size-4 shrink-0 animate-spin text-muted-foreground" />
                      ) : null}
                   </label>
                </li>

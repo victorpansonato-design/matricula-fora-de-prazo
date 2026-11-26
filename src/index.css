@@ -274,6 +274,14 @@
    .tabular {
       font-variant-numeric: tabular-nums;
    }
+
+   /* Faixas roláveis (abas): rolam por toque/trackpad sem a barra grossa. */
+   .scrollbar-none {
+      scrollbar-width: none;
+   }
+   .scrollbar-none::-webkit-scrollbar {
+      display: none;
+   }
 }
 
 /* Sonner Toast Overrides */

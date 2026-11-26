@@ -137,7 +137,7 @@ function JanelaAtual({ entradas }: { entradas: Entrada[] }) {
 }
 
 export function Painel() {
-   const { data, isLoading, isError } = useProcessosVisiveis();
+   const { data, isLoading, isError, refetch } = useProcessosVisiveis();
    const { data: entradas } = useEntradas();
    const navigate = useNavigate();
    const sheet = useProcessoSheet();
@@ -224,6 +224,7 @@ export function Painel() {
          <AsyncState
             isLoading={isLoading}
             isError={isError}
+            onRetry={refetch}
             isEmpty={processos.length === 0}
             loading={
                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">

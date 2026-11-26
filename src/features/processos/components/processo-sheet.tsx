@@ -1,4 +1,3 @@
-import { AsyncState } from "@/components/ui/async-state";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -30,40 +29,64 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { useCan } from "@/stores/perfil.store";
 import { Copy, FileX2, FolderCheck, Loader2, Mail, MoreHorizontal, Phone, XCircle } from "lucide-react";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 /** Detalhe do processo em painel lateral. Abre em qualquer tela via `?id=<protocolo>`. */
 export function ProcessoSheet() {
    const { id, close } = useProcessoSheet();
-   const { data: processo, isLoading, isError } = useProcesso(id);
+   const { data: processo, isLoading, isFetching, refetch } = useProcesso(id);
+   const acionador = useRef<HTMLElement | null>(null);
 
    return (
       <Sheet open={!!id} onOpenChange={open => !open && close()}>
-         <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-[760px]">
-            <AsyncState
-               isLoading={isLoading && !processo}
-               isError={isError}
-               loading={
-                  <div className="space-y-4 p-6">
-                     <Skeleton className="h-5 w-40" />
-                     <Skeleton className="h-8 w-80" />
-                     <Skeleton className="h-16 w-full" />
-                     <Skeleton className="h-28 w-full" />
-                     <Skeleton className="h-64 w-full" />
-                  </div>
-               }
-               error={
-                  <div className="p-6">
-                     <SheetHeader className="sr-only">
-                        <SheetTitle>Processo não encontrado</SheetTitle>
-                     </SheetHeader>
-                     <EmptyState tone="error" icon={FileX2} title="Processo não encontrado" hint={`Não localizamos o protocolo ${id}.`} />
-                  </div>
-               }
-            >
-               {processo ? <ProcessoDetalhe processo={processo} /> : null}
-            </AsyncState>
+         <SheetContent
+            side="right"
+            className="w-full gap-0 overflow-y-auto p-0 sm:max-w-[760px]"
+            onOpenAutoFocus={() => {
+               acionador.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            }}
+            onCloseAutoFocus={event => {
+               event.preventDefault();
+               const origem = acionador.current;
+               if (origem?.isConnected && origem !== document.body && origem.getClientRects().length) origem.focus();
+               else (document.getElementById("busca-processos") ?? document.querySelector("main[tabindex]"))?.focus();
+            }}
+         >
+            {processo ? (
+               <ProcessoDetalhe key={processo.id} processo={processo} />
+            ) : (
+               <>
+                  <SheetHeader className="sr-only">
+                     <SheetTitle>Detalhes do processo</SheetTitle>
+                     <SheetDescription>Consulta pelo protocolo {id}.</SheetDescription>
+                  </SheetHeader>
+                  {isLoading ? (
+                     <div className="space-y-4 p-6" role="status">
+                        <span className="sr-only">Carregando processo</span>
+                        <Skeleton className="h-5 w-40" />
+                        <Skeleton className="h-8 w-4/5 max-w-80" />
+                        <Skeleton className="h-16 w-full" />
+                        <Skeleton className="h-28 w-full" />
+                        <Skeleton className="h-64 w-full" />
+                     </div>
+                  ) : (
+                     <div className="p-6">
+                        <EmptyState
+                           tone="error"
+                           icon={FileX2}
+                           title="Não foi possível abrir o processo"
+                           hint={`Confira o protocolo ${id} e tente novamente.`}
+                           actions={
+                              <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
+                                 {isFetching ? "Carregando…" : "Tentar novamente"}
+                              </Button>
+                           }
+                        />
+                     </div>
+                  )}
+               </>
+            )}
          </SheetContent>
       </Sheet>
    );
@@ -80,6 +103,7 @@ function Dado({ label, children, mono }: { label: string; children: React.ReactN
 
 function ProcessoDetalhe({ processo: p }: { processo: Processo }) {
    const [tab, setTab] = useState("resumo");
+   const disciplinasTab = useRef<HTMLButtonElement>(null);
    const [decidir, setDecidir] = useState<"APROVADO" | "NEGADO" | null>(null);
    const [emailCoord, setEmailCoord] = useState(false);
    const [cancelar, setCancelar] = useState(false);
@@ -123,29 +147,37 @@ function ProcessoDetalhe({ processo: p }: { processo: Processo }) {
             </div>
          </SheetHeader>
 
-         <div className="space-y-5 px-6 py-5">
+         <div className="space-y-5 px-4 py-5 sm:px-6">
             <ProximaAcao
                processo={p}
                onDecidir={setDecidir}
                onAbrirEmailCoordenacao={() => setEmailCoord(true)}
-               onIrParaDisciplinas={() => setTab("disciplinas")}
+               onIrParaDisciplinas={() => {
+                  setTab("disciplinas");
+                  disciplinasTab.current?.focus();
+               }}
             />
 
             <Tabs value={tab} onValueChange={setTab} className="gap-4">
-               <div className="flex items-center justify-between gap-2">
-                  <TabsList className="h-9">
+               <div className="flex min-w-0 items-start justify-between gap-2 sm:items-center">
+                  <TabsList
+                     aria-label="Detalhes do processo"
+                     className="grid h-auto min-w-0 flex-1 grid-cols-2 sm:h-9 sm:flex-none sm:inline-flex"
+                  >
                      <TabsTrigger value="resumo">Resumo</TabsTrigger>
                      <TabsTrigger value="declaracao">Declaração</TabsTrigger>
                      <TabsTrigger value="historico">Histórico</TabsTrigger>
                      <TabsTrigger value="comunicacoes">
                         E-mails e push <span className="font-mono text-[10px] text-muted-foreground">{p.envios.length}</span>
                      </TabsTrigger>
-                     <TabsTrigger value="disciplinas">Disciplinas</TabsTrigger>
+                     <TabsTrigger ref={disciplinasTab} value="disciplinas">
+                        Disciplinas
+                     </TabsTrigger>
                   </TabsList>
                   {ativo && canCancelar ? (
                      <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                           <Button variant="ghost" size="icon" className="size-8" aria-label="Mais ações">
+                           <Button variant="ghost" size="icon" className="size-9 shrink-0" aria-label="Mais ações">
                               <MoreHorizontal className="size-4" />
                            </Button>
                         </DropdownMenuTrigger>

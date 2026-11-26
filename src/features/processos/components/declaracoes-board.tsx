@@ -29,7 +29,7 @@ const ABAS: { value: Aba; label: string; filtro: (p: Processo) => boolean }[] = 
 
 /** Controle documental da Secretaria Acadêmica sobre as declarações de ciência. */
 export function DeclaracoesBoard() {
-   const { data, isLoading, isError } = useProcessosVisiveis();
+   const { data, isLoading, isError, refetch } = useProcessosVisiveis();
    const [aba, setAba] = useState<Aba>("conferir");
    const action = useProcessoAction();
    const sheet = useProcessoSheet();
@@ -75,6 +75,7 @@ export function DeclaracoesBoard() {
          <AsyncState
             isLoading={isLoading}
             isError={isError}
+            onRetry={refetch}
             isEmpty={lista.length === 0}
             className="min-h-60"
             loading={<Skeleton className="h-72 w-full rounded-xl" />}

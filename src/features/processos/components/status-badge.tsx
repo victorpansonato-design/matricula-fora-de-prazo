@@ -3,7 +3,7 @@ import { ORIGEM_LABEL, STATUS_META, TIPO_META } from "@/features/processos/lib/c
 import { formatHoras, slaDoProcesso } from "@/features/processos/lib/processo.utils";
 import type { Origem, Processo, Status, TipoProcesso } from "@/features/processos/types/processo.schema";
 import { cn } from "@/lib/utils";
-import { AppWindow, Building2, Clock, GraduationCap, MonitorSmartphone, Smartphone } from "lucide-react";
+import { AlertTriangle, AppWindow, Building2, Clock, GraduationCap, MonitorSmartphone, Smartphone } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 export function StatusBadge({ status, size = "md", className }: { status: Status; size?: "sm" | "md"; className?: string }) {
@@ -60,9 +60,17 @@ export function SlaTag({ processo, compact = false }: { processo: Processo; comp
          )}
          title={`SLA da etapa: ${sla.limite} h`}
       >
-         <Clock className="size-3" />
-         {formatHoras(sla.horas)}
-         {!compact && sla.vencido ? <span className="font-sans font-medium">· SLA vencido</span> : null}
+         {/* Vencido muda também o ícone: a informação não depende só da cor. */}
+         {sla.vencido ? <AlertTriangle className="size-3" aria-hidden /> : <Clock className="size-3" aria-hidden />}
+         <span className="sr-only">Tempo nesta etapa: </span>
+         <span className="whitespace-nowrap">{formatHoras(sla.horas)}</span>
+         {sla.vencido ? (
+            compact ? (
+               <span className="sr-only">, SLA de {sla.limite} h vencido</span>
+            ) : (
+               <span className="whitespace-nowrap font-sans font-medium">· SLA vencido</span>
+            )
+         ) : null}
       </span>
    );
 }

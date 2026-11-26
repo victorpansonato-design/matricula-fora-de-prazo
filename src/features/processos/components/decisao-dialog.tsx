@@ -7,7 +7,7 @@ import { DecisaoSchema, type Decisao, type Processo } from "@/features/processos
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, ShieldCheck, ShieldX } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { useForm } from "react-hook-form";
 
 interface Props {
@@ -19,7 +19,9 @@ interface Props {
 /** Decisão da coordenação pelo sistema (o mesmo efeito do botão do e-mail). */
 export function DecisaoDialog({ processo, decisao, onOpenChange }: Props) {
    const action = useProcessoAction();
+   const motivoId = useId();
    const form = useForm<Decisao>({ resolver: zodResolver(DecisaoSchema), defaultValues: { decisao, motivo: "" } });
+   const erroMotivo = form.formState.errors.motivo;
 
    useEffect(() => {
       form.reset({ decisao, motivo: "" });
@@ -57,11 +59,14 @@ export function DecisaoDialog({ processo, decisao, onOpenChange }: Props) {
                </DialogHeader>
 
                <div className="grid gap-2">
-                  <FieldLabel htmlFor="motivo" required={!aprovar}>
+                  <FieldLabel htmlFor={motivoId} required={!aprovar}>
                      {aprovar ? "Observação (opcional)" : "Motivo da negativa"}
                   </FieldLabel>
                   <Textarea
-                     id="motivo"
+                     id={motivoId}
+                     aria-required={!aprovar}
+                     aria-invalid={erroMotivo ? true : undefined}
+                     aria-describedby={erroMotivo ? `${motivoId}-erro ${motivoId}-aviso` : `${motivoId}-aviso`}
                      rows={4}
                      placeholder={
                         aprovar
@@ -71,18 +76,20 @@ export function DecisaoDialog({ processo, decisao, onOpenChange }: Props) {
                      {...form.register("motivo")}
                   />
                   <AnimatePresence initial={false}>
-                     {form.formState.errors.motivo ? (
+                     {erroMotivo ? (
                         <motion.p
+                           id={`${motivoId}-erro`}
+                           role="alert"
                            initial={{ opacity: 0, height: 0 }}
                            animate={{ opacity: 1, height: "auto" }}
                            exit={{ opacity: 0, height: 0 }}
                            className="text-xs text-destructive"
                         >
-                           {form.formState.errors.motivo.message}
+                           {erroMotivo.message}
                         </motion.p>
                      ) : null}
                   </AnimatePresence>
-                  <p className="text-xs text-muted-foreground">
+                  <p id={`${motivoId}-aviso`} className="text-xs text-muted-foreground">
                      {aprovar
                         ? `${processo?.responsavel.nome} recebe o aviso para efetivar e o aluno é informado por e-mail e push.`
                         : "O aluno e o responsável recebem este texto por e-mail. O processo é encerrado."}
@@ -97,7 +104,7 @@ export function DecisaoDialog({ processo, decisao, onOpenChange }: Props) {
                      type="submit"
                      variant={aprovar ? "default" : "destructive"}
                      disabled={action.isPending}
-                     className={aprovar ? "bg-success hover:bg-success/90" : undefined}
+                     className={aprovar ? undefined : "dark:text-primary-foreground"}
                   >
                      {action.isPending ? (
                         <Loader2 className="size-4 animate-spin" />

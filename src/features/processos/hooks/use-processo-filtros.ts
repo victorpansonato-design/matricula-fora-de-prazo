@@ -1,5 +1,4 @@
 import type { ProcessoFiltros } from "@/features/processos/types/processo.schema";
-import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
 import { usePersona } from "@/stores/perfil.store";
 import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -41,26 +40,23 @@ export function useProcessoFiltros() {
       [setParams],
    );
 
-   const setBusca = useDebouncedCallback((busca: string) => set({ busca }), 250);
-
    const limpar = useCallback(
       () =>
          setParams(
             prev => {
-               const next = new URLSearchParams();
-               const id = prev.get("id");
-               if (id) next.set("id", id);
+               const next = new URLSearchParams(prev);
+               for (const key of ["busca", "tipo", "modalidade", "entrada", "meus"]) next.delete(key);
+               if (meusPadrao) next.set("meus", "0");
                return next;
             },
             { replace: true },
          ),
-      [setParams],
+      [meusPadrao, setParams],
    );
 
    return {
       filtros,
       set,
-      setBusca,
       limpar,
       podeFiltrarMeus:
          persona.perfil !== "ADMIN" && persona.perfil !== "SUPORTE" && persona.perfil !== "COORDENACAO" && persona.perfil !== "AVA",

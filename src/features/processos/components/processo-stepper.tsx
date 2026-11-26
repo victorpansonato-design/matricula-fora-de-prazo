@@ -3,7 +3,7 @@ import type { Processo } from "@/features/processos/types/processo.schema";
 import { formatDayMonth } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Check, X } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 function dataDaEtapa(p: Processo, index: number): string | null {
    switch (index) {
@@ -36,6 +36,7 @@ export function ProcessoStepper({ processo, dense = false }: { processo: Process
    const interrompido = meta.etapa === -1;
    const atual = interrompido ? etapaInterrompida(processo) : meta.etapa;
    const concluido = processo.status === "CONCLUIDO";
+   const reduzir = useReducedMotion();
 
    return (
       <ol className="grid grid-cols-5 gap-1" aria-label="Etapas do processo">
@@ -45,9 +46,22 @@ export function ProcessoStepper({ processo, dense = false }: { processo: Process
             const falhou = interrompido && i === atual;
             const data = feita ? dataDaEtapa(processo, i) : null;
 
+            const estado = feita
+               ? "concluída"
+               : falhou
+                 ? processo.status === "NEGADO"
+                    ? "negada"
+                    : "interrompida"
+                 : corrente
+                   ? "etapa atual"
+                   : "pendente";
+
             return (
-               <li key={etapa.key} className="flex min-w-0 flex-col gap-2">
-                  <div className="flex items-center gap-1">
+               <li key={etapa.key} className="flex min-w-0 flex-col gap-2" aria-current={corrente ? "step" : undefined}>
+                  <span className="sr-only">
+                     {i + 1}. {etapa.label}: {estado}
+                  </span>
+                  <div className="flex items-center gap-1" aria-hidden>
                      <motion.span
                         initial={false}
                         animate={{ scale: corrente ? 1 : 0.92 }}
@@ -71,7 +85,7 @@ export function ProcessoStepper({ processo, dense = false }: { processo: Process
                         ) : (
                            <span className={cn("font-mono font-semibold", dense ? "text-[9px]" : "text-[10px]")}>{i + 1}</span>
                         )}
-                        {corrente && !falhou ? (
+                        {corrente && !falhou && !reduzir ? (
                            <motion.span
                               className="absolute inset-0 rounded-full border border-primary"
                               initial={{ opacity: 0.6, scale: 1 }}
@@ -93,7 +107,7 @@ export function ProcessoStepper({ processo, dense = false }: { processo: Process
                      ) : null}
                   </div>
                   {!dense ? (
-                     <div className="min-w-0 pr-1">
+                     <div className="min-w-0 pr-1" aria-hidden>
                         <p className={cn("truncate text-xs font-medium", corrente || feita ? "text-foreground" : "text-muted-foreground")}>
                            {etapa.label}
                         </p>

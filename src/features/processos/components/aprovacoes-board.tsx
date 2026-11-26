@@ -20,7 +20,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 
 export function AprovacoesBoard() {
-   const { data, isLoading, isError } = useProcessosVisiveis();
+   const { data, isLoading, isError, refetch } = useProcessosVisiveis();
    const canDecidir = useCan("processo.decidir");
    const sheet = useProcessoSheet();
    const [decisao, setDecisao] = useState<{ processo: Processo; decisao: "APROVADO" | "NEGADO" } | null>(null);
@@ -59,6 +59,7 @@ export function AprovacoesBoard() {
             <AsyncState
                isLoading={isLoading}
                isError={isError}
+               onRetry={refetch}
                isEmpty={pendentes.length === 0}
                loading={
                   <div className="grid gap-3 lg:grid-cols-2">
@@ -92,17 +93,18 @@ export function AprovacoesBoard() {
                                  sla.vencido ? "border-destructive/40" : "border-border",
                               )}
                            >
-                              <div className="flex items-start justify-between gap-3">
+                              {/* No celular o SLA desce para a linha de baixo: o nome do aluno nunca é cortado. */}
+                              <div className="flex flex-col-reverse items-start gap-1 sm:flex-row sm:justify-between sm:gap-3">
                                  <div className="min-w-0">
                                     <p className="font-mono text-xs text-primary tabular">{p.aluno.ra} - MATRÍCULA FORA DE PRAZO</p>
-                                    <h3 className="mt-1 truncate text-[15px] font-semibold">{p.aluno.nome}</h3>
+                                    <h3 className="mt-1 text-[15px] font-semibold leading-snug [overflow-wrap:anywhere]">{p.aluno.nome}</h3>
                                  </div>
                                  <SlaTag processo={p} />
                               </div>
                               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
                                  <div className="col-span-2">
                                     <dt className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Curso</dt>
-                                    <dd className="truncate">{p.curso}</dd>
+                                    <dd className="leading-snug">{p.curso}</dd>
                                  </div>
                                  <div>
                                     <dt className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Série · modalidade</dt>
@@ -139,6 +141,7 @@ export function AprovacoesBoard() {
                                           size="sm"
                                           className="flex-1 bg-success hover:bg-success/90"
                                           onClick={() => setDecisao({ processo: p, decisao: "APROVADO" })}
+                                          aria-label={`Aprovar ${p.aluno.nome}`}
                                        >
                                           <ShieldCheck className="size-4" /> Aprovar
                                        </Button>
@@ -147,6 +150,7 @@ export function AprovacoesBoard() {
                                           variant="outline"
                                           className="flex-1 border-destructive/40 text-destructive hover:bg-destructive-soft hover:text-destructive"
                                           onClick={() => setDecisao({ processo: p, decisao: "NEGADO" })}
+                                          aria-label={`Negar ${p.aluno.nome}`}
                                        >
                                           <ShieldX className="size-4" /> Negar
                                        </Button>

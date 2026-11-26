@@ -89,7 +89,7 @@ export function useProcessoAction() {
    });
 }
 
-export function useAbrirProcesso() {
+export function useAbrirProcesso({ erroInline = false } = {}) {
    const queryClient = useQueryClient();
    const persona = usePersona();
    return useMutation({
@@ -97,9 +97,9 @@ export function useAbrirProcesso() {
       onSuccess: processo => {
          queryClient.setQueryData<Processo[]>(processoKeys.list(), old => (old ? [processo, ...old] : old));
          queryClient.invalidateQueries({ queryKey: processoKeys.list() });
-         toast.success(`Processo ${processo.id} aberto`, { description: "Declaração enviada ao aluno por e-mail e push." });
+         toast.success(`Processo ${processo.id} aberto`, { description: "Envio da declaração registrado na simulação." });
       },
-      onError: error => handleApiError({ error, title: "Não foi possível abrir o processo" }),
+      onError: erroInline ? undefined : error => handleApiError({ error, title: "Não foi possível abrir o processo" }),
    });
 }
 

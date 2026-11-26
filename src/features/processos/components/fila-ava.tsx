@@ -14,13 +14,24 @@ import { formatDateTime, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, ExternalLink, GraduationCap, PartyPopper } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 /** Fila da Integração AVA: alunos efetivados aguardando inclusão manual nas disciplinas. */
 export function FilaAva() {
-   const { data, isLoading, isError } = useProcessosVisiveis();
+   const { data, isLoading, isError, refetch } = useProcessosVisiveis();
    const sheet = useProcessoSheet();
    const [selecionado, setSelecionado] = useState<string | null>(null);
+   const detalheRef = useRef<HTMLDivElement>(null);
+
+   /** Abaixo de `lg` o detalhe fica embaixo da fila: leva a pessoa até ele. */
+   const selecionar = (id: string) => {
+      setSelecionado(id);
+      const detalhe = detalheRef.current;
+      if (!detalhe || window.matchMedia("(min-width: 1024px)").matches) return;
+      const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      detalhe.focus({ preventScroll: true });
+      detalhe.scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "start" });
+   };
 
    const fila = useMemo(
       () =>
@@ -41,6 +52,7 @@ export function FilaAva() {
       <AsyncState
          isLoading={isLoading}
          isError={isError}
+         onRetry={refetch}
          isEmpty={fila.length === 0}
          className="min-h-80"
          loading={
@@ -61,7 +73,7 @@ export function FilaAva() {
             />
          }
       >
-         <div className="grid items-start gap-5 lg:grid-cols-[360px_1fr]">
+         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[360px_1fr]">
             <div className="space-y-3">
                <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>{fila.length} na fila · mais antigo primeiro</span>
@@ -87,7 +99,8 @@ export function FilaAva() {
                            >
                               <button
                                  type="button"
-                                 onClick={() => setSelecionado(p.id)}
+                                 aria-current={ativo ? "true" : undefined}
+                                 onClick={() => selecionar(p.id)}
                                  className={cn(
                                     "relative w-full cursor-pointer rounded-xl border bg-card px-4 py-3 text-left transition-colors",
                                     ativo ? "border-primary/50 shadow-card" : "border-border hover:border-border-strong hover:bg-surface",
@@ -128,57 +141,64 @@ export function FilaAva() {
                </ul>
             </div>
 
-            <AnimatePresence mode="wait">
-               {atual ? (
-                  <motion.section
-                     key={atual.id}
-                     initial={{ opacity: 0, y: 8 }}
-                     animate={{ opacity: 1, y: 0 }}
-                     exit={{ opacity: 0, y: -6 }}
-                     transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                     className="rounded-xl border border-border bg-card p-6 shadow-card"
-                  >
-                     <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div className="min-w-0">
-                           <p className="font-mono text-xs text-muted-foreground tabular">
-                              RA {atual.aluno.ra} · {atual.id}
+            <div
+               ref={detalheRef}
+               tabIndex={-1}
+               aria-label="Disciplinas do aluno selecionado"
+               className="min-w-0 scroll-mt-4 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+               <AnimatePresence mode="wait">
+                  {atual ? (
+                     <motion.section
+                        key={atual.id}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                        className="rounded-xl border border-border bg-card p-6 shadow-card"
+                     >
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                           <div className="min-w-0">
+                              <p className="font-mono text-xs text-muted-foreground tabular">
+                                 RA {atual.aluno.ra} · {atual.id}
+                              </p>
+                              <h2 className="mt-1 font-display text-xl font-medium">{atual.aluno.nome}</h2>
+                              <p className="mt-1 text-sm text-muted-foreground">
+                                 {atual.curso} · {atual.serie} · {MODALIDADE_LABEL[atual.modalidade]} · {atual.unidade}
+                              </p>
+                           </div>
+                           <Button variant="outline" size="sm" onClick={() => sheet.open(atual.id)}>
+                              <ExternalLink className="size-4" /> Processo completo
+                           </Button>
+                        </div>
+
+                        <div className="mt-4 grid gap-3 rounded-lg bg-surface px-4 py-3 text-xs text-muted-foreground sm:grid-cols-3">
+                           <p>
+                              <span className="block text-[10.5px] uppercase tracking-[0.06em]">Tipo</span>
+                              <span className="text-sm text-foreground">{TIPO_META[atual.tipo].label}</span>
                            </p>
-                           <h2 className="mt-1 font-display text-xl font-medium">{atual.aluno.nome}</h2>
-                           <p className="mt-1 text-sm text-muted-foreground">
-                              {atual.curso} · {atual.serie} · {MODALIDADE_LABEL[atual.modalidade]} · {atual.unidade}
+                           <p>
+                              <span className="block text-[10.5px] uppercase tracking-[0.06em]">Efetivado por</span>
+                              <span className="text-sm text-foreground">{atual.efetivacao?.por}</span>
+                           </p>
+                           <p>
+                              <span className="block text-[10.5px] uppercase tracking-[0.06em]">Na fila desde</span>
+                              <span className="font-mono text-sm text-foreground tabular" title={formatRelative(atual.ava.recebidoEm)}>
+                                 {formatDateTime(atual.ava.recebidoEm)}
+                              </span>
                            </p>
                         </div>
-                        <Button variant="outline" size="sm" onClick={() => sheet.open(atual.id)}>
-                           <ExternalLink className="size-4" /> Processo completo
-                        </Button>
-                     </div>
 
-                     <div className="mt-4 grid gap-3 rounded-lg bg-surface px-4 py-3 text-xs text-muted-foreground sm:grid-cols-3">
-                        <p>
-                           <span className="block text-[10.5px] uppercase tracking-[0.06em]">Tipo</span>
-                           <span className="text-sm text-foreground">{TIPO_META[atual.tipo].label}</span>
-                        </p>
-                        <p>
-                           <span className="block text-[10.5px] uppercase tracking-[0.06em]">Efetivado por</span>
-                           <span className="text-sm text-foreground">{atual.efetivacao?.por}</span>
-                        </p>
-                        <p>
-                           <span className="block text-[10.5px] uppercase tracking-[0.06em]">Na fila desde</span>
-                           <span className="font-mono text-sm text-foreground tabular" title={formatRelative(atual.ava.recebidoEm)}>
-                              {formatDateTime(atual.ava.recebidoEm)}
-                           </span>
-                        </p>
-                     </div>
-
-                     <div className="mt-6">
-                        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                           <GraduationCap className="size-4 text-primary" /> Disciplinas para incluir no AVA
-                        </h3>
-                        <DisciplinasChecklist processo={atual} onConcluido={() => setSelecionado(null)} />
-                     </div>
-                  </motion.section>
-               ) : null}
-            </AnimatePresence>
+                        <div className="mt-6">
+                           <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
+                              <GraduationCap className="size-4 text-primary" /> Disciplinas para incluir no AVA
+                           </h3>
+                           <DisciplinasChecklist processo={atual} onConcluido={() => setSelecionado(null)} />
+                        </div>
+                     </motion.section>
+                  ) : null}
+               </AnimatePresence>
+            </div>
          </div>
 
          {liberadosHoje.length ? (

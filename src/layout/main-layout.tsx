@@ -25,7 +25,10 @@ export default function MainLayout() {
          <SidebarProvider className="h-svh overflow-hidden">
             <AppSidebar />
 
-            <SidebarInset className="overflow-hidden bg-canvas text-canvas-foreground md:border md:border-border md:peer-data-[variant=inset]:shadow-elevated">
+            <SidebarInset
+               tabIndex={-1}
+               className="overflow-hidden bg-canvas text-canvas-foreground md:border md:border-border md:peer-data-[variant=inset]:shadow-elevated"
+            >
                <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-5">
                   <SidebarTrigger className="-ml-1 cursor-pointer text-muted-foreground hover:text-foreground" />
                   <div className="h-5 w-px bg-border" aria-hidden />

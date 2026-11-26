@@ -12,6 +12,6 @@ export function useProcesso(id: string | null) {
       queryFn: () => processoService.get(id ?? ""),
       enabled: !!id,
       // Mantém o conteúdo durante a animação de fechamento do painel.
-      placeholderData: keepPreviousData,
+      placeholderData: id ? undefined : keepPreviousData,
    });
 }

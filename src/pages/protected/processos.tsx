@@ -3,7 +3,6 @@ import { PageHeader } from "@/components/ui/page-header";
 import { NovoProcessoSheet, ProcessosLista } from "@/features/processos";
 import { useCan, usePersona } from "@/stores/perfil.store";
 import { Plus } from "lucide-react";
-import { useState } from "react";
 
 const DESCRICAO: Record<string, string> = {
    CAPTACAO: "Matrículas de calouros fora de prazo. Você é avisada quando a coordenação aprova para efetivar no Sistema de Matrículas.",
@@ -16,26 +15,26 @@ const DESCRICAO: Record<string, string> = {
 export default function ProcessosPage() {
    const persona = usePersona();
    const canIniciar = useCan("processo.iniciar");
-   const [novo, setNovo] = useState(false);
 
    return (
-      <div className="space-y-8">
+      <div className="space-y-5 md:space-y-7">
          <PageHeader
-            eyebrow="Operação"
             title="Processos"
-            description={
-               DESCRICAO[persona.perfil] ?? "Matrículas e rematrículas fora de prazo, da assinatura da declaração à liberação do AVA."
-            }
+            stackActions
+            description={DESCRICAO[persona.perfil] ?? "Acompanhe matrículas e rematrículas fora de prazo."}
             actions={
                canIniciar ? (
-                  <Button onClick={() => setNovo(true)}>
-                     <Plus className="size-4" /> Abrir processo
-                  </Button>
+                  <NovoProcessoSheet
+                     trigger={
+                        <Button className="gap-2 [&_svg]:size-4">
+                           <Plus data-icon="inline-start" /> Abrir processo
+                        </Button>
+                     }
+                  />
                ) : null
             }
          />
          <ProcessosLista />
-         {canIniciar ? <NovoProcessoSheet open={novo} onOpenChange={setNovo} /> : null}
       </div>
    );
 }

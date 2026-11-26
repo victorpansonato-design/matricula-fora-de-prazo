@@ -8,18 +8,19 @@ export interface PageHeaderProps
   description?: React.ReactNode;
   /** Ação(ões) alinhadas à direita do título (ex.: botões). */
   actions?: React.ReactNode;
+  stackActions?: boolean;
   /** Metadados secundários abaixo da descrição. */
   meta?: React.ReactNode;
 }
 
 const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
-  ({ title, eyebrow, description, actions, meta, className, ...props }, ref) => (
+  ({ title, eyebrow, description, actions, stackActions, meta, className, ...props }, ref) => (
     <header
       ref={ref}
       className={cn("border-b border-border pb-6 pt-2", className)}
       {...props}
     >
-      <div className="flex items-end justify-between gap-6">
+      <div className={cn("flex items-end justify-between gap-6", stackActions && "max-sm:flex-col max-sm:items-start max-sm:gap-3")}>
         <div className="min-w-0 flex-1">
           {eyebrow ? (
             <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">

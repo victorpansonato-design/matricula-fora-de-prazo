@@ -41,7 +41,7 @@ export const processoService = {
       const existente = processos.get(
          p => p.aluno.ra === input.ra && p.entradaId === input.entrada.id && !["NEGADO", "CANCELADO"].includes(p.status),
       );
-      if (existente) throw new Error(`Já existe o processo ${existente.id} em andamento para o RA ${input.ra} nesta entrada.`);
+      if (existente) throw new Error(`Já existe o processo ${existente.id} para o RA ${input.ra} nesta entrada.`);
       const processo = T.abrir(input, { at: nowIso(), ator });
       return ProcessoSchema.parse(processos.upsert(processo, p => p.id));
    },

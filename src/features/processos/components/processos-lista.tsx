@@ -2,7 +2,7 @@ import { AsyncState } from "@/components/ui/async-state";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SearchInput } from "@/components/ui/search-input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -17,9 +17,9 @@ import { matchBusca } from "@/features/processos/lib/processo.utils";
 import type { Processo, Status } from "@/features/processos/types/processo.schema";
 import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { FolderSearch, RotateCcw } from "lucide-react";
+import { ChevronRight, FolderSearch, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 
 type StatusTab = { value: Status | "ATIVOS" | "TODOS" | "ENCERRADOS"; label: string; match: (p: Processo) => boolean };
 
@@ -35,10 +35,12 @@ const TABS: StatusTab[] = [
 ];
 
 export function ProcessosLista() {
-   const { data, isLoading, isError, persona } = useProcessosVisiveis();
+   const { data, isLoading, isError, isFetching, refetch, persona } = useProcessosVisiveis();
    const { data: entradas } = useEntradas();
-   const { filtros, set, setBusca, limpar, podeFiltrarMeus } = useProcessoFiltros();
+   const { filtros, set, limpar, podeFiltrarMeus } = useProcessoFiltros();
    const sheet = useProcessoSheet();
+   const [mostrarFiltros, setMostrarFiltros] = useState(false);
+   const campoBusca = useRef<HTMLInputElement>(null);
 
    const base = useMemo(
       () =>
@@ -55,23 +57,139 @@ export function ProcessosLista() {
 
    const tabAtiva = TABS.find(t => t.value === filtros.status) ?? TABS[0]!;
    const lista = useMemo(() => base.filter(tabAtiva.match), [base, tabAtiva]);
-   const filtrado = filtros.busca || filtros.tipo !== "TODOS" || filtros.modalidade !== "TODAS" || filtros.entrada !== "TODAS";
+   const filtrosAvancados = [
+      filtros.tipo !== "TODOS",
+      filtros.modalidade !== "TODAS",
+      filtros.entrada !== "TODAS",
+      podeFiltrarMeus && filtros.meus,
+   ].filter(Boolean).length;
+   const filtrado = Boolean(filtros.busca || filtrosAvancados);
+   const temEmOutrasEtapas = lista.length === 0 && base.length > 0;
+   const etapas = useMemo(() => TABS.map(tab => ({ ...tab, count: base.filter(tab.match).length })), [base]);
+
+   const limparFiltros = () => {
+      limpar();
+      campoBusca.current?.focus();
+   };
 
    return (
-      <div className="space-y-4">
-         {/* Abas de etapa com contagem */}
-         <div className="-mx-1 overflow-x-auto px-1 pb-1">
-            <div className="inline-flex min-w-full items-center gap-1 border-b border-border">
-               {TABS.map(tab => {
+      <div className="flex min-w-0 flex-col gap-3">
+         <div className="flex flex-wrap items-center gap-2">
+            <SearchInput
+               ref={campoBusca}
+               id="busca-processos"
+               aria-label="Buscar processos por RA, nome, protocolo ou curso"
+               placeholder="RA, nome, protocolo ou curso"
+               value={filtros.busca}
+               onChange={e => set({ busca: e.target.value })}
+               containerClassName="w-full max-w-none sm:max-w-xs"
+            />
+            <div className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
+               <Select value={tabAtiva.value} onValueChange={status => set({ status })}>
+                  <SelectTrigger aria-label="Etapa do processo" className="min-h-10 w-full min-w-0 bg-card">
+                     <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                     <SelectGroup>
+                        {etapas.map(tab => (
+                           <SelectItem key={tab.value} value={tab.value}>
+                              {tab.label} ({tab.count})
+                           </SelectItem>
+                        ))}
+                     </SelectGroup>
+                  </SelectContent>
+               </Select>
+            </div>
+            <Button
+               variant="outline"
+               className="gap-2 [&_svg]:size-4"
+               aria-expanded={mostrarFiltros}
+               aria-controls="filtros-processos"
+               onClick={() => setMostrarFiltros(visivel => !visivel)}
+            >
+               <SlidersHorizontal data-icon="inline-start" />
+               Filtros{filtrosAvancados > 0 ? ` (${filtrosAvancados})` : ""}
+            </Button>
+            {filtrado ? (
+               <Button
+                  variant="ghost"
+                  onClick={limparFiltros}
+                  aria-label="Limpar filtros"
+                  className="gap-2 text-muted-foreground max-sm:size-10 max-sm:p-0 [&_svg]:size-4"
+               >
+                  <RotateCcw data-icon="inline-start" /> <span className="sr-only sm:not-sr-only">Limpar</span>
+               </Button>
+            ) : null}
+         </div>
+
+         <div id="filtros-processos" hidden={!mostrarFiltros}>
+            <div className="grid gap-3 rounded-xl border border-border bg-surface p-3 min-[440px]:grid-cols-2 lg:grid-cols-4">
+               <Select value={filtros.tipo} onValueChange={tipo => set({ tipo })}>
+                  <SelectTrigger aria-label="Tipo" className="min-h-10 w-full min-w-0">
+                     <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                     <SelectGroup>
+                        <SelectItem value="TODOS">Todos os tipos</SelectItem>
+                        {TIPOS_ORDEM.map(t => (
+                           <SelectItem key={t} value={t}>
+                              {TIPO_META[t].label}
+                           </SelectItem>
+                        ))}
+                     </SelectGroup>
+                  </SelectContent>
+               </Select>
+               <Select value={filtros.modalidade} onValueChange={modalidade => set({ modalidade })}>
+                  <SelectTrigger aria-label="Modalidade" className="min-h-10 w-full min-w-0">
+                     <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                     <SelectGroup>
+                        <SelectItem value="TODAS">Todas as modalidades</SelectItem>
+                        {(["PRESENCIAL", "HIBRIDO", "EAD"] as const).map(m => (
+                           <SelectItem key={m} value={m}>
+                              {MODALIDADE_LABEL[m]}
+                           </SelectItem>
+                        ))}
+                     </SelectGroup>
+                  </SelectContent>
+               </Select>
+               <Select value={filtros.entrada} onValueChange={entrada => set({ entrada })}>
+                  <SelectTrigger aria-label="Entrada" className="min-h-10 w-full min-w-0">
+                     <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                     <SelectGroup>
+                        <SelectItem value="TODAS">Todas as entradas</SelectItem>
+                        {[...(entradas ?? [])].reverse().map(e => (
+                           <SelectItem key={e.id} value={e.id}>
+                              {e.codigo} · {e.nome.split("·")[0]?.trim()}
+                           </SelectItem>
+                        ))}
+                     </SelectGroup>
+                  </SelectContent>
+               </Select>
+               {podeFiltrarMeus ? (
+                  <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+                     <Switch checked={filtros.meus} onCheckedChange={meus => set({ meus })} />
+                     Só os meus
+                  </label>
+               ) : null}
+            </div>
+         </div>
+
+         <div className="hidden lg:block">
+            <div role="group" aria-label="Etapa do processo" className="flex flex-wrap items-center gap-0.5 border-b border-border">
+               {etapas.map(tab => {
                   const ativo = tab.value === tabAtiva.value;
-                  const count = base.filter(tab.match).length;
                   return (
                      <button
                         key={tab.value}
                         type="button"
+                        aria-pressed={ativo}
                         onClick={() => set({ status: tab.value })}
                         className={cn(
-                           "relative flex cursor-pointer items-center gap-1.5 whitespace-nowrap px-3 pb-2.5 pt-1.5 text-sm transition-colors",
+                           "relative flex min-h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-t-md px-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                            ativo ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
                         )}
                      >
@@ -82,7 +200,7 @@ export function ProcessosLista() {
                               ativo ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
                            )}
                         >
-                           {count}
+                           {tab.count}
                         </span>
                         {ativo ? (
                            <motion.span
@@ -95,71 +213,6 @@ export function ProcessosLista() {
                   );
                })}
             </div>
-         </div>
-
-         {/* Filtros */}
-         <div className="flex flex-wrap items-center gap-2">
-            <SearchInput
-               key={filtros.busca === "" ? "vazio" : "busca"}
-               placeholder="RA, nome, protocolo ou curso"
-               defaultValue={filtros.busca}
-               onChange={e => setBusca(e.target.value)}
-               containerClassName="w-full sm:w-72"
-            />
-            <Select value={filtros.tipo} onValueChange={v => set({ tipo: v })}>
-               <SelectTrigger className="h-10 w-full sm:w-52">
-                  <SelectValue />
-               </SelectTrigger>
-               <SelectContent>
-                  <SelectItem value="TODOS">Todos os tipos</SelectItem>
-                  {TIPOS_ORDEM.map(t => (
-                     <SelectItem key={t} value={t}>
-                        {TIPO_META[t].label}
-                     </SelectItem>
-                  ))}
-               </SelectContent>
-            </Select>
-            <Select value={filtros.modalidade} onValueChange={v => set({ modalidade: v })}>
-               <SelectTrigger className="h-10 w-full sm:w-48">
-                  <SelectValue />
-               </SelectTrigger>
-               <SelectContent>
-                  <SelectItem value="TODAS">Todas modalidades</SelectItem>
-                  {(["PRESENCIAL", "HIBRIDO", "EAD"] as const).map(m => (
-                     <SelectItem key={m} value={m}>
-                        {MODALIDADE_LABEL[m]}
-                     </SelectItem>
-                  ))}
-               </SelectContent>
-            </Select>
-            <Select value={filtros.entrada} onValueChange={v => set({ entrada: v })}>
-               <SelectTrigger className="h-10 w-full sm:w-60">
-                  <SelectValue />
-               </SelectTrigger>
-               <SelectContent>
-                  <SelectItem value="TODAS">Todas as entradas</SelectItem>
-                  {[...(entradas ?? [])].reverse().map(e => (
-                     <SelectItem key={e.id} value={e.id}>
-                        {e.codigo} · {e.nome.split("·")[0]?.trim()}
-                     </SelectItem>
-                  ))}
-               </SelectContent>
-            </Select>
-            {podeFiltrarMeus ? (
-               <label className="ml-1 flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-                  <Switch checked={filtros.meus} onCheckedChange={v => set({ meus: v })} />
-                  Só os meus
-               </label>
-            ) : null}
-            <AnimatePresence>
-               {filtrado ? (
-                  <motion.span initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -4 }}>
-                     <Button variant="ghost" size="sm" onClick={limpar} className="text-muted-foreground">
-                        <RotateCcw className="size-3.5" /> Limpar
-                     </Button>
-                  </motion.span>
-               ) : null}
-            </AnimatePresence>
          </div>
 
          <AsyncState
@@ -179,18 +232,32 @@ export function ProcessosLista() {
                   tone="error"
                   icon={FolderSearch}
                   title="Não foi possível carregar os processos"
-                  hint="Tente novamente em instantes."
+                  actions={
+                     <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
+                        {isFetching ? "Carregando…" : "Tentar novamente"}
+                     </Button>
+                  }
                />
             }
             empty={
                <EmptyState
                   icon={FolderSearch}
-                  title={filtrado ? "Nenhum processo com esses filtros" : `Nenhum processo em “${tabAtiva.label.toLowerCase()}”`}
-                  hint={filtrado ? "Ajuste a busca ou limpe os filtros." : "Quando houver processos nesta etapa, eles aparecem aqui."}
+                  title={
+                     temEmOutrasEtapas
+                        ? "Nenhum resultado nesta etapa"
+                        : filtrado
+                          ? "Nenhum processo com esses filtros"
+                          : "Nenhum processo nesta etapa"
+                  }
+                  hint={temEmOutrasEtapas ? "Há processos que correspondem aos filtros em outras etapas." : undefined}
                   actions={
-                     filtrado ? (
-                        <Button variant="outline" onClick={limpar}>
-                           <RotateCcw className="size-4" /> Limpar filtros
+                     temEmOutrasEtapas ? (
+                        <Button variant="outline" onClick={() => set({ status: "TODOS" })}>
+                           Ver todas as etapas
+                        </Button>
+                     ) : filtrado ? (
+                        <Button variant="outline" onClick={limparFiltros} className="gap-2 [&_svg]:size-4">
+                           <RotateCcw data-icon="inline-start" /> Limpar filtros
                         </Button>
                      ) : null
                   }
@@ -198,15 +265,15 @@ export function ProcessosLista() {
             }
          >
             <div className="overflow-hidden rounded-xl border border-border">
-               <Table>
+               <Table className="bg-card max-lg:table-fixed">
                   <TableHeader className="bg-surface">
                      <TableRow className="hover:bg-transparent">
-                        <TableHead className="pl-4">Aluno</TableHead>
-                        <TableHead>Curso</TableHead>
+                        <TableHead className="pl-3 lg:pl-4">Aluno</TableHead>
+                        <TableHead className="hidden lg:table-cell">Curso</TableHead>
                         <TableHead className="hidden xl:table-cell">Tipo</TableHead>
-                        <TableHead className="w-[240px]">Etapa</TableHead>
+                        <TableHead className="w-[43%] lg:w-[228px]">Etapa</TableHead>
                         <TableHead className="hidden 2xl:table-cell">Responsável</TableHead>
-                        <TableHead className="pr-4 text-right">Atualizado</TableHead>
+                        <TableHead className="hidden pr-4 text-right lg:table-cell">Atualizado</TableHead>
                      </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -219,19 +286,36 @@ export function ProcessosLista() {
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
                               transition={{ duration: 0.2, delay: Math.min(i, 14) * 0.015 }}
-                              onClick={() => sheet.open(p.id)}
                               className={cn(
-                                 "cursor-pointer border-b border-border transition-colors hover:bg-surface",
+                                 "border-b border-border transition-colors last:border-b-0 hover:bg-surface focus-within:bg-surface",
                                  sheet.id === p.id && "bg-primary-soft/50 hover:bg-primary-soft/60",
                               )}
                            >
-                              <TableCell className="py-3 pl-4">
-                                 <div className="font-medium leading-tight">{p.aluno.nome}</div>
-                                 <div className="mt-0.5 font-mono text-[11.5px] text-muted-foreground tabular">
-                                    RA {p.aluno.ra} · {p.id}
+                              <TableCell className="py-2 pl-3 align-top whitespace-normal lg:pl-4 lg:align-middle">
+                                 <button
+                                    type="button"
+                                    aria-haspopup="dialog"
+                                    aria-label={`Abrir processo de ${p.aluno.nome}, RA ${p.aluno.ra}, protocolo ${p.id}`}
+                                    onClick={() => sheet.open(p.id)}
+                                    className="group flex min-h-10 w-full cursor-pointer items-start gap-2 rounded-sm py-1 text-left leading-snug [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                 >
+                                    <span className="min-w-0">
+                                       <span className="block font-medium text-primary group-hover:underline">{p.aluno.nome}</span>
+                                       <span className="mt-0.5 block font-mono text-xs text-muted-foreground tabular">
+                                          <span className="inline-block">RA {p.aluno.ra}</span>{" "}
+                                          <span className="max-lg:hidden" aria-hidden>
+                                             ·{" "}
+                                          </span>
+                                          <span className="inline-block">{p.id}</span>
+                                       </span>
+                                    </span>
+                                    <ChevronRight aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                                 </button>
+                                 <div className="pb-1 text-xs leading-snug text-muted-foreground lg:hidden">
+                                    {p.curso} · {MODALIDADE_LABEL[p.modalidade]}
                                  </div>
                               </TableCell>
-                              <TableCell className="max-w-[260px] py-3">
+                              <TableCell className="hidden max-w-[260px] py-3 lg:table-cell">
                                  <div className="truncate text-[13px]" title={p.curso}>
                                     {p.curso}
                                  </div>
@@ -243,12 +327,12 @@ export function ProcessosLista() {
                                  <div className="text-[13px]">{TIPO_META[p.tipo].label}</div>
                                  <OrigemLabel origem={p.origem} />
                               </TableCell>
-                              <TableCell className="py-3">
-                                 <div className="flex items-center justify-between gap-2">
-                                    <StatusBadge status={p.status} size="sm" />
+                              <TableCell className="py-3 pr-3 align-top whitespace-normal lg:align-middle">
+                                 <div className="flex flex-col items-start gap-1.5 lg:flex-row lg:items-center lg:justify-between">
+                                    <StatusBadge status={p.status} size="sm" className="max-lg:whitespace-normal max-lg:leading-tight" />
                                     <SlaTag processo={p} compact />
                                  </div>
-                                 <div className="mt-2">
+                                 <div className="mt-2 hidden lg:block">
                                     <ProcessoStepper processo={p} dense />
                                  </div>
                               </TableCell>
@@ -256,7 +340,7 @@ export function ProcessosLista() {
                                  <div className="text-[13px]">{p.responsavel.nome}</div>
                                  <div className="text-xs text-muted-foreground">{p.responsavel.setor}</div>
                               </TableCell>
-                              <TableCell className="py-3 pr-4 text-right text-xs text-muted-foreground">
+                              <TableCell className="hidden py-3 pr-4 text-right text-xs text-muted-foreground lg:table-cell">
                                  {formatRelative(p.atualizadoEm)}
                                  <div className="mt-0.5 text-[11px] text-muted-foreground/80">
                                     {STATUS_META[p.status].comQuem !== "-" ? `com ${STATUS_META[p.status].comQuem}` : ""}
@@ -268,7 +352,7 @@ export function ProcessosLista() {
                   </TableBody>
                </Table>
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">
+            <p role="status" className="mt-3 text-xs text-muted-foreground">
                {lista.length} {lista.length === 1 ? "processo" : "processos"}
             </p>
          </AsyncState>
