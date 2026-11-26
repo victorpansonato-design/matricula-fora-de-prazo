@@ -33,9 +33,8 @@ export function VinculosEncerrados() {
    return (
       <div className="space-y-8">
          <PageHeader
-            eyebrow="Operação"
             title="Vínculos encerrados"
-            description="Alunos afetados pela limpeza automática de pré-matrículas e pelo encerramento por não renovação, e o que cada um respondeu no popup do portal."
+            description="Consulte os alunos afetados por cada execução e as respostas recebidas no portal."
             actions={
                <Link to="/popups" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-2")}>
                   <PanelTop className="size-4" aria-hidden />
@@ -73,11 +72,10 @@ export function VinculosEncerrados() {
          >
             {execucoes && selecionada ? (
                <div className="space-y-6">
+                  <ExecucaoSelector execucoes={execucoes} selecionada={selecionada.id} onSelect={selecionar} />
                   <ProximaExecucao execucoes={execucoes} selecionada={selecionada.id} onVerAlunos={selecionar} />
 
-                  <ExecucaoSelector execucoes={execucoes} selecionada={selecionada.id} onSelect={selecionar} />
-
-                  <AnimatePresence mode="wait" initial={false}>
+                  <AnimatePresence mode="sync" initial={false}>
                      <motion.div
                         key={selecionada.id}
                         initial={{ opacity: 0, y: 8 }}
@@ -153,9 +151,7 @@ function CicloDaEntrada({
 
    return (
       <aside className="flex flex-col rounded-xl border border-border bg-surface p-5">
-         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-            Ciclo da entrada {execucao.entradaCodigo}
-         </p>
+         <p className="text-xs font-semibold text-muted-foreground">Ciclo da entrada {execucao.entradaCodigo}</p>
          <ol className="mt-4 space-y-4 border-l border-border pl-4">
             <Passo
                ativo={limpeza}

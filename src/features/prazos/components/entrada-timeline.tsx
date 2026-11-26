@@ -4,9 +4,6 @@ import { nextDay } from "@/features/prazos/lib/entrada.utils";
 import type { Entrada } from "@/features/prazos/types/entrada.schema";
 import { formatDate, formatLongDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { motion } from "motion/react";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 interface Segmento {
    key: string;
@@ -64,7 +61,7 @@ export function EntradaTimeline({ entrada, hoje }: { entrada: Entrada; hoje: str
    const hojePos = escala.centroDoDia(hoje);
 
    return (
-      <div className="relative h-14 select-none sm:h-[76px]" role="img" aria-label={`Linha do tempo da entrada ${entrada.codigo}`}>
+      <div className="relative h-14 select-none sm:h-[76px]" role="group" aria-label={`Linha do tempo da entrada ${entrada.codigo}`}>
          {/* Rótulos dos marcos (duas faixas para não sobrepor datas próximas) */}
          <div className="absolute inset-x-0 top-0 hidden h-8 sm:block" aria-hidden>
             {marcos.map(m => (
@@ -84,12 +81,7 @@ export function EntradaTimeline({ entrada, hoje }: { entrada: Entrada; hoje: str
          </div>
 
          {/* Barra */}
-         <motion.div
-            className="absolute inset-x-0 top-2 h-2.5 sm:top-[38px]"
-            initial={{ clipPath: "inset(0 100% 0 0 round 4px)" }}
-            animate={{ clipPath: "inset(0 0% 0 0 round 4px)" }}
-            transition={{ duration: 0.6, ease: EASE }}
-         >
+         <div className="absolute inset-x-0 top-2 h-2.5 sm:top-[38px]">
             <div className="absolute inset-0 rounded-[4px] bg-surface ring-1 ring-inset ring-border" />
             {segmentos.map(s => (
                <div
@@ -99,7 +91,7 @@ export function EntradaTimeline({ entrada, hoje }: { entrada: Entrada; hoje: str
                   style={{ left: `calc(${pos(s.de)}% + 1px)`, width: `calc(${pos(s.ate) - pos(s.de)}% - 2px)` }}
                />
             ))}
-         </motion.div>
+         </div>
 
          {/* Marcos */}
          {marcos.map(m => (
@@ -108,23 +100,15 @@ export function EntradaTimeline({ entrada, hoje }: { entrada: Entrada; hoje: str
 
          {/* Hoje */}
          {hojeDentro ? (
-            <motion.div
+            <div
                className="pointer-events-none absolute top-0 bottom-0 z-10 flex w-0 flex-col items-center"
                style={{ left: `${hojePos}%` }}
-               initial={{ opacity: 0 }}
-               animate={{ opacity: 1 }}
-               transition={{ duration: 0.3, delay: 0.45, ease: EASE }}
             >
-               <motion.span
-                  className="block w-0.5 flex-1 origin-top rounded-full bg-accent"
-                  initial={{ scaleY: 0 }}
-                  animate={{ scaleY: 1 }}
-                  transition={{ duration: 0.35, delay: 0.45, ease: EASE }}
-               />
+               <span className="block w-0.5 flex-1 origin-top rounded-full bg-accent" />
                <span className="rounded-sm bg-accent px-1.5 py-0.5 text-[10px] font-semibold leading-none text-accent-foreground shadow-xs">
                   Hoje
                </span>
-            </motion.div>
+            </div>
          ) : null}
       </div>
    );
@@ -136,7 +120,7 @@ function Marco({ marco }: { marco: MarcoNaLinha }) {
          <TooltipTrigger asChild>
             <button
                type="button"
-               className="group absolute top-1 bottom-[36px] z-[5] flex w-3 -translate-x-1/2 cursor-default justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:top-0 sm:bottom-[28px]"
+               className="group absolute top-1 bottom-[36px] z-[5] flex min-h-6 w-6 -translate-x-1/2 cursor-default justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring sm:top-0 sm:bottom-[28px]"
                style={{ left: `${marco.pos}%` }}
                aria-label={`${marco.label}: ${formatDate(marco.data)}`}
             >

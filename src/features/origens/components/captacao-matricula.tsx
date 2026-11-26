@@ -1,5 +1,4 @@
 import logo from "@/assets/icons/icone_header.png";
-import { AutoHeight } from "@/features/origens/components/auto-height";
 import { FrameModal, Spinner } from "@/features/origens/components/frame-modal";
 import { EASE, emailInstitucional, formatBRL, gerarRa, tituloCase } from "@/features/origens/lib/origem.utils";
 import { entradaVigente, getFaseEntrada, MODALIDADE_LABEL, modalidadesLabel, type Entrada } from "@/features/prazos";
@@ -73,7 +72,7 @@ export function CaptacaoMatricula({ entradas }: { entradas: Entrada[] }) {
    }
 
    function iniciarProcesso() {
-      if (!entrada) return;
+      if (!entrada || abrir.isPending) return;
       abrir.mutate(
          {
             ra,
@@ -115,9 +114,9 @@ export function CaptacaoMatricula({ entradas }: { entradas: Entrada[] }) {
       <div className="relative min-h-[1060px] bg-[#f3f5f9] pb-14 font-sans text-[#1f2937]">
          <div className="absolute inset-x-0 top-0 h-[290px]" style={{ background: `linear-gradient(135deg, ${BLUE} 0%, #183478 100%)` }} />
 
-         <div className="relative mx-auto max-w-[1120px] px-8 pt-7">
+         <div className="relative mx-auto max-w-[1120px] px-3 pt-5 @2xl:px-8 @2xl:pt-7">
             {/* Cabeçalho */}
-            <div className="flex items-center gap-5 text-white">
+            <div className="flex flex-wrap items-center gap-3 text-white @xl:gap-5">
                <div className="flex items-center gap-2.5">
                   <img src={logo} alt="" className="h-10 w-auto" />
                   <span className="text-[15px] font-semibold leading-tight">
@@ -126,16 +125,16 @@ export function CaptacaoMatricula({ entradas }: { entradas: Entrada[] }) {
                      Anchieta
                   </span>
                </div>
-               <span className="h-11 w-px bg-white/30" />
+               <span className="hidden h-11 w-px bg-white/30 @xl:block" />
                <div>
                   <h1 className="text-[24px] font-bold leading-tight">Matrícula em Graduação</h1>
                   <p className="text-[14px] text-white/80">Escolha seu curso e conclua sua matrícula online</p>
                </div>
             </div>
 
-            <div className="mt-10 grid grid-cols-[minmax(0,1fr)_370px] items-start gap-6">
+            <div className="mt-5 grid @4xl:mt-10 @4xl:grid-cols-[minmax(0,1fr)_340px] items-start gap-6">
                {/* Formulário */}
-               <div className="rounded-xl bg-white p-7 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.25)]">
+               <div className="rounded-xl bg-white p-4 @2xl:p-7 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.25)]">
                   <div className="flex items-start gap-3 rounded-lg bg-[#ffc107] px-4 py-3 text-[13px] leading-relaxed text-[#3d2f00]">
                      <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-black/10">
                         <UserRound className="size-4" />
@@ -150,8 +149,8 @@ export function CaptacaoMatricula({ entradas }: { entradas: Entrada[] }) {
                   {/* Etapa 1 */}
                   <div className="mt-7">
                      <EtapaHeader numero={1} feita titulo="Curso e condições" subtitulo="Curso, formato e condições de pagamento" />
-                     <div className="mt-4 pl-11">
-                        <div className="grid grid-cols-[150px_minmax(0,1fr)] gap-3 rounded-lg border border-[#e3e7ee] p-4">
+                     <div className="mt-4 @2xl:pl-11">
+                        <div className="grid @xl:grid-cols-[150px_minmax(0,1fr)] gap-3 rounded-lg border border-[#e3e7ee] p-4">
                            <Campo label="Formato" obrigatorio>
                               <NativeSelect value={formato} onChange={v => trocarFormato(v as Formato)}>
                                  <option value="EAD">{MODALIDADE_LABEL.EAD}</option>
@@ -194,7 +193,7 @@ export function CaptacaoMatricula({ entradas }: { entradas: Entrada[] }) {
                   {/* Etapa 2 */}
                   <div className="mt-8">
                      <EtapaHeader numero={2} titulo="Dados pessoais" subtitulo="Identificação e contato" />
-                     <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 pl-11">
+                     <div className="mt-4 grid @xl:grid-cols-2 gap-x-4 gap-y-4 @2xl:pl-11">
                         <div className="col-span-2">
                            <Campo label="Nome completo" obrigatorio erro={erros.includes("nome") ? "Informe nome e sobrenome." : undefined}>
                               <TextInput value={nome} onChange={v => setNome(v.toUpperCase())} invalido={erros.includes("nome")} />
@@ -248,7 +247,7 @@ export function CaptacaoMatricula({ entradas }: { entradas: Entrada[] }) {
                </div>
 
                {/* Resumo */}
-               <div className="rounded-xl bg-white p-6 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.25)]">
+               <div className="rounded-xl bg-white p-4 @2xl:p-6 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.25)]">
                   <div className="flex items-center justify-between">
                      <h2 className="text-[16px] font-semibold text-[#111827]">Resumo da matrícula</h2>
                      <span
@@ -440,8 +439,13 @@ export function CaptacaoMatricula({ entradas }: { entradas: Entrada[] }) {
             </div>
          </div>
 
-         <FrameModal open={modal !== null} width={500} onDismiss={modal === "aviso" && !abrir.isPending ? recusar : undefined}>
-            <AutoHeight>
+         <FrameModal
+            open={modal !== null}
+            titulo={modal === "aviso" ? "Matrícula fora de prazo" : "Resultado da matrícula"}
+            width={500}
+            onDismiss={abrir.isPending ? undefined : modal === "aviso" ? recusar : fechar}
+         >
+            <>
                <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                      key={modal ?? "vazio"}
@@ -488,7 +492,7 @@ export function CaptacaoMatricula({ entradas }: { entradas: Entrada[] }) {
                      ) : null}
                   </motion.div>
                </AnimatePresence>
-            </AutoHeight>
+            </>
          </FrameModal>
       </div>
    );
@@ -660,7 +664,7 @@ function EtapaHeader({ numero, titulo, subtitulo, feita }: { numero: number; tit
                </span>
             ) : null}
          </div>
-         <p className="mt-0.5 pl-11 text-[13px] text-[#6b7280]">{subtitulo}</p>
+         <p className="mt-0.5 @2xl:pl-11 text-[13px] text-[#6b7280]">{subtitulo}</p>
       </div>
    );
 }
@@ -679,7 +683,7 @@ function Campo({
    children: ReactNode;
 }) {
    return (
-      <div className="flex flex-col gap-1.5">
+      <label className="flex flex-col gap-1.5">
          <span className="text-[13px] font-medium text-[#374151]">
             {label}
             {obrigatorio ? <span className="ml-0.5 text-[#dc2626]">*</span> : null}
@@ -693,7 +697,8 @@ function Campo({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.16 }}
-                  className="text-[12px] text-[#dc2626]"
+                  role="alert"
+                  className="text-[12px] text-[#b91c1c]"
                >
                   {erro}
                </motion.span>
@@ -709,7 +714,7 @@ function Campo({
                </motion.span>
             ) : null}
          </AnimatePresence>
-      </div>
+      </label>
    );
 }
 

@@ -1,57 +1,51 @@
-import { AnimatePresence, motion } from "motion/react";
-import type { ReactNode } from "react";
+import { Clock3 } from "lucide-react";
+import { useRef, type ReactNode } from "react";
 
-/** Modal da própria tela clonada: fica dentro do quadro (escala junto) e anima com mola. */
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+
 export function FrameModal({
    open,
+   titulo,
    onDismiss,
    width = 480,
    children,
 }: {
    open: boolean;
+   titulo: string;
    onDismiss?: () => void;
    width?: number;
    children: ReactNode;
 }) {
+   const origem = useRef<HTMLElement | null>(null);
    return (
-      <AnimatePresence>
-         {open ? (
-            <motion.div
-               key="overlay"
-               className="absolute inset-0 z-40 flex items-center justify-center bg-[#0f172a]/55 p-8 backdrop-blur-[2px]"
-               initial={{ opacity: 0 }}
-               animate={{ opacity: 1 }}
-               exit={{ opacity: 0 }}
-               transition={{ duration: 0.22, ease: "easeOut" }}
-               onMouseDown={e => {
-                  if (e.target === e.currentTarget) onDismiss?.();
-               }}
-            >
-               <motion.div
-                  role="dialog"
-                  aria-modal="true"
-                  className="max-w-full rounded-2xl bg-white font-sans text-left text-[#1f2937] shadow-[0_30px_80px_-20px_rgba(15,23,42,0.5)]"
-                  style={{ width }}
-                  initial={{ opacity: 0, scale: 0.94, y: 14 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96, y: 8 }}
-                  transition={{ type: "spring", stiffness: 340, damping: 30, mass: 0.9 }}
-               >
-                  {children}
-               </motion.div>
-            </motion.div>
-         ) : null}
-      </AnimatePresence>
+      <Dialog
+         open={open}
+         onOpenChange={next => {
+            if (!next) onDismiss?.();
+         }}
+      >
+         <DialogContent
+            aria-describedby={undefined}
+            showCloseButton={false}
+            className="max-h-[90dvh] gap-0 overflow-y-auto rounded-2xl border-0 bg-white p-0 text-left font-sans text-[#1f2937] shadow-xl"
+            style={{ maxWidth: `min(calc(100% - 2rem), ${width}px)` }}
+            onOpenAutoFocus={() => {
+               origem.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            }}
+            onCloseAutoFocus={e => {
+               if (origem.current?.isConnected) {
+                  e.preventDefault();
+                  origem.current.focus();
+               }
+            }}
+         >
+            <DialogTitle className="sr-only">{titulo}</DialogTitle>
+            {children}
+         </DialogContent>
+      </Dialog>
    );
 }
 
 export function Spinner({ className }: { className?: string }) {
-   return (
-      <motion.span
-         className={`block size-4 rounded-full border-2 border-current/30 border-t-current ${className ?? ""}`}
-         animate={{ rotate: 360 }}
-         transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
-         aria-label="Carregando"
-      />
-   );
+   return <Clock3 className={`size-4 ${className ?? ""}`} aria-hidden />;
 }

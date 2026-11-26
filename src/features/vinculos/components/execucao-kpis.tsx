@@ -4,10 +4,7 @@ import type { ExecucaoDetalhada } from "@/features/vinculos/types/execucao.schem
 import { formatDate, formatNumber, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { addDays, parseISO } from "date-fns";
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 interface Tile {
    label: string;
@@ -26,8 +23,12 @@ export function ExecucaoKpis({ execucao }: { execucao: ExecucaoDetalhada }) {
    const tiles: Tile[] =
       execucao.tipo === "LIMPEZA_PRE_MATRICULA"
          ? [
-              { label: "Alunos impactados", valor: formatNumber(total), hint: `Veteranos sem rematrícula confirmada até ${vespera}` },
-              { label: "Pré-matrículas removidas", valor: formatNumber(total), hint: "Uma por aluno" },
+              {
+                 label: "Alunos impactados",
+                 valor: formatNumber(total),
+                 hint: `Uma pré-matrícula removida por aluno sem confirmação até ${vespera}`,
+              },
+
               {
                  label: "Boletos removidos",
                  valor: formatNumber(boletos),
@@ -38,7 +39,7 @@ export function ExecucaoKpis({ execucao }: { execucao: ExecucaoDetalhada }) {
                  valor: (
                     <span className="flex flex-wrap gap-1.5 pt-1">
                        {execucao.parcelas.map(p => (
-                          <Badge key={p} variant="outline" size="sm" className="font-mono tabular">
+                          <Badge key={p} variant="outline" size="sm" className="tabular-nums">
                              {p}
                           </Badge>
                        ))}
@@ -63,16 +64,14 @@ export function ExecucaoKpis({ execucao }: { execucao: ExecucaoDetalhada }) {
            ];
 
    return (
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-         {tiles.map((t, i) => (
-            <motion.div
+      <div className="grid grid-cols-2 gap-x-4 gap-y-5 border-y border-border py-5 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
+         {tiles.map(t => (
+            <div
                key={`${execucao.id}-${t.label}`}
-               initial={{ opacity: 0, y: 6 }}
-               animate={{ opacity: 1, y: 0 }}
-               transition={{ duration: 0.25, delay: i * 0.04, ease: EASE }}
-               className="rounded-xl border border-border bg-card p-4 shadow-card"
+
+               className="min-w-0"
             >
-               <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{t.label}</p>
+               <p className="text-sm font-medium text-muted-foreground">{t.label}</p>
                <div
                   className={cn(
                      "mt-2 text-foreground",
@@ -82,7 +81,7 @@ export function ExecucaoKpis({ execucao }: { execucao: ExecucaoDetalhada }) {
                   {t.valor}
                </div>
                <p className="mt-2 text-xs leading-snug text-muted-foreground">{t.hint}</p>
-            </motion.div>
+            </div>
          ))}
       </div>
    );

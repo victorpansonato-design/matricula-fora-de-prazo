@@ -60,11 +60,11 @@ export function EntradaCard({ entrada, hoje, podeEditar, onEditar }: EntradaCard
                ) : null}
             </div>
             <div className="flex items-center gap-3">
-               <span className="text-[11px] text-muted-foreground">
+               <span className="text-xs text-muted-foreground">
                   Atualizado por {entrada.atualizadoPor} em {formatDayMonth(entrada.atualizadoEm)}
                </span>
                {podeEditar ? (
-                  <Button variant="outline" size="sm" className="h-8 gap-1.5 px-2.5 text-xs" onClick={() => onEditar(entrada)}>
+                  <Button variant="outline" size="sm" className="min-h-11 gap-1.5 px-3 text-sm" onClick={() => onEditar(entrada)}>
                      <Pencil className="size-3.5" aria-hidden />
                      Editar
                   </Button>
@@ -82,12 +82,10 @@ export function EntradaCard({ entrada, hoje, podeEditar, onEditar }: EntradaCard
                const passou = data < hoje;
                return (
                   <div key={m.key} className="min-w-0">
-                     <dt className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-                        <span className="truncate">{m.label}</span>
+                     <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <span>{m.label}</span>
                         {m.automatico ? (
-                           <span className="rounded-[3px] bg-muted px-1 py-px font-mono text-[9.5px] tracking-normal text-muted-foreground">
-                              D+1
-                           </span>
+                           <span className="rounded-[3px] bg-muted px-1 py-px text-[9.5px] tracking-normal text-muted-foreground">D+1</span>
                         ) : null}
                      </dt>
                      <dd className={cn("mt-1 text-sm font-medium tabular", passou ? "text-muted-foreground" : "text-foreground")}>
@@ -102,9 +100,9 @@ export function EntradaCard({ entrada, hoje, podeEditar, onEditar }: EntradaCard
             <span className="mr-1 text-xs text-muted-foreground">Parcelas removidas na limpeza</span>
             {entrada.parcelasRemovidas.length > 0 ? (
                entrada.parcelasRemovidas.map(p => (
-                  <Badge key={p} variant="outline" size="sm" className="font-mono tabular">
+                  <span key={p} className="mr-1 text-xs tabular-nums">
                      {p}
-                  </Badge>
+                  </span>
                ))
             ) : (
                <span className="text-xs text-muted-foreground">nenhuma</span>

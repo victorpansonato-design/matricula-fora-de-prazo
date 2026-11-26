@@ -1,5 +1,4 @@
 import { entradaVigente, useEntradas } from "@/features/prazos";
-import { AutoHeight } from "@/features/popups/components/auto-height";
 import { EQUIPE, useAbrirProcesso } from "@/features/processos";
 import { NAVY, protocoloPreview, TEMA_META, TEMAS_ORDEM, variaveisUsadas } from "@/features/popups/lib/popup.utils";
 import type { PopupBotao, PopupId, PopupTema } from "@/features/popups/types/popup.schema";
@@ -223,7 +222,7 @@ export function PopupCard(props: PopupCardProps) {
             </motion.span>
          </motion.div>
 
-         <AutoHeight>
+         <>
             <AnimatePresence mode="wait" initial={false}>
                <motion.div
                   key={etapa === "enviando" ? "confirmar" : etapa}
@@ -255,7 +254,7 @@ export function PopupCard(props: PopupCardProps) {
                   ) : null}
                </motion.div>
             </AnimatePresence>
-         </AutoHeight>
+         </>
       </div>
    );
 }
@@ -464,16 +463,7 @@ function Confirmacao({
                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl text-[14px] font-semibold text-white transition-[filter] hover:brightness-110 disabled:cursor-default"
                style={{ backgroundColor: NAVY }}
             >
-               {enviando ? (
-                  <motion.span
-                     className="block size-4 rounded-full border-2 border-white/40 border-t-white"
-                     animate={{ rotate: 360 }}
-                     transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
-                     aria-label="Enviando"
-                  />
-               ) : (
-                  "Sim"
-               )}
+               {enviando ? <span role="status">Enviando…</span> : "Sim"}
             </motion.button>
          </div>
       </div>
@@ -497,7 +487,7 @@ function Sucesso({
       <div className="flex flex-col">
          <h3 className={cn("mt-4 text-center font-bold leading-snug text-[#111827]", celular ? "text-[16px]" : "text-[18px]")}>{titulo}</h3>
          <div className="mx-auto mt-3 inline-flex items-center gap-2 rounded-lg bg-[#f1f5f9] px-3 py-1.5">
-            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#6b7280]">Protocolo</span>
+            <span className="text-[11px] font-medium text-[#6b7280]">Protocolo</span>
             <span className="font-mono text-[13px] font-semibold text-[#111827]">{protocolo}</span>
          </div>
          <p className={cn("mt-3 text-center leading-relaxed text-[#4b5563]", celular ? "text-[13px]" : "text-[14px]")}>{texto}</p>

@@ -1,5 +1,4 @@
 import logo from "@/assets/icons/icone_header.png";
-import { AutoHeight } from "@/features/origens/components/auto-height";
 import { FrameModal, Spinner } from "@/features/origens/components/frame-modal";
 import { agoraLocal, EASE, emailInstitucional, gerarRa, horaAgora } from "@/features/origens/lib/origem.utils";
 import { entradaVigente, getFaseEntrada, modalidadesLabel, type Entrada } from "@/features/prazos";
@@ -98,7 +97,7 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
    }
 
    function iniciarProcesso() {
-      if (!entrada) return;
+      if (!entrada || abrir.isPending) return;
       const ra = gerarRa();
       abrir.mutate(
          {
@@ -141,7 +140,7 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
    return (
       <div className="relative flex min-h-[1000px] bg-[#f5f6fa] font-sans text-[#1f2937]">
          {/* Trilho de ícones */}
-         <aside className="flex w-16 shrink-0 flex-col items-center gap-2 border-r border-[#e6e8ee] bg-white py-4">
+         <aside className="hidden w-16 shrink-0 flex-col @3xl:flex items-center gap-2 border-r border-[#e6e8ee] bg-white py-4">
             <span className="grid size-9 place-items-center rounded-xl text-white" style={{ backgroundColor: BAND }}>
                <GraduationCap className="size-5" />
             </span>
@@ -165,7 +164,7 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
 
          <div className="flex min-w-0 flex-1 flex-col">
             {/* Barra superior */}
-            <header className="flex h-14 items-center gap-4 border-b border-[#e6e8ee] bg-white px-5">
+            <header className="flex h-14 items-center flex-wrap gap-2 border-b border-[#e6e8ee] bg-white px-3 @xl:gap-4 @xl:px-5">
                <PanelLeft className="size-[18px] text-[#6b7280]" />
                <div className="flex items-center gap-2">
                   <img src={logo} alt="" className="h-7 w-auto" />
@@ -173,7 +172,7 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
                </div>
                <span className="h-5 w-px bg-[#e6e8ee]" />
                <span className="text-[13.5px] font-medium text-[#4b5563]">Central acadêmica</span>
-               <div className="ml-4 flex h-9 w-[380px] items-center gap-2 rounded-full border border-[#e3e6ec] bg-[#f7f8fa] px-3.5 text-[13px] text-[#9aa3b2]">
+               <div className="ml-4 hidden h-9 max-w-[380px] flex-1 @3xl:flex items-center gap-2 rounded-full border border-[#e3e6ec] bg-[#f7f8fa] px-3.5 text-[13px] text-[#9aa3b2]">
                   <Search className="size-4" />
                   <span className="flex-1">Busca rápida por aluno ou protocolo...</span>
                   <kbd className="rounded-md border border-[#e3e6ec] bg-white px-1.5 py-0.5 font-sans text-[11px] text-[#6b7280]">
@@ -199,10 +198,10 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
                </div>
             </header>
 
-            <main className="flex flex-col gap-4 p-6">
+            <div className="flex min-w-0 flex-col gap-4 p-3 @2xl:p-6">
                {/* Faixa do protocolo */}
                <div className="rounded-2xl px-6 py-5 text-white" style={{ backgroundColor: BAND }}>
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
                      <div>
                         <p className="text-[12.5px] text-white/80">
                            Administração · Híbrido · Portador de diploma · Ciclo {entrada?.codigo ?? "2026/4"}
@@ -240,7 +239,7 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
 
                   <Stepper />
 
-                  <div className="mt-5 flex items-center gap-4 rounded-xl border border-[#cdebd7] bg-[#ecf8f0] px-5 py-4">
+                  <div className="mt-5 flex flex-wrap items-center gap-4 rounded-xl border border-[#cdebd7] bg-[#ecf8f0] px-5 py-4">
                      <div className="min-w-0 flex-1">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#15803d]">Próximo passo</p>
                         <p className="mt-0.5 text-[15px] font-bold text-[#111827]">Candidato respondeu</p>
@@ -265,7 +264,7 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
                </section>
 
                {/* Abas */}
-               <div className="flex gap-1.5">
+               <div className="flex flex-wrap gap-1.5">
                   {(
                      [
                         ["analise", "Análise"],
@@ -295,7 +294,7 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
                   ))}
                </div>
 
-               <div className="grid grid-cols-[minmax(0,1fr)_360px] items-start gap-4">
+               <div className="grid @4xl:grid-cols-[minmax(0,1fr)_340px] items-start gap-4">
                   <AnimatePresence mode="wait" initial={false}>
                      <motion.div
                         key={aba}
@@ -316,16 +315,17 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
                      onAdd={texto => setObs(o => [{ id: String(Date.now()), texto, autor: ANALISTA.nome, hora: horaAgora() }, ...o])}
                   />
                </div>
-            </main>
+            </div>
          </div>
 
          {/* Modal: efetivar → fora de prazo → protocolo */}
          <FrameModal
+            titulo={modal === "efetivar" ? "Efetivar matrícula" : modal === "aviso" ? "Matrícula fora de prazo" : "Resultado da matrícula"}
             open={modal !== null}
             width={520}
-            onDismiss={modal === "efetivar" ? () => setModal(null) : modal === "aviso" && !abrir.isPending ? recusar : undefined}
+            onDismiss={abrir.isPending ? undefined : modal === "aviso" ? recusar : () => setModal(null)}
          >
-            <AutoHeight>
+            <>
                <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                      key={modal ?? "vazio"}
@@ -375,7 +375,7 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
                      ) : null}
                   </motion.div>
                </AnimatePresence>
-            </AutoHeight>
+            </>
          </FrameModal>
 
          {/* Toast da Central */}
@@ -388,7 +388,7 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
                      animate={{ opacity: 1, y: 0, scale: 1 }}
                      exit={{ opacity: 0, y: 10, scale: 0.98 }}
                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                     className="pointer-events-auto flex w-[360px] items-start gap-3 rounded-xl bg-[#1f2937] px-4 py-3.5 text-white shadow-[0_18px_40px_-12px_rgba(0,0,0,0.5)]"
+                     className="pointer-events-auto flex w-full max-w-[360px] items-start gap-3 rounded-xl bg-[#1f2937] px-4 py-3.5 text-white shadow-[0_18px_40px_-12px_rgba(0,0,0,0.5)]"
                   >
                      <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-white/15">
                         <Check className="size-3.5" strokeWidth={3} />
@@ -430,13 +430,7 @@ function Stepper() {
                   />
                ) : null}
                <span className="relative grid size-4 place-items-center">
-                  {e.estado === "atual" ? (
-                     <motion.span
-                        className="absolute inset-0 rounded-full bg-[#1565c0]/30"
-                        animate={{ scale: [1, 1.9, 1], opacity: [0.6, 0, 0.6] }}
-                        transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-                     />
-                  ) : null}
+                  {e.estado === "atual" ? <span className="absolute -inset-1 rounded-full ring-1 ring-[#1565c0]" aria-hidden /> : null}
                   <span
                      className={cn(
                         "relative size-4 rounded-full border-2",
@@ -471,13 +465,13 @@ function Proposta() {
                   Congelado em hoje, 17:37, na conclusão da análise
                </span>
             </div>
-            <div className="mt-5 grid grid-cols-[220px_minmax(0,1fr)] gap-6">
+            <div className="mt-5 grid @2xl:grid-cols-[195px_minmax(0,1fr)] gap-6">
                <div>
                   <p className="text-[12px] font-medium text-[#6b7280]">Aproveitamento</p>
                   <p className="mt-1 text-[36px] font-bold leading-none tracking-tight text-[#111827]">18,2%</p>
                   <p className="mt-2 text-[12.5px] text-[#6b7280]">540 h dispensadas ÷ 2.960 h do curso</p>
                </div>
-               <div className="grid grid-cols-4 gap-2">
+               <div className="grid grid-cols-2 @xl:grid-cols-4 gap-2">
                   {(
                      [
                         ["8", "Dispensa"],
@@ -509,7 +503,7 @@ function Proposta() {
          </Painel>
          <Painel>
             <h2 className="text-[15px] font-semibold text-[#111827]">Condição financeira</h2>
-            <div className="mt-4 grid grid-cols-3 gap-4">
+            <div className="mt-4 grid @lg:grid-cols-3 gap-4">
                {(
                   [
                      ["Mensalidade", "R$ 989,00"],

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { AsyncState } from "@/components/ui/async-state";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -35,16 +36,25 @@ export function SistemasOrigemWorkspace() {
                tone="error"
                icon={CircleAlert}
                title="Não foi possível carregar o calendário de entradas"
-               hint="Atualize a página em instantes."
+               actions={
+                  <Button
+                     variant="outline"
+                     onClick={() => {
+                        void entradas.refetch();
+                     }}
+                  >
+                     Tentar novamente
+                  </Button>
+               }
             />
          }
          empty={<EmptyState icon={CircleAlert} title="Nenhuma entrada cadastrada" hint="Cadastre as entradas em Calendário de prazos." />}
       >
          <div className="flex flex-col gap-6">
             <Tabs value={aba} onValueChange={v => setAba(v as Aba)} className="gap-4">
-               <TabsList>
-                  <TabsTrigger value="captacao">Sistema de Matrículas · Captação</TabsTrigger>
-                  <TabsTrigger value="analises">Central acadêmica · Análises</TabsTrigger>
+               <TabsList className="grid h-auto w-full max-w-xl grid-cols-2">
+                  <TabsTrigger className="min-h-11 min-w-0 whitespace-normal" value="captacao">Sistema de Matrículas · Captação</TabsTrigger>
+                  <TabsTrigger className="min-h-11 min-w-0 whitespace-normal" value="analises">Central acadêmica · Análises</TabsTrigger>
                </TabsList>
                <AnimatePresence mode="wait" initial={false}>
                   <TabsContent key={aba} value={aba} forceMount asChild>
@@ -63,7 +73,7 @@ export function SistemasOrigemWorkspace() {
                                  <span className="font-mono text-[12px]">POST /processos</span> com origem Sistema de Matrículas e a pessoa
                                  da Captação logada como responsável (a comissão fica vinculada a ela).
                               </Callout>
-                              <BrowserFrame url="matriculas.anchieta.br/graduacao" designWidth={1200}>
+                              <BrowserFrame url="matriculas.anchieta.br/graduacao">
                                  <CaptacaoMatricula entradas={entradas.data ?? []} />
                               </BrowserFrame>
                            </>
@@ -75,7 +85,7 @@ export function SistemasOrigemWorkspace() {
                                  “Sim” chama <span className="font-mono text-[12px]">POST /processos</span> com origem Central acadêmica e a
                                  analista do protocolo como responsável.
                               </Callout>
-                              <BrowserFrame url="central.anchieta.br/protocolos/AN-2026-004817" designWidth={1280}>
+                              <BrowserFrame url="central.anchieta.br/protocolos/AN-2026-004817">
                                  <CentralAcademica entradas={entradas.data ?? []} />
                               </BrowserFrame>
                            </>

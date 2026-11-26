@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { AsyncState } from "@/components/ui/async-state";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -30,7 +31,7 @@ export function PopupsWorkspace() {
          className="min-h-96"
          loading={
             <div className="flex flex-col gap-4">
-               <Skeleton className="h-9 w-96" />
+               <Skeleton className="h-9 w-full max-w-96" />
                <Skeleton className="h-[640px] w-full rounded-2xl" />
             </div>
          }
@@ -39,7 +40,17 @@ export function PopupsWorkspace() {
                tone="error"
                icon={MessageSquareWarning}
                title="Não foi possível carregar os popups"
-               hint="Atualize a página em instantes."
+               actions={
+                  <Button
+                     variant="outline"
+                     onClick={() => {
+                        void entradas.refetch();
+                        void popups.refetch();
+                     }}
+                  >
+                     Tentar novamente
+                  </Button>
+               }
             />
          }
          empty={<EmptyState icon={MessageSquareWarning} title="Nenhum popup configurado" />}
@@ -55,10 +66,9 @@ export function PopupsWorkspace() {
 
             <Tabs value={aba} onValueChange={v => setAba(v as PopupId)} className="gap-5">
                <TabsList className="h-auto flex-wrap">
-                  {popups.data?.map((p, i) => (
+                  {popups.data?.map(p => (
                      <TabsTrigger key={p.id} value={p.id} className="gap-2 px-3 py-1.5">
-                        <span className="size-2 rounded-full" style={{ backgroundColor: TEMA_META[p.tema].dot }} aria-hidden />
-                        <span className="text-muted-foreground">{i + 1}.</span>
+                        <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: TEMA_META[p.tema].dot }} aria-hidden />
                         {p.nome}
                      </TabsTrigger>
                   ))}

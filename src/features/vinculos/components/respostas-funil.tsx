@@ -4,9 +4,6 @@ import { contarSituacoes, SITUACAO_META } from "@/features/vinculos/lib/execucao
 import type { ExecucaoDetalhada, FiltroSituacao, SituacaoAluno } from "@/features/vinculos/types/execucao.schema";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { motion } from "motion/react";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 interface Linha {
    key: string;
@@ -87,13 +84,12 @@ export function RespostasFunil({ execucao, situacaoAtiva, onFiltrar }: Respostas
             hint={`Percentual sobre os ${formatNumber(total)} alunos ${encerramento ? "com vínculo encerrado" : "impactados"}. Clique numa resposta para filtrar a lista.`}
          />
          <div className="mt-5 space-y-0.5">
-            {linhas.map((linha, i) => (
+            {linhas.map(linha => (
                <div key={linha.key}>
                   {linha.separar ? <div className="mx-2 my-3 h-px bg-border" aria-hidden /> : null}
                   <BarraLinha
                      linha={linha}
                      total={total}
-                     index={i}
                      ativa={!!linha.situacao && linha.situacao === situacaoAtiva}
                      onClick={
                         linha.situacao
@@ -110,7 +106,7 @@ export function RespostasFunil({ execucao, situacaoAtiva, onFiltrar }: Respostas
                   type="button"
                   onClick={() => onFiltrar(situacaoAtiva === "VISUALIZOU" ? "TODAS" : "VISUALIZOU")}
                   className={cn(
-                     "cursor-pointer font-medium underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none",
+                     "min-h-11 cursor-pointer font-medium underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none",
                      situacaoAtiva === "VISUALIZOU" ? "text-primary" : "text-foreground",
                   )}
                >
@@ -123,19 +119,7 @@ export function RespostasFunil({ execucao, situacaoAtiva, onFiltrar }: Respostas
    );
 }
 
-function BarraLinha({
-   linha,
-   total,
-   index,
-   ativa,
-   onClick,
-}: {
-   linha: Linha;
-   total: number;
-   index: number;
-   ativa: boolean;
-   onClick?: () => void;
-}) {
+function BarraLinha({ linha, total, ativa, onClick }: { linha: Linha; total: number; ativa: boolean; onClick?: () => void }) {
    const pct = total ? linha.valor / total : 0;
    const conteudo = (
       <>
@@ -154,11 +138,9 @@ function BarraLinha({
             {linha.label}
          </span>
          <span className="relative h-5 overflow-hidden rounded-[4px] bg-muted/70">
-            <motion.span
+            <span
                className={cn("absolute inset-y-0 left-0 rounded-[4px] bg-primary", linha.nivel === 1 && !ativa && "opacity-80")}
-               initial={{ width: 0 }}
-               animate={{ width: `${pct * 100}%` }}
-               transition={{ duration: 0.55, delay: 0.05 + index * 0.05, ease: EASE }}
+               style={{ width: `${pct * 100}%` }}
             />
          </span>
          <span className="flex items-baseline justify-end gap-2 tabular">

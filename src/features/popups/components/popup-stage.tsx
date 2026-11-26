@@ -1,5 +1,4 @@
 import logo from "@/assets/icons/icone_header.png";
-import { AutoHeight } from "@/features/popups/components/auto-height";
 import type { Dispositivo, MotivoFechamento } from "@/features/popups/components/popup-card";
 import { cn } from "@/lib/utils";
 import { Bell, BookOpen, CalendarDays, FileText, Home, MessageCircle, Receipt, RotateCcw, Signal, Wifi } from "lucide-react";
@@ -76,7 +75,7 @@ export function PopupStage({ modo, dispositivo, fechado, onReabrir, children }: 
 
    return (
       <div className="relative overflow-hidden rounded-xl" style={{ backgroundColor: SLATE }}>
-         <AutoHeight duration={0.35}>
+         <>
             <AnimatePresence mode="wait" initial={false}>
                <motion.div
                   key={`${modo}-${dispositivo}`}
@@ -106,7 +105,7 @@ export function PopupStage({ modo, dispositivo, fechado, onReabrir, children }: 
                   )}
                </motion.div>
             </AnimatePresence>
-         </AutoHeight>
+         </>
       </div>
    );
 }

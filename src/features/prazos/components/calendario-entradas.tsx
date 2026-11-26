@@ -15,10 +15,7 @@ import { plural } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useCan } from "@/stores/perfil.store";
 import { AlertTriangle, CalendarDays, Plus } from "lucide-react";
-import { motion } from "motion/react";
 import { useMemo, useState } from "react";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 const GRUPOS = [
    { key: "presencial", titulo: "Presencial · semestral", hint: "2 entradas por ano: fevereiro e agosto." },
@@ -51,7 +48,6 @@ export function CalendarioEntradas() {
    return (
       <div className="space-y-8">
          <PageHeader
-            eyebrow="Prazos"
             title="Calendário de entradas"
             description="As datas de cada entrada controlam o fim da matrícula nos sistemas de origem, a limpeza automática, os popups do portal e o fora de prazo."
             actions={
@@ -107,15 +103,8 @@ export function CalendarioEntradas() {
                         }
                      />
                      <div className="space-y-3">
-                        {grupo.entradas.map((entrada, i) => (
-                           <motion.div
-                              key={entrada.id}
-                              initial={{ opacity: 0, y: 8 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ duration: 0.3, delay: Math.min(i, 6) * 0.05, ease: EASE }}
-                           >
-                              <EntradaCard entrada={entrada} hoje={hoje} podeEditar={podeEditar} onEditar={abrir} />
-                           </motion.div>
+                        {grupo.entradas.map(entrada => (
+                           <EntradaCard key={entrada.id} entrada={entrada} hoje={hoje} podeEditar={podeEditar} onEditar={abrir} />
                         ))}
                      </div>
                   </section>
@@ -149,7 +138,7 @@ function Legenda() {
                {item.label}
             </li>
          ))}
-         <li className="text-muted-foreground/80">Passe o mouse nos marcos para ver o que acontece em cada data.</li>
+         <li className="text-muted-foreground/80">Selecione um marco para consultar a data.</li>
       </ul>
    );
 }

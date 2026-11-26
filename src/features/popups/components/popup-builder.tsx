@@ -55,6 +55,7 @@ export function PopupBuilder({ popup, entrada }: { popup: Popup; entrada: Entrad
 
    function salvar() {
       const parsed = PopupFormSchema.safeParse(draft);
+      if (save.isPending || readOnly) return;
       if (!parsed.success) {
          toast.error("Revise o popup antes de salvar", { description: parsed.error.issues[0]?.message });
          return;
@@ -250,16 +251,8 @@ function SalvarButton({
             "disabled:cursor-default disabled:opacity-55",
          )}
       >
-         {pending ? (
-            <motion.span
-               className="block size-4 rounded-full border-2 border-current/30 border-t-current"
-               animate={{ rotate: 360 }}
-               transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
-            />
-         ) : (
-            <Save className="size-4" />
-         )}
-         Salvar
+         <Save className="size-4" aria-hidden />
+         {pending ? "Salvando…" : "Salvar"}
       </button>
    );
    if (canEdit) return button;

@@ -19,7 +19,7 @@ import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { usePersona } from "@/stores/perfil.store";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarClock, Loader2, Trash2, UserX } from "lucide-react";
+import { CalendarClock, Trash2, UserX } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type { ComponentProps, ComponentType, ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -115,10 +115,23 @@ function EntradaFormBody({ entrada, onDone }: { entrada: Entrada | null; onDone:
          <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
             <div className="grid gap-4 sm:grid-cols-[140px_1fr]">
                <Field label="Código" htmlFor="codigo" required error={errors.codigo?.message}>
-                  <Input id="codigo" placeholder="2027/2" className="font-mono" aria-invalid={!!errors.codigo} {...register("codigo")} />
+                  <Input
+                     id="codigo"
+                     aria-describedby={errors.codigo && "codigo-erro"}
+                     placeholder="2027/2"
+                     className="font-mono"
+                     aria-invalid={!!errors.codigo}
+                     {...register("codigo")}
+                  />
                </Field>
                <Field label="Nome" htmlFor="nome" required error={errors.nome?.message}>
-                  <Input id="nome" placeholder="EAD e Híbrido · Julho/2027" aria-invalid={!!errors.nome} {...register("nome")} />
+                  <Input
+                     id="nome"
+                     aria-describedby={errors.nome && "nome-erro"}
+                     placeholder="EAD e Híbrido · Julho/2027"
+                     aria-invalid={!!errors.nome}
+                     {...register("nome")}
+                  />
                </Field>
             </div>
 
@@ -178,7 +191,7 @@ function EntradaFormBody({ entrada, onDone }: { entrada: Entrada | null; onDone:
             <Separator />
 
             <div className="space-y-4">
-               <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-foreground">Datas</p>
+               <p className="text-[11px] font-semibold text-foreground">Datas</p>
                <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Início das aulas" htmlFor="inicioAulas" required error={errors.inicioAulas?.message}>
                      <DateInput id="inicioAulas" invalid={!!errors.inicioAulas} {...register("inicioAulas")} />
@@ -251,18 +264,8 @@ function EntradaFormBody({ entrada, onDone }: { entrada: Entrada | null; onDone:
             <Button type="button" variant="outline" onClick={onDone} disabled={save.isPending}>
                Cancelar
             </Button>
-            <Button type="submit" disabled={save.isPending} className="min-w-32 gap-2">
-               {save.isPending ? (
-                  <motion.span
-                     animate={{ rotate: 360 }}
-                     transition={{ duration: 0.9, ease: "linear", repeat: Infinity }}
-                     className="grid place-items-center"
-                  >
-                     <Loader2 className="size-4" aria-hidden />
-                  </motion.span>
-               ) : (
-                  <CalendarClock className="size-4" aria-hidden />
-               )}
+            <Button type="submit" disabled={save.isPending} className="min-h-11 min-w-32 gap-2">
+               <CalendarClock className="size-4" aria-hidden />
                {save.isPending ? "Salvando…" : "Salvar entrada"}
             </Button>
          </SheetFooter>
@@ -297,12 +300,13 @@ function Field({
          <AnimatePresence initial={false}>
             {error ? (
                <motion.p
+                  id={htmlFor ? `${htmlFor}-erro` : undefined}
                   key="erro"
                   role="alert"
                   className="text-xs text-destructive"
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                >
                   {error === "Data inválida" ? "Informe a data" : error}
@@ -314,7 +318,15 @@ function Field({
 }
 
 function DateInput({ invalid, className, ...props }: ComponentProps<typeof Input> & { invalid?: boolean }) {
-   return <Input type="date" aria-invalid={invalid} className={cn("tabular", invalid && "border-destructive", className)} {...props} />;
+   return (
+      <Input
+         type="date"
+         aria-invalid={invalid}
+         aria-describedby={invalid ? `${props.id}-erro` : undefined}
+         className={cn("tabular", invalid && "border-destructive", className)}
+         {...props}
+      />
+   );
 }
 
 function Calculada({
