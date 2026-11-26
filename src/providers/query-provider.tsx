@@ -35,7 +35,7 @@ export function QueryProvider({ children }: { children: ReactNode }) {
    return (
       <QueryClientProvider client={queryClient}>
          {children}
-         {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />}
+         {import.meta.env.DEV && import.meta.env.VITE_QUERY_DEVTOOLS === "true" && <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />}
       </QueryClientProvider>
    );
 }

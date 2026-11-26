@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { Check, ChevronsUpDown, LaptopMinimal, LogOut, Moon, Settings2, Sun } from "lucide-react";
+import { Check, FlaskConical, ChevronsUpDown, LaptopMinimal, LogOut, Moon, Settings2, Sun } from "lucide-react";
 
 import {
    DropdownMenu,
@@ -48,7 +48,11 @@ export function AppSidebar() {
    const { user, logout } = useAuth();
    const perfil = usePerfilStore(s => s.perfil);
    const collapsed = !isMobile && state === "collapsed";
-   const sections = useMemo(() => navigationFor(perfil), [perfil]);
+   const sections = useMemo(() => {
+      const groups = navigationFor(perfil);
+      if (perfil === "ADMIN") groups.push({ label: "Sistema", items: [{ label: "Laboratório", path: "/laboratorio", icon: FlaskConical, perfis: ["ADMIN"] }] });
+      return groups;
+   }, [perfil]);
    const contadores = useContadoresMenu();
 
    const handleNavigate = useCallback(() => {
@@ -60,7 +64,7 @@ export function AppSidebar() {
          <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
             className="flex h-full min-h-0 flex-col"
          >
             <SystemLogo />
@@ -177,7 +181,7 @@ function PerfilCard({ collapsed, name, onLogout }: { collapsed: boolean; name: s
             </motion.button>
          </DropdownMenuTrigger>
          <DropdownMenuContent side="top" align="start" className="w-[290px]">
-            <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            <DropdownMenuLabel className="text-[10px] font-semibold  text-muted-foreground">
                Acessar como
             </DropdownMenuLabel>
             {PERFIS_ORDEM.map(p => {
@@ -199,7 +203,7 @@ function PerfilCard({ collapsed, name, onLogout }: { collapsed: boolean; name: s
                );
             })}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={onLogout} className="flex items-center gap-2 text-destructive focus:text-destructive">
+            <DropdownMenuItem onSelect={onLogout} className="flex items-center gap-2 text-muted-foreground focus:text-foreground">
                <LogOut className="size-4" />
                Sair
             </DropdownMenuItem>
@@ -236,7 +240,7 @@ function PreferencesMenu({ collapsed }: { collapsed: boolean }) {
                         className="flex min-w-0 flex-1 items-center gap-2"
                      >
                         <span className="text-left">Aparência</span>
-                        <span className="ml-auto inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.06em] text-muted-foreground/80">
+                        <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-muted-foreground">
                            <CurrentIcon className="size-3" />
                            {THEME_LABEL[theme]}
                         </span>
@@ -246,7 +250,7 @@ function PreferencesMenu({ collapsed }: { collapsed: boolean }) {
             </button>
          </DropdownMenuTrigger>
          <DropdownMenuContent side="top" align="start" className="w-[220px]">
-            <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            <DropdownMenuLabel className="text-[10px] font-semibold  text-muted-foreground">
                Aparência
             </DropdownMenuLabel>
             {THEME_OPTIONS.map(option => {

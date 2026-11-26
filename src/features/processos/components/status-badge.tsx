@@ -1,29 +1,20 @@
-import { Badge } from "@/components/ui/badge";
-import { ORIGEM_LABEL, STATUS_META, TIPO_META } from "@/features/processos/lib/catalogo";
+import { statusApresentacao } from "@/features/processos/lib/status-apresentacao";
+import { ORIGEM_LABEL, TIPO_META } from "@/features/processos/lib/catalogo";
 import { formatHoras, slaDoProcesso } from "@/features/processos/lib/processo.utils";
 import type { Origem, Processo, Status, TipoProcesso } from "@/features/processos/types/processo.schema";
 import { cn } from "@/lib/utils";
-import { AlertTriangle, AppWindow, Building2, Clock, GraduationCap, MonitorSmartphone, Smartphone } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AlertTriangle, AppWindow, Building2, Clock, GraduationCap, MonitorSmartphone, Smartphone, PenLine, ListChecks, CircleCheck, CircleMinus, Ban, ClipboardCheck } from "lucide-react";
+
 
 export function StatusBadge({ status, size = "md", className }: { status: Status; size?: "sm" | "md"; className?: string }) {
-   const meta = STATUS_META[status];
-   return (
-      <AnimatePresence mode="wait" initial={false}>
-         <motion.span
-            key={status}
-            initial={{ opacity: 0, y: 3 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -3 }}
-            transition={{ duration: 0.18 }}
-            className="inline-flex"
-         >
-            <Badge tone={meta.tone} size={size} dot className={cn("whitespace-nowrap", className)}>
-               {meta.label}
-            </Badge>
-         </motion.span>
-      </AnimatePresence>
-   );
+   const Icon = { AGUARDANDO_ASSINATURA: PenLine, AGUARDANDO_COORDENACAO: ListChecks,
+      AGUARDANDO_EFETIVACAO: ClipboardCheck, AGUARDANDO_AVA: GraduationCap, CONCLUIDO: CircleCheck,
+      NEGADO: CircleMinus, CANCELADO: Ban }[status];
+   return <span className={cn("inline-flex items-center gap-1.5 font-medium leading-snug", size === "sm" ? "text-xs" : "text-sm",
+      status === "CONCLUIDO" ? "text-success" : "text-foreground", className)}>
+      <span className="relative inline-flex shrink-0"><Icon className="size-3.5" aria-hidden /><i aria-hidden className="absolute -bottom-0.5 -right-0.5 size-1 rounded-full bg-current" /></span>
+      {statusApresentacao[status]}
+   </span>;
 }
 
 export function TipoLabel({ tipo, className }: { tipo: TipoProcesso; className?: string }) {
@@ -55,7 +46,7 @@ export function SlaTag({ processo, compact = false }: { processo: Processo; comp
    return (
       <span
          className={cn(
-            "inline-flex items-center gap-1 font-mono text-[11px] tabular",
+            "inline-flex items-center gap-1 text-[11px] tabular",
             sla.vencido ? "font-semibold text-destructive" : sla.consumo > 0.7 ? "text-warning-foreground" : "text-muted-foreground",
          )}
          title={`SLA da etapa: ${sla.limite} h`}
@@ -66,7 +57,7 @@ export function SlaTag({ processo, compact = false }: { processo: Processo; comp
          <span className="whitespace-nowrap">{formatHoras(sla.horas)}</span>
          {sla.vencido ? (
             compact ? (
-               <span className="sr-only">, SLA de {sla.limite} h vencido</span>
+               <span className="font-medium">· em atraso</span>
             ) : (
                <span className="whitespace-nowrap font-sans font-medium">· SLA vencido</span>
             )

@@ -19,6 +19,8 @@ interface RouteEntry {
  * O fallback usa o último segmento da URL como rótulo.
  */
 const ROUTES: RouteEntry[] = [
+   { match: /^\/laboratorio$/, build: () => [{ label: "Sistema" }, { label: "Laboratório" }] },
+   { match: /^\/laboratorio\/direcoes$/, build: () => [{ label: "Laboratório", to: "/laboratorio" }, { label: "Direções" }] },
    { match: /^\/painel$/, build: () => [{ label: "Operação" }, { label: "Painel" }] },
    { match: /^\/processos$/, build: () => [{ label: "Operação" }, { label: "Processos" }] },
    { match: /^\/aprovacoes$/, build: () => [{ label: "Operação" }, { label: "Aprovações" }] },

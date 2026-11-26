@@ -28,13 +28,13 @@ export function SidebarSectionLabel({ children, collapsed }: { children: ReactNo
          {!collapsed && (
             <motion.div
                key="section-label"
-               initial={{ height: 0, opacity: 0 }}
-               animate={{ height: 28, opacity: 1 }}
-               exit={{ height: 0, opacity: 0 }}
+               initial={{ opacity: 0 }}
+               animate={{ opacity: 1 }}
+               exit={{ opacity: 0 }}
                transition={SECTION_MOTION_TRANSITION}
                className="overflow-hidden"
             >
-               <SidebarGroupLabel className="h-7 px-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+               <SidebarGroupLabel className="h-7 px-2 text-xs font-medium text-muted-foreground">
                   {children}
                </SidebarGroupLabel>
             </motion.div>
@@ -114,7 +114,7 @@ export function SidebarNavigationItem({
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.7 }}
                         transition={ITEM_MOTION_TRANSITION}
-                        className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 font-mono text-[10px] font-semibold text-accent-foreground tabular"
+                        className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sidebar-accent px-1.5 text-[11px] font-semibold text-sidebar-foreground tabular"
                         aria-label={`${count} pendentes`}
                      >
                         {count}

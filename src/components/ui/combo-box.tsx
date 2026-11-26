@@ -106,7 +106,7 @@ export function ComboBox({
           <span className="flex min-w-0 flex-1 items-center gap-2 text-left">
             {isLoading ? (
               <>
-                <Loader2 className="size-4 shrink-0 animate-spin" />
+                <Loader2 className="size-4 shrink-0" />
                 <span className="text-sm">{loadingText}</span>
               </>
             ) : selected ? (
@@ -142,7 +142,7 @@ export function ComboBox({
           <CommandList>
             {isLoading ? (
               <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" /> {loadingText}
+                <Loader2 className="size-4" /> {loadingText}
               </div>
             ) : filtered.length === 0 ? (
               <CommandEmpty>{emptyText}</CommandEmpty>

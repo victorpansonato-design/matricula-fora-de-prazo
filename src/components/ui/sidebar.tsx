@@ -5,7 +5,6 @@ import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 import { PanelLeftIcon } from "lucide-react"
-import { motion, useReducedMotion } from "motion/react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -38,11 +37,6 @@ const SIDEBAR_INSET_GUTTER_PX = 16
 const SIDEBAR_INSET_BORDER_PX = 2
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 const SIDEBAR_MIN_WIDTH = 240
-
-const SIDEBAR_WIDTH_TRANSITION = {
-  duration: 0.24,
-  ease: [0.22, 1, 0.36, 1],
-} as const
 
 function getInitialSidebarOpen(defaultOpen: boolean) {
   if (typeof document === "undefined") return defaultOpen
@@ -226,8 +220,7 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
-  const { isMobile, state, openMobile, setOpenMobile, sidebarWidth, isResizing } = useSidebar()
-  const reduceMotion = useReducedMotion()
+  const { isMobile, state, openMobile, setOpenMobile, sidebarWidth } = useSidebar()
   const isCollapsed = state === "collapsed"
   const isInsetVariant = variant === "floating" || variant === "inset"
   const collapsedGapWidth = isInsetVariant
@@ -244,7 +237,6 @@ function Sidebar({
   const containerWidth = isCollapsed && collapsible === "icon"
     ? collapsedContainerWidth
     : sidebarWidth
-  const widthTransition = reduceMotion || isResizing ? { duration: 0 } : SIDEBAR_WIDTH_TRANSITION
 
   if (collapsible === "none") {
     return (
@@ -296,23 +288,19 @@ function Sidebar({
       data-slot="sidebar"
       {...props}
     >
-      <motion.div
+      <div
         data-slot="sidebar-gap"
-        initial={false}
-        animate={{ width: gapWidth }}
-        transition={widthTransition}
+        style={{ width: gapWidth }}
         className={cn(
           "relative shrink-0 bg-transparent",
           "group-data-[side=right]:rotate-180"
         )}
       />
-      <motion.div
+      <div
         data-slot="sidebar-container"
-        initial={false}
-        animate={{ width: containerWidth }}
-        transition={widthTransition}
+        style={{ width: containerWidth }}
         className={cn(
-          "fixed inset-y-0 z-10 hidden h-svh transition-[left,right] duration-200 ease-linear md:flex",
+          "fixed inset-y-0 z-10 hidden h-svh  md:flex",
           side === "left"
             ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
             : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
@@ -329,7 +317,7 @@ function Sidebar({
         >
           {children}
         </div>
-      </motion.div>
+      </div>
     </div>
   )
 }
@@ -439,7 +427,7 @@ function SidebarRail({
       }}
       title="Arraste para redimensionar"
       className={cn(
-        "hover:after:bg-sidebar-border focus-visible:after:bg-sidebar-ring absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 touch-none select-none outline-none transition-[background-color,transform] ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 sm:flex",
+        "hover:after:bg-sidebar-border focus-visible:after:bg-sidebar-ring absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 touch-none select-none outline-none transition-transform ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 sm:flex",
         "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",
         "data-[dragging=true]:after:bg-sidebar-border",
         "hover:group-data-[collapsible=offcanvas]:bg-sidebar group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full",
@@ -554,7 +542,7 @@ function SidebarGroupLabel({
       data-slot="sidebar-group-label"
       data-sidebar="group-label"
       className={cn(
-        "text-sidebar-foreground/70 ring-sidebar-ring flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+        "text-sidebar-foreground/70 ring-sidebar-ring flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium outline-hidden transition-opacity duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
         "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
         className
       )}
@@ -622,7 +610,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+  "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring  hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {

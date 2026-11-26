@@ -1,64 +1,23 @@
-import iconHeader from "@/assets/icons/icone_header.png";
+import logo from "@/assets/brand/unianchieta-logo-transparente.png";
+import icon from "@/assets/icons/icone_header.png";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/components/ui/sidebar";
-import { ITEM_MOTION_TRANSITION, SECTION_MOTION_TRANSITION } from "@/layout/sidebar/sidebar.constants";
-import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export function SystemLogo() {
    const { isMobile, setOpenMobile, state } = useSidebar();
    const collapsed = !isMobile && state === "collapsed";
-
-   const handleNavigate = () => {
-      if (isMobile) setOpenMobile(false);
-   };
-
    return (
-      <motion.div
-         layout
-         initial={false}
-         animate={{ paddingLeft: collapsed ? 6 : 12, paddingRight: collapsed ? 6 : 12 }}
-         transition={SECTION_MOTION_TRANSITION}
-         className="flex min-h-15 items-center pb-2 pt-4"
-      >
-         <Link to="/" aria-label="Ir para o início" onClick={handleNavigate}>
-            <motion.span
-               layout="position"
-               transition={ITEM_MOTION_TRANSITION}
-               className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-md shadow-sm"
-            >
-               <img src={iconHeader} alt="" width={300} height={300} className="size-full object-contain" />
-            </motion.span>
+      <div className={collapsed ? "flex justify-center py-4" : "flex items-start justify-between px-5 pb-3 pt-6"}>
+         <Link to="/" aria-label="UniAnchieta · ir para o início" onClick={() => { if (isMobile) setOpenMobile(false); }}>
+            {collapsed ? <img src={icon} width={32} height={32} alt="" /> : <>
+               <img src={logo} width={136} height={34} alt="UniAnchieta" className="h-auto w-[136px]" />
+               <span className="mt-3 block text-sm font-semibold">Matrícula fora de prazo</span>
+               <span className="block text-xs text-muted-foreground">Simulação local</span>
+            </>}
          </Link>
-
-         <AnimatePresence initial={false} mode="popLayout">
-            {!collapsed && (
-               <motion.div
-                  key="system-name"
-                  initial={{ opacity: 0, x: -6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -6 }}
-                  transition={ITEM_MOTION_TRANSITION}
-                  className="ml-3 flex min-w-0 flex-col leading-tight"
-               >
-                  <span className="font-display text-[14px] font-medium text-foreground">Matrícula Fora de Prazo</span>
-                  <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Grupo Anchieta</span>
-               </motion.div>
-            )}
-         </AnimatePresence>
-
-         {isMobile && (
-            <Button
-               variant="ghost"
-               size="icon"
-               className="ml-auto size-8 text-muted-foreground [&_svg]:size-4"
-               aria-label="Fechar menu"
-               onClick={() => setOpenMobile(false)}
-            >
-               <X />
-            </Button>
-         )}
-      </motion.div>
+         {isMobile && <Button aria-label="Fechar menu" variant="ghost" size="icon" onClick={() => setOpenMobile(false)}><X /></Button>}
+      </div>
    );
 }

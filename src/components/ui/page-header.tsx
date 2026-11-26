@@ -17,17 +17,17 @@ const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
   ({ title, eyebrow, description, actions, stackActions, meta, className, ...props }, ref) => (
     <header
       ref={ref}
-      className={cn("border-b border-border pb-6 pt-2", className)}
+      className={cn("relative pb-4 pt-4 md:pt-6", className)}
       {...props}
     >
-      <div className={cn("flex items-end justify-between gap-6", stackActions && "max-sm:flex-col max-sm:items-start max-sm:gap-3")}>
+      <div className={cn("flex flex-wrap items-end justify-between gap-3", stackActions && "max-sm:flex-col max-sm:items-start max-sm:gap-3")}>
         <div className="min-w-0 flex-1">
           {eyebrow ? (
-            <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            <div className="mb-2 text-[length:var(--type-meta)] font-medium text-muted-foreground">
               {eyebrow}
             </div>
           ) : null}
-          <h1 className="font-display text-[28px] font-medium leading-[1.05] text-foreground">
+          <h1 className="font-display text-[length:var(--type-page)] font-semibold leading-[1.12] text-foreground">
             {title}
           </h1>
           {description ? (
@@ -46,7 +46,7 @@ const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
         ) : null}
       </div>
       {/* Filete amarelo institucional - assinatura Anchieta */}
-      <div className="mt-6 h-0.5 w-12 rounded-full bg-accent" aria-hidden />
+      <div className="mt-4 h-[3px] w-9 rounded-full bg-accent" aria-hidden />
     </header>
   )
 );

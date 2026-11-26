@@ -10,8 +10,7 @@
  * Sem `error` explícito, o erro nunca fica em branco: mostra uma mensagem
  * padrão e, se houver `onRetry`, o botão "Tentar novamente".
  */
-import type { ReactNode } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -38,6 +37,15 @@ export function RetryButton({ onRetry }: { onRetry: () => void }) {
    );
 }
 
+function DelayedLoading({ children }: { children: ReactNode }) {
+   const [visible, setVisible] = useState(false);
+   useEffect(() => {
+      const timer = window.setTimeout(() => setVisible(true), 150);
+      return () => window.clearTimeout(timer);
+   }, []);
+   return <>{visible && children}</>;
+}
+
 export function AsyncState({ isLoading, isError, isEmpty, loading, error, empty, onRetry, children, className }: AsyncStateProps) {
    const state = isLoading ? "loading" : isError ? "error" : isEmpty ? "empty" : "content";
    const fallbackError = (
@@ -49,21 +57,12 @@ export function AsyncState({ isLoading, isError, isEmpty, loading, error, empty,
          actions={onRetry ? <RetryButton onRetry={onRetry} /> : null}
       />
    );
-   const slots = { loading, error: error ?? fallbackError, empty, content: children };
+   const slots = { loading: <DelayedLoading>{loading}</DelayedLoading>, error: error ?? fallbackError, empty, content: children };
 
    return (
-      <AnimatePresence mode="wait" initial={false}>
-         <motion.div
-            key={state}
-            className={className}
-            aria-busy={state === "loading" || undefined}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-         >
-            {slots[state]}
-         </motion.div>
-      </AnimatePresence>
+      <div className={className}>
+         <span role="status" className="sr-only">{state === "loading" ? "Carregando" : state === "error" ? "Falha no carregamento" : state === "empty" ? "Nenhum resultado" : ""}</span>
+         <div aria-busy={state === "loading" || undefined}>{slots[state]}</div>
+      </div>
    );
 }

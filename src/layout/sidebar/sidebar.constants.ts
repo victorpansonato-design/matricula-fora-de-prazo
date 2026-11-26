@@ -1,5 +1,7 @@
-export const ITEM_MOTION_TRANSITION = { duration: 0.18, ease: [0.22, 1, 0.36, 1] } as const;
-export const SECTION_MOTION_TRANSITION = { duration: 0.22, ease: [0.22, 1, 0.36, 1] } as const;
+import { enterTransition } from "@/lib/motion";
+
+export const ITEM_MOTION_TRANSITION = enterTransition;
+export const SECTION_MOTION_TRANSITION = enterTransition;
 
 export function isPathActive(currentPath: string, targetPath: string, exact = false): boolean {
    if (exact) return currentPath === targetPath;
