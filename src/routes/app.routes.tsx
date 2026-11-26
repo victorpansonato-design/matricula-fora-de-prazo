@@ -14,9 +14,17 @@ import VinculosPage from "@/pages/protected/vinculos";
 import PrivateRoute from "@/routes/private-route";
 import { usePerfilStore } from "@/stores/perfil.store";
 import { useThemeStore } from "@/stores/theme.store";
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
+
+const Laboratorio = lazy(() => import("@/pages/protected/laboratorio"));
+const Direcoes = lazy(() => import("@/pages/protected/direcoes"));
+
+function Admin({ children }: { children: ReactNode }) {
+   const perfil = usePerfilStore(s => s.perfil);
+   return perfil === "ADMIN" ? <Suspense fallback={<p role="status">Abrindo laboratório…</p>}>{children}</Suspense> : <HomeRedirect />;
+}
 
 function HomeRedirect() {
    const perfil = usePerfilStore(s => s.perfil);
@@ -41,6 +49,8 @@ export default function AppRoute() {
 
             <Route element={<PrivateRoute />}>
                <Route element={<MainLayout />}>
+                  <Route path="/laboratorio" element={<Admin><Laboratorio /></Admin>} />
+                  <Route path="/laboratorio/direcoes" element={<Admin><Direcoes /></Admin>} />
                   <Route
                      path="/painel"
                      element={

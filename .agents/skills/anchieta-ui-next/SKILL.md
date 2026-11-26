@@ -4,12 +4,18 @@ description: Linguagem visual e de interação da próxima geração dos sistema
 license: Proprietary
 metadata:
    owner: unianchieta-cx
-   version: "0.1"
+   version: "1.0"
 ---
 
 # Anchieta UI — próxima geração
 
 Briefing completo: `docs/proximo-nivel/README.md`. Esta skill resume as regras que valem em toda edição.
+
+## Direção adotada · Expediente
+
+Use a fila para comparar pessoas e a mesa para decidir uma solicitação por vez. No painel, posicione o primeiro processo do perfil antes dos indicadores. No passaporte, separe a identidade, os dados acadêmicos e a atividade. Preserve a origem do foco e os filtros ao fechar.
+
+A fonte dos tokens é `public/anchieta-tokens.css`, importada por `src/index.css`. Use o tema semântico nos componentes e `src/lib/motion.ts` para transições novas. Consulte o Laboratório como ADMIN, em `/laboratorio`. A opção de exportação entrega o mesmo CSS consumido pela aplicação. Consulte exemplos e critérios em `docs/proximo-nivel/05-sistema-de-design.md`.
 
 ## Princípios
 
