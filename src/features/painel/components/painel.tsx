@@ -1,5 +1,4 @@
 import { AsyncState } from "@/components/ui/async-state";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -9,9 +8,9 @@ import { Barras } from "@/features/painel/components/barras";
 import { cicloMedio, temposMedios } from "@/features/painel/lib/metricas";
 import { type Entrada, getFaseEntrada, useEntradas } from "@/features/prazos";
 import {
+   nomeExibicao, textoAcademico, statusApresentacao,
    formatHoras,
    type Processo,
-   SlaTag,
    slaDoProcesso,
    STATUS_ATIVOS,
    STATUS_META,
@@ -23,10 +22,9 @@ import {
 import { daysUntil, formatDate, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
-   AlertTriangle,
+   ChevronRight, CheckCircle2,
    ArrowUpRight,
    CalendarClock,
-   CheckCircle2,
    CircleDashed,
    GraduationCap,
    type LucideIcon,
@@ -34,7 +32,6 @@ import {
    PartyPopper,
    Timer,
 } from "lucide-react";
-import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -47,7 +44,6 @@ function Kpi({
    icon: Icon,
    tone = "default",
    onClick,
-   index,
 }: {
    label: string;
    valor: number;
@@ -55,17 +51,12 @@ function Kpi({
    icon: LucideIcon;
    tone?: "default" | "warning" | "danger" | "success";
    onClick?: () => void;
-   index: number;
 }) {
    return (
-      <motion.button
+      <button
          type="button"
          onClick={onClick}
-         initial={{ opacity: 0, y: 8 }}
-         animate={{ opacity: 1, y: 0 }}
-         transition={{ duration: 0.3, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
-         whileHover={{ y: -2 }}
-         className="group flex cursor-pointer flex-col rounded-xl border border-border bg-card p-4 text-left shadow-card transition-shadow hover:shadow-elevated"
+         className="group flex cursor-pointer flex-col rounded-md px-3 py-3 text-left hover:bg-surface"
       >
          <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-muted-foreground">{label}</span>
@@ -73,7 +64,7 @@ function Kpi({
                className={cn(
                   "grid size-7 place-items-center rounded-md",
                   tone === "warning" && "bg-warning-soft text-warning-foreground",
-                  tone === "danger" && "bg-destructive-soft text-destructive",
+                  tone === "danger" && "bg-surface text-foreground",
                   tone === "success" && "bg-success-soft text-success",
                   tone === "default" && "bg-primary-soft text-primary",
                )}
@@ -81,12 +72,12 @@ function Kpi({
                <Icon className="size-3.5" />
             </span>
          </div>
-         <span className="mt-3 font-display text-[32px] font-medium leading-none tabular">{valor}</span>
+         <span className="mt-3 font-display text-[26px] font-medium leading-none tabular">{valor}</span>
          <span className="mt-2 flex min-h-5 items-center gap-1 text-xs text-muted-foreground">
             {detalhe}
             <ArrowUpRight className="ml-auto size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
          </span>
-      </motion.button>
+      </button>
    );
 }
 
@@ -100,7 +91,7 @@ function JanelaAtual({ entradas }: { entradas: Entrada[] }) {
          {abertas.map(e => {
             const dias = daysUntil(e.fimForaDePrazo);
             return (
-               <div key={e.id} className="flex items-center gap-3 rounded-xl border border-warning/40 bg-warning-soft/60 px-4 py-3">
+               <div key={e.id} className="flex items-center gap-3 rounded-xl bg-surface px-4 py-3">
                   <CalendarClock className="size-5 shrink-0 text-warning-foreground" />
                   <div className="min-w-0 flex-1">
                      <p className="text-sm font-semibold">Fora de prazo aberto · {e.nome}</p>
@@ -111,7 +102,7 @@ function JanelaAtual({ entradas }: { entradas: Entrada[] }) {
                   </div>
                   <span className="text-right">
                      <span className="block font-display text-2xl leading-none tabular">{dias}</span>
-                     <span className="text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground">{dias === 1 ? "dia" : "dias"}</span>
+                     <span className="text-[10.5px] text-muted-foreground">{dias === 1 ? "dia" : "dias"}</span>
                   </span>
                </div>
             );
@@ -128,7 +119,7 @@ function JanelaAtual({ entradas }: { entradas: Entrada[] }) {
                </div>
                <span className="text-right">
                   <span className="block font-display text-2xl leading-none tabular">{daysUntil(proxima.fimMatriculaRegular)}</span>
-                  <span className="text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground">dias</span>
+                  <span className="text-[10.5px] text-muted-foreground">dias</span>
                </span>
             </div>
          ) : null}
@@ -137,7 +128,7 @@ function JanelaAtual({ entradas }: { entradas: Entrada[] }) {
 }
 
 export function Painel() {
-   const { data, isLoading, isError, refetch } = useProcessosVisiveis();
+   const { data, isLoading, isError, refetch, persona } = useProcessosVisiveis();
    const { data: entradas } = useEntradas();
    const navigate = useNavigate();
    const sheet = useProcessoSheet();
@@ -188,12 +179,20 @@ export function Painel() {
    const irPara = (status: string) =>
       navigate(`/processos?status=${status}${entradaSel !== ENTRADA_TODAS ? `&entrada=${entradaSel}` : ""}`);
 
-   return (
-      <div className="space-y-8">
-         {entradas ? <JanelaAtual entradas={entradas} /> : <Skeleton className="h-16 w-full rounded-xl" />}
+   const conferencia = processos.filter(p => p.declaracao.assinadaEm && !p.declaracao.conferidaEm && p.status !== "CANCELADO");
+   const responsavel = persona.perfil === "CAPTACAO" || persona.perfil === "ANALISES";
+   const secretaria = persona.perfil === "SECRETARIA";
+   const pendencias = secretaria ? conferencia : responsavel
+      ? m.efetivacao.filter(p => p.responsavel.nome === persona.nome)
+      : m.atencao.map(item => item.p);
+   const fila = secretaria || responsavel ? [...pendencias].sort((a, b) => a.atualizadoEm.localeCompare(b.atualizadoEm)) : pendencias;
+   const tituloFila = secretaria ? "Declarações para conferir" : responsavel ? "Matrículas para efetivar" : "Precisa de atenção";
+   const acao = secretaria ? "Conferir declaração" : responsavel ? "Efetivar matrícula" : "Acompanhar processo";
 
-         <div className="flex flex-wrap items-center justify-between gap-3">
-            <SectionHeading title="Visão da entrada" hint="Números do recorte do seu perfil." />
+   return (
+      <div className="space-y-5">
+         <div className="flex flex-wrap items-center justify-between gap-2">
+            <label id="entrada-painel" className="text-sm font-medium text-muted-foreground">Entrada acadêmica</label>
             <Select
                value={entradaSel}
                onValueChange={v =>
@@ -207,7 +206,7 @@ export function Painel() {
                   )
                }
             >
-               <SelectTrigger className="h-9 w-64">
+               <SelectTrigger aria-labelledby="entrada-painel" className="min-h-11 w-full sm:w-64">
                   <SelectValue />
                </SelectTrigger>
                <SelectContent>
@@ -242,9 +241,30 @@ export function Painel() {
             }
          >
             <div className="space-y-8">
-               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+               <section aria-labelledby="titulo-pauta" className="overflow-hidden rounded-[var(--radius-panel)] bg-primary-soft">
+                  <header className="flex items-center justify-between gap-4 px-5 pb-3 pt-5 sm:px-7">
+                     <div>
+                        <p className="mb-1 text-sm font-medium text-primary">{persona.rotulo}</p>
+                        <h2 id="titulo-pauta" className="text-2xl font-semibold tracking-tight">{tituloFila}</h2>
+                     </div>
+                     <span className="text-3xl font-medium tabular text-primary">{fila.length}<span className="sr-only"> pendências</span></span>
+                  </header>
+                  {fila.length ? <ul className="mx-5 divide-y divide-primary/15 pb-2 sm:mx-7">
+                     {fila.slice(0, 3).map(p => <li key={p.id}>
+                        <button type="button" onClick={() => sheet.open(p.id)}
+                           className="flex min-h-16 w-full items-center gap-3 rounded-sm py-3 text-left hover:underline">
+                           <span className="min-w-0 flex-1"><strong className="block font-semibold">{nomeExibicao(p.aluno.nome)}</strong><span className="sr-only">{acao}. </span>
+                              <span className="block text-sm text-muted-foreground">{textoAcademico(p.curso)} · {secretaria ? "Assinatura registrada" : statusApresentacao[p.status]}</span>
+                           </span>{!secretaria && !responsavel && <span className="hidden items-center gap-1 text-xs font-medium tabular text-destructive sm:inline-flex"><Timer className="size-3.5" />{formatHoras(slaDoProcesso(p).horas)} na etapa</span>}<ChevronRight className="size-5 shrink-0 text-primary" />
+                        </button>
+                     </li>)}
+                  </ul> : <p className="px-5 pb-5 text-sm sm:px-7">Nenhuma pendência nesta entrada.</p>}
+                  {fila.length > 3 && <button type="button" className="mb-3 ml-5 min-h-11 text-sm font-semibold text-primary hover:underline sm:ml-7" onClick={() => secretaria ? navigate("/documentos") : irPara(responsavel ? "AGUARDANDO_EFETIVACAO" : "ATIVOS")}>Abrir {secretaria ? "declarações" : "lista de processos"} <span aria-hidden>→</span></button>}
+               </section>
+               <section aria-label="Indicadores da entrada">
+               <SectionHeading title="Panorama da entrada" />
+               <div className="mt-3 grid grid-cols-2 gap-1 border-y border-border py-2 lg:grid-cols-5">
                   <Kpi
-                     index={0}
                      label="Em andamento"
                      valor={m.ativos.length}
                      icon={Timer}
@@ -252,7 +272,6 @@ export function Painel() {
                      detalhe={`${m.assinatura.length} aguardando assinatura`}
                   />
                   <Kpi
-                     index={1}
                      label="Na coordenação"
                      valor={m.coord.length}
                      icon={Mail}
@@ -267,7 +286,6 @@ export function Painel() {
                      }
                   />
                   <Kpi
-                     index={2}
                      label="Aprovados para efetivar"
                      valor={m.efetivacao.length}
                      icon={CheckCircle2}
@@ -275,7 +293,6 @@ export function Painel() {
                      detalhe="com Captação e Análises"
                   />
                   <Kpi
-                     index={3}
                      label="Fila do AVA"
                      valor={m.ava.length}
                      icon={GraduationCap}
@@ -283,7 +300,6 @@ export function Painel() {
                      detalhe={m.ava.length ? `mais antigo há ${formatHoras(m.avaMaisAntigo)}` : "fila zerada"}
                   />
                   <Kpi
-                     index={4}
                      label="Acessos liberados"
                      valor={m.concluidos.length}
                      icon={PartyPopper}
@@ -293,8 +309,11 @@ export function Painel() {
                   />
                </div>
 
-               <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
-                  <Card className="gap-5 p-6">
+               </section>
+               {entradas && <JanelaAtual entradas={entradas} />}
+               <div className="grid gap-5">
+
+                  <Card className="min-w-0 gap-5 p-6">
                      <SectionHeading title="Onde os processos estão" hint="Clique numa etapa para ver a lista." />
                      <Barras
                         itens={(
@@ -321,7 +340,7 @@ export function Painel() {
                               <div key={t.key} className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3.5 py-2.5">
                                  <span className="text-[13px] text-muted-foreground">{t.label}</span>
                                  <span className="text-right">
-                                    <span className={cn("font-mono text-sm font-medium tabular", estourou && "text-destructive")}>
+                                    <span className={cn("text-sm font-medium tabular", estourou && "text-destructive")}>
                                        {t.horas === null ? "-" : formatHoras(Math.round(t.horas))}
                                     </span>
                                     <span className="block text-[10.5px] text-muted-foreground">média · SLA {t.sla} h</span>
@@ -332,57 +351,11 @@ export function Painel() {
                      </div>
                   </Card>
 
-                  <Card className="gap-4 p-6">
-                     <SectionHeading
-                        title="Precisa de atenção"
-                        hint="Processos parados além do SLA da etapa."
-                        actions={
-                           m.atencao.length ? (
-                              <Badge tone="danger" dot size="sm">
-                                 {m.atencao.length}
-                              </Badge>
-                           ) : null
-                        }
-                     />
-                     {m.atencao.length === 0 ? (
-                        <EmptyState size="sm" icon={CheckCircle2} title="Tudo dentro do prazo" />
-                     ) : (
-                        <ul className="-mx-2 space-y-1">
-                           {m.atencao.slice(0, 7).map(({ p }, i) => (
-                              <motion.li
-                                 key={p.id}
-                                 initial={{ opacity: 0, x: 6 }}
-                                 animate={{ opacity: 1, x: 0 }}
-                                 transition={{ delay: i * 0.04 }}
-                              >
-                                 <button
-                                    type="button"
-                                    onClick={() => sheet.open(p.id)}
-                                    className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-surface"
-                                 >
-                                    <AlertTriangle className="size-4 shrink-0 text-destructive" />
-                                    <span className="min-w-0 flex-1">
-                                       <span className="block truncate text-sm font-medium">{p.aluno.nome}</span>
-                                       <span className="block truncate text-xs text-muted-foreground">
-                                          {STATUS_META[p.status].label} · com{" "}
-                                          {p.status === "AGUARDANDO_COORDENACAO"
-                                             ? p.coordenador.nome
-                                             : p.status === "AGUARDANDO_EFETIVACAO"
-                                               ? p.responsavel.nome
-                                               : STATUS_META[p.status].comQuem}
-                                       </span>
-                                    </span>
-                                    <SlaTag processo={p} compact />
-                                 </button>
-                              </motion.li>
-                           ))}
-                        </ul>
-                     )}
-                  </Card>
+
                </div>
 
-               <div className="grid gap-5 lg:grid-cols-[1fr_1.35fr]">
-                  <Card className="gap-5 p-6">
+               <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+                  <Card className="min-w-0 gap-5 p-6">
                      <SectionHeading
                         title="Por tipo de ingresso"
                         hint={
@@ -401,7 +374,7 @@ export function Painel() {
                      />
                   </Card>
 
-                  <Card className="gap-4 p-6">
+                  <Card className="min-w-0 gap-4 p-6">
                      <SectionHeading title="Atividade recente" />
                      <ul className="-mx-2">
                         {m.eventos.map(({ e, p }) => (

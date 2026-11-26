@@ -381,7 +381,7 @@ export function NovoProcessoSheet({ trigger }: { trigger: ReactElement }) {
                      Cancelar
                   </Button>
                   <Button type="submit" disabled={abrir.isPending || !entrada} className="gap-2 [&_svg]:size-4">
-                     {abrir.isPending ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Send data-icon="inline-start" />}
+                     {abrir.isPending ? <Loader2 data-icon="inline-start" /> : <Send data-icon="inline-start" />}
                      {abrir.isPending ? "Abrindo processo…" : "Abrir e registrar declaração"}
                   </Button>
                </SheetFooter>

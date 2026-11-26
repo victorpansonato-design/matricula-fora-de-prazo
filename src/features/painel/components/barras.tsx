@@ -1,7 +1,7 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { motion } from "motion/react";
+
 
 export interface Barra {
    key: string;
@@ -19,7 +19,7 @@ export function Barras({ itens, total }: { itens: Barra[]; total?: number }) {
 
    return (
       <ul className="space-y-2.5">
-         {itens.map((item, i) => {
+         {itens.map(item => {
             const pct = soma ? item.valor / soma : 0;
             const Comp = item.onClick ? "button" : "div";
             return (
@@ -30,7 +30,7 @@ export function Barras({ itens, total }: { itens: Barra[]; total?: number }) {
                            type={item.onClick ? "button" : undefined}
                            onClick={item.onClick}
                            className={cn(
-                              "group grid w-full grid-cols-[minmax(110px,160px)_1fr_auto] items-center gap-3 text-left",
+                              "group grid min-h-8 w-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-3 text-left",
                               item.onClick && "cursor-pointer",
                            )}
                         >
@@ -38,17 +38,15 @@ export function Barras({ itens, total }: { itens: Barra[]; total?: number }) {
                               {item.label}
                            </span>
                            <span className="relative h-6 overflow-hidden rounded-[4px] bg-muted/70">
-                              <motion.span
+                              <span aria-hidden
                                  className={cn(
                                     "absolute inset-y-0 left-0 rounded-[4px] transition-opacity group-hover:opacity-90",
                                     item.destaque ? "bg-primary" : "bg-primary/75",
                                  )}
-                                 initial={{ width: 0 }}
-                                 animate={{ width: `${(item.valor / max) * 100}%` }}
-                                 transition={{ duration: 0.7, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                                 style={{ width: `${(item.valor / max) * 100}%` }}
                               />
                            </span>
-                           <span className="w-14 text-right font-mono text-[13px] font-medium tabular">{formatNumber(item.valor)}</span>
+                           <span className="min-w-7 text-right text-[13px] font-medium tabular">{formatNumber(item.valor)}</span>
                         </Comp>
                      </TooltipTrigger>
                      <TooltipContent side="top">

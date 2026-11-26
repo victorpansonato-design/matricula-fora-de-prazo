@@ -1,29 +1,109 @@
-import { AsyncState } from "@/components/ui/async-state";
-import { Badge } from "@/components/ui/badge";
+﻿import { AsyncState } from "@/components/ui/async-state";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MODALIDADE_LABEL } from "@/features/prazos";
+import { nomeExibicao, textoAcademico } from "@/features/processos/components/apresentacao-processo";
 import { DecisaoDialog } from "@/features/processos/components/decisao-dialog";
+import { DeclaracaoPreviewDialog } from "@/features/processos/components/declaracao-preview-dialog";
 import { SlaTag, StatusBadge } from "@/features/processos/components/status-badge";
 import { useProcessoSheet } from "@/features/processos/hooks/use-processo-sheet";
 import { useProcessosVisiveis } from "@/features/processos/hooks/use-processos-visiveis";
 import { SLA_COORDENACAO_HORAS, TIPO_META } from "@/features/processos/lib/catalogo";
 import { slaDoProcesso } from "@/features/processos/lib/processo.utils";
 import type { Processo } from "@/features/processos/types/processo.schema";
-import { formatDate, formatDateTime, formatRelative } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { formatDate, formatRelative, plural } from "@/lib/format";
+import { easeOut, motionTiming } from "@/lib/motion";
 import { useCan } from "@/stores/perfil.store";
-import { CheckCircle2, FileSignature, Inbox, ShieldCheck, ShieldX } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, FileSignature, Focus, Inbox, List, ShieldCheck, ShieldX } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+
+type Decisao = "APROVADO" | "NEGADO";
+
+interface PedidoProps {
+   processo: Processo;
+   podeDecidir: boolean;
+   abrir: (id: string) => void;
+   verDeclaracao: (p: Processo) => void;
+   decidir: (p: Processo, decisao: Decisao) => void;
+}
+
+function Pedido({ processo: p, podeDecidir, abrir, verDeclaracao, decidir }: PedidoProps) {
+   const nome = nomeExibicao(p.aluno.nome);
+   return (
+      <div className="grid min-w-0 gap-x-5 gap-y-3 px-4 py-3 sm:px-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+         <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+               <h4 className="min-w-0 text-base leading-snug font-semibold">
+                  <Button
+                     type="button"
+                     variant="ghost"
+                     className="h-auto min-h-7 min-w-0 justify-start px-0 py-0 text-left text-base leading-snug font-semibold whitespace-normal hover:bg-transparent hover:text-primary hover:underline"
+                     onClick={() => abrir(p.id)}
+                  >
+                     {nome}
+                  </Button>
+               </h4>
+               <span className="font-mono text-xs text-muted-foreground">RA {p.aluno.ra}</span>
+            </div>
+            <p className="text-sm leading-snug text-muted-foreground">
+               {textoAcademico(p.curso)} · {TIPO_META[p.tipo].label}
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+               <span>
+                  {textoAcademico(p.serie)} · {MODALIDADE_LABEL[p.modalidade]}
+               </span>
+               <SlaTag processo={p} compact />
+            </div>
+         </div>
+         <div className="flex flex-wrap gap-1.5 sm:gap-2">
+            <Button
+               variant="ghost"
+               size="sm"
+               className="h-11 px-1.5 sm:h-9 sm:px-3"
+               onClick={() => verDeclaracao(p)}
+               aria-label={`Ver declaração assinada de ${nome}`}
+            >
+               <FileSignature data-icon="inline-start" /> Declaração
+            </Button>
+            {podeDecidir ? (
+               <>
+                  <Button
+                     size="sm"
+                     className="h-11 px-1.5 sm:h-9 sm:px-3"
+                     onClick={() => decidir(p, "APROVADO")}
+                     aria-label={`Aprovar ${nome}`}
+                  >
+                     <ShieldCheck data-icon="inline-start" /> Aprovar
+                  </Button>
+                  <Button
+                     size="sm"
+                     variant="outline"
+                     className="h-11 px-1.5 sm:h-9 sm:px-3"
+                     onClick={() => decidir(p, "NEGADO")}
+                     aria-label={`Negar ${nome}`}
+                  >
+                     <ShieldX data-icon="inline-start" /> Negar
+                  </Button>
+               </>
+            ) : null}
+         </div>
+      </div>
+   );
+}
 
 export function AprovacoesBoard() {
    const { data, isLoading, isError, refetch } = useProcessosVisiveis();
-   const canDecidir = useCan("processo.decidir");
+   const podeDecidir = useCan("processo.decidir");
    const sheet = useProcessoSheet();
-   const [decisao, setDecisao] = useState<{ processo: Processo; decisao: "APROVADO" | "NEGADO" } | null>(null);
+   const [decisao, setDecisao] = useState<{ processo: Processo; decisao: Decisao } | null>(null);
+   const [declaracao, setDeclaracao] = useState<Processo | null>(null);
+   const [modoFoco, setModoFoco] = useState(false);
+   const [focoId, setFocoId] = useState<string>();
+   const [resultado, setResultado] = useState("");
+   const modoRef = useRef<HTMLButtonElement>(null);
+   const filaRef = useRef<HTMLHeadingElement>(null);
 
    const pendentes = useMemo(
       () =>
@@ -40,31 +120,66 @@ export function AprovacoesBoard() {
             .slice(0, 8),
       [data],
    );
+   const grupos = new Map<string, Processo[]>();
+   for (const pedido of pendentes) {
+      const chave = `${pedido.entradaId}/${pedido.prazoFinal}`;
+      const grupo = grupos.get(chave);
+      if (grupo) grupo.push(pedido);
+      else grupos.set(chave, [pedido]);
+   }
    const vencidos = pendentes.filter(p => slaDoProcesso(p).vencido).length;
+   const focoIndex = Math.max(
+      0,
+      pendentes.findIndex(p => p.id === focoId),
+   );
+   const emFoco = pendentes[focoIndex];
+
+   const propsPedido = {
+      podeDecidir,
+      abrir: sheet.open,
+      verDeclaracao: setDeclaracao,
+      decidir: (processo: Processo, valor: Decisao) => setDecisao({ processo, decisao: valor }),
+   };
 
    return (
-      <div className="space-y-10">
-         <section className="space-y-4">
-            <SectionHeading
-               title="Aguardando sua decisão"
-               hint={`O aluno já assinou a declaração de ciência. Responda em até ${SLA_COORDENACAO_HORAS} h — pelo e-mail ou aqui, o efeito é o mesmo.`}
-               actions={
-                  vencidos ? (
-                     <Badge tone="danger" dot>
-                        {vencidos} com SLA vencido
-                     </Badge>
-                  ) : null
-               }
-            />
+      <div className="flex flex-col gap-9">
+         <section className="flex flex-col gap-4" aria-labelledby="pedidos-coordenacao">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+               <div>
+                  <h2 id="pedidos-coordenacao" ref={filaRef} tabIndex={-1} className="text-xl font-semibold focus-visible:outline-ring">
+                     {podeDecidir ? "Aguardando sua decisão" : "Aguardando a coordenação"}
+                  </h2>
+                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                     <p role="status" className="tabular-nums">
+                        {isLoading || isError ? "" : plural(pendentes.length, "pedido pendente", "pedidos pendentes")}
+                     </p>
+                     {vencidos > 0 ? (
+                        <p className="tabular-nums">
+                           {vencidos} acima de {SLA_COORDENACAO_HORAS} h
+                        </p>
+                     ) : null}
+                  </div>
+               </div>
+               {podeDecidir && pendentes.length > 0 ? (
+                  <Button ref={modoRef} variant="outline" size="sm" className="h-11 sm:h-9" onClick={() => setModoFoco(value => !value)}>
+                     {modoFoco ? <List data-icon="inline-start" /> : <Focus data-icon="inline-start" />}
+                     {modoFoco ? "Ver toda a fila" : "Revisar um por vez"}
+                  </Button>
+               ) : null}
+            </div>
+            <p role="status" className="sr-only">
+               {resultado}
+            </p>
             <AsyncState
                isLoading={isLoading}
                isError={isError}
                onRetry={refetch}
                isEmpty={pendentes.length === 0}
                loading={
-                  <div className="grid gap-3 lg:grid-cols-2">
-                     {Array.from({ length: 4 }).map((_, i) => (
-                        <Skeleton key={i} className="h-52 w-full rounded-xl" />
+                  <div className="flex flex-col gap-2" role="status">
+                     <span className="sr-only">Carregando pedidos de aprovação</span>
+                     {Array.from({ length: 3 }, (_, i) => (
+                        <Skeleton key={i} className="h-24 w-full" />
                      ))}
                   </div>
                }
@@ -72,140 +187,131 @@ export function AprovacoesBoard() {
                   <EmptyState
                      icon={Inbox}
                      title="Nenhum pedido pendente"
-                     hint="Quando um aluno assinar a declaração, o pedido aparece aqui e no seu e-mail."
+                     hint="Os próximos pedidos aparecem aqui assim que os alunos assinarem a declaração."
                   />
                }
             >
-               <div className="grid gap-3 lg:grid-cols-2">
-                  <AnimatePresence initial={false} mode="popLayout">
-                     {pendentes.map((p, i) => {
-                        const sla = slaDoProcesso(p);
+               {modoFoco && emFoco ? (
+                  <section aria-label="Revisar um pedido por vez" className="overflow-hidden rounded-xl border border-border bg-card">
+                     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-surface px-4 py-2.5 sm:px-5">
+                        <h3 className="text-sm font-semibold tabular-nums">
+                           Entrada {emFoco.entradaCodigo}{" "}
+                           <span className="font-normal text-muted-foreground">· Prazo {formatDate(emFoco.prazoFinal)}</span>
+                        </h3>
+                        <p className="text-xs text-muted-foreground tabular-nums" role="status">
+                           Pedido {focoIndex + 1} de {pendentes.length}
+                        </p>
+                     </div>
+                     <div role="status" className="sr-only">
+                        {nomeExibicao(emFoco.aluno.nome)}
+                     </div>
+                     <motion.div
+                        key={emFoco.id}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: motionTiming.enter, ease: easeOut }}
+                     >
+                        <Pedido processo={emFoco} {...propsPedido} />
+                     </motion.div>
+                     <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-3 sm:px-5">
+                        <Button
+                           variant="ghost"
+                           size="sm"
+                           className="h-11 sm:h-9"
+                           disabled={focoIndex === 0}
+                           onClick={() => setFocoId(pendentes[focoIndex - 1]?.id)}
+                        >
+                           <ArrowLeft data-icon="inline-start" /> Anterior
+                        </Button>
+                        <Button
+                           variant="ghost"
+                           size="sm"
+                           className="h-11 sm:h-9"
+                           disabled={focoIndex >= pendentes.length - 1}
+                           onClick={() => setFocoId(pendentes[focoIndex + 1]?.id)}
+                        >
+                           Próximo <ArrowRight data-icon="inline-end" />
+                        </Button>
+                     </div>
+                  </section>
+               ) : (
+                  <div className="flex flex-col gap-4">
+                     {Array.from(grupos, ([key, pedidos]) => {
+                        const primeiro = pedidos[0]!;
                         return (
-                           <motion.article
-                              key={p.id}
-                              layout
-                              initial={{ opacity: 0, y: 8 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, scale: 0.97 }}
-                              transition={{ duration: 0.28, delay: Math.min(i, 8) * 0.03, ease: [0.22, 1, 0.36, 1] }}
-                              className={cn(
-                                 "flex flex-col rounded-xl border bg-card p-5 shadow-card",
-                                 sla.vencido ? "border-destructive/40" : "border-border",
-                              )}
-                           >
-                              {/* No celular o SLA desce para a linha de baixo: o nome do aluno nunca é cortado. */}
-                              <div className="flex flex-col-reverse items-start gap-1 sm:flex-row sm:justify-between sm:gap-3">
-                                 <div className="min-w-0">
-                                    <p className="font-mono text-xs text-primary tabular">{p.aluno.ra} - MATRÍCULA FORA DE PRAZO</p>
-                                    <h3 className="mt-1 text-[15px] font-semibold leading-snug [overflow-wrap:anywhere]">{p.aluno.nome}</h3>
-                                 </div>
-                                 <SlaTag processo={p} />
-                              </div>
-                              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]">
-                                 <div className="col-span-2">
-                                    <dt className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Curso</dt>
-                                    <dd className="leading-snug">{p.curso}</dd>
-                                 </div>
-                                 <div>
-                                    <dt className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Série · modalidade</dt>
-                                    <dd>
-                                       {p.serie} · {MODALIDADE_LABEL[p.modalidade]}
-                                    </dd>
-                                 </div>
-                                 <div>
-                                    <dt className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Tipo</dt>
-                                    <dd>{TIPO_META[p.tipo].label}</dd>
-                                 </div>
-                                 <div>
-                                    <dt className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Entrada · prazo final</dt>
-                                    <dd className="font-mono text-xs tabular">
-                                       {p.entradaCodigo} · {formatDate(p.prazoFinal)}
-                                    </dd>
-                                 </div>
-                                 <div>
-                                    <dt className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Responsável</dt>
-                                    <dd>{p.responsavel.nome}</dd>
-                                 </div>
-                              </dl>
-                              <button
-                                 type="button"
-                                 onClick={() => sheet.open(p.id)}
-                                 className="mt-3 inline-flex w-fit cursor-pointer items-center gap-1.5 text-xs text-primary hover:underline"
-                              >
-                                 <FileSignature className="size-3.5" /> Declaração assinada em {formatDateTime(p.declaracao.assinadaEm)}
-                              </button>
-                              <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
-                                 {canDecidir ? (
-                                    <>
-                                       <Button
-                                          size="sm"
-                                          className="flex-1 bg-success hover:bg-success/90"
-                                          onClick={() => setDecisao({ processo: p, decisao: "APROVADO" })}
-                                          aria-label={`Aprovar ${p.aluno.nome}`}
+                           <section key={key} className="overflow-hidden rounded-xl border border-border bg-card">
+                              <h3 className="border-l-2 border-accent bg-surface px-4 py-2.5 text-sm font-semibold tabular-nums sm:px-5">
+                                 Entrada {primeiro.entradaCodigo}{" "}
+                                 <span className="font-normal text-muted-foreground">· Prazo {formatDate(primeiro.prazoFinal)}</span>
+                              </h3>
+                              <ul className="relative divide-y divide-border">
+                                 <AnimatePresence initial={false} mode="popLayout">
+                                    {pedidos.map(p => (
+                                       <motion.li
+                                          key={p.id}
+                                          layout="position"
+                                          initial={{ opacity: 0 }}
+                                          animate={{ opacity: 1 }}
+                                          exit={{ opacity: 0, transition: { duration: motionTiming.exit } }}
+                                          transition={{ duration: motionTiming.enter, ease: easeOut }}
                                        >
-                                          <ShieldCheck className="size-4" /> Aprovar
-                                       </Button>
-                                       <Button
-                                          size="sm"
-                                          variant="outline"
-                                          className="flex-1 border-destructive/40 text-destructive hover:bg-destructive-soft hover:text-destructive"
-                                          onClick={() => setDecisao({ processo: p, decisao: "NEGADO" })}
-                                          aria-label={`Negar ${p.aluno.nome}`}
-                                       >
-                                          <ShieldX className="size-4" /> Negar
-                                       </Button>
-                                    </>
-                                 ) : (
-                                    <Button size="sm" variant="outline" className="flex-1" onClick={() => sheet.open(p.id)}>
-                                       Ver processo
-                                    </Button>
-                                 )}
-                              </div>
-                           </motion.article>
+                                          <Pedido processo={p} {...propsPedido} />
+                                       </motion.li>
+                                    ))}
+                                 </AnimatePresence>
+                              </ul>
+                           </section>
                         );
                      })}
-                  </AnimatePresence>
-               </div>
+                  </div>
+               )}
             </AsyncState>
          </section>
-
-         <section className="space-y-4">
-            <SectionHeading title="Decididos recentemente" hint="Suas últimas decisões e o andamento depois delas." />
-            {decididos.length === 0 ? (
-               <EmptyState size="sm" icon={CheckCircle2} title="Nenhuma decisão ainda" />
-            ) : (
-               <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+         <section aria-labelledby="decisoes-recentes" className="flex flex-col gap-3">
+            <h2 id="decisoes-recentes" className="text-lg font-semibold">
+               Decisões recentes
+            </h2>
+            {decididos.length > 0 ? (
+               <ul className="divide-y divide-border">
                   {decididos.map(p => (
-                     <li key={p.id}>
-                        <button
-                           type="button"
-                           onClick={() => sheet.open(p.id)}
-                           className="flex w-full cursor-pointer items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-surface"
-                        >
-                           <span className="w-16 font-mono text-xs text-muted-foreground tabular">{p.aluno.ra}</span>
-                           <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm font-medium">{p.aluno.nome}</span>
-                              <span className="block truncate text-xs text-muted-foreground">{p.curso}</span>
-                           </span>
-                           <Badge tone={p.coordenacao.decisao === "APROVADO" ? "success" : "danger"} size="sm">
-                              {p.coordenacao.decisao === "APROVADO" ? "Aprovado" : "Negado"}
-                           </Badge>
-                           <StatusBadge status={p.status} size="sm" className="hidden sm:inline-flex" />
-                           <span className="hidden w-28 text-right text-xs text-muted-foreground md:block">
-                              {formatRelative(p.coordenacao.decididoEm)}
-                           </span>
-                        </button>
+                     <li key={p.id} className="flex flex-wrap justify-between gap-x-4 gap-y-1 px-1 py-2.5">
+                        <div className="min-w-0 flex-1 basis-40">
+                           <Button
+                              variant="ghost"
+                              className="h-auto min-h-7 px-0 text-left whitespace-normal hover:bg-transparent hover:text-primary hover:underline"
+                              onClick={() => sheet.open(p.id)}
+                           >
+                              {nomeExibicao(p.aluno.nome)}
+                           </Button>
+                           <p className="text-xs text-muted-foreground">
+                              {textoAcademico(p.curso)} · {formatRelative(p.coordenacao.decididoEm)}
+                           </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 self-center">
+                           <p className="text-xs font-medium">{p.coordenacao.decisao === "APROVADO" ? "Aprovado" : "Negado"}</p>
+                           <StatusBadge status={p.status} size="sm" />
+                        </div>
                      </li>
                   ))}
                </ul>
-            )}
+            ) : !isLoading && !isError ? (
+               <EmptyState size="sm" icon={CheckCircle2} title="Nenhuma decisão registrada" />
+            ) : null}
          </section>
 
          <DecisaoDialog
             processo={decisao?.processo ?? null}
             decisao={decisao?.decisao ?? "APROVADO"}
             onOpenChange={open => !open && setDecisao(null)}
+            onSuccess={(processo, valor) => {
+               const index = pendentes.findIndex(p => p.id === processo.id);
+               setFocoId((pendentes[index + 1] ?? pendentes[index - 1])?.id);
+               setResultado(`${nomeExibicao(processo.aluno.nome)}: pedido ${valor === "APROVADO" ? "aprovado" : "negado"}.`);
+            }}
+            focusFallback={() => (modoFoco ? (modoRef.current ?? filaRef.current) : filaRef.current)?.focus()}
          />
+
+         <DeclaracaoPreviewDialog processo={declaracao} onClose={() => setDeclaracao(null)} />
       </div>
    );
 }

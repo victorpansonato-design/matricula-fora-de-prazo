@@ -7,15 +7,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MODALIDADE_LABEL, useEntradas } from "@/features/prazos";
-import { ProcessoStepper } from "@/features/processos/components/processo-stepper";
+import { nomeExibicao, textoAcademico } from "@/features/processos/components/apresentacao-processo";
 import { OrigemLabel, SlaTag, StatusBadge } from "@/features/processos/components/status-badge";
 import { useProcessoFiltros } from "@/features/processos/hooks/use-processo-filtros";
 import { useProcessoSheet } from "@/features/processos/hooks/use-processo-sheet";
 import { useProcessosVisiveis } from "@/features/processos/hooks/use-processos-visiveis";
-import { STATUS_ATIVOS, STATUS_META, TIPO_META, TIPOS_ORDEM } from "@/features/processos/lib/catalogo";
+import { STATUS_ATIVOS, TIPO_META, TIPOS_ORDEM } from "@/features/processos/lib/catalogo";
 import { matchBusca } from "@/features/processos/lib/processo.utils";
 import type { Processo, Status } from "@/features/processos/types/processo.schema";
 import { formatRelative } from "@/lib/format";
+import { enterTransition } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { ChevronRight, FolderSearch, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -196,7 +197,7 @@ export function ProcessosLista() {
                         {tab.label}
                         <span
                            className={cn(
-                              "rounded-full px-1.5 font-mono text-[10.5px] tabular transition-colors",
+                              "rounded-full px-1.5 text-[11px] tabular transition-colors",
                               ativo ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
                            )}
                         >
@@ -206,7 +207,7 @@ export function ProcessosLista() {
                            <motion.span
                               layoutId="processos-tab"
                               className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary"
-                              transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                              transition={enterTransition}
                            />
                         ) : null}
                      </button>
@@ -278,14 +279,14 @@ export function ProcessosLista() {
                   </TableHeader>
                   <TableBody>
                      <AnimatePresence initial={false}>
-                        {lista.map((p, i) => (
+                        {lista.map(p => (
                            <motion.tr
                               key={p.id}
                               layout="position"
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
-                              transition={{ duration: 0.2, delay: Math.min(i, 14) * 0.015 }}
+                              transition={{ duration: 0.14 }}
                               className={cn(
                                  "border-b border-border transition-colors last:border-b-0 hover:bg-surface focus-within:bg-surface",
                                  sheet.id === p.id && "bg-primary-soft/50 hover:bg-primary-soft/60",
@@ -295,12 +296,11 @@ export function ProcessosLista() {
                                  <button
                                     type="button"
                                     aria-haspopup="dialog"
-                                    aria-label={`Abrir processo de ${p.aluno.nome}, RA ${p.aluno.ra}, protocolo ${p.id}`}
                                     onClick={() => sheet.open(p.id)}
-                                    className="group flex min-h-10 w-full cursor-pointer items-start gap-2 rounded-sm py-1 text-left leading-snug [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                    className="group flex min-h-11 w-full cursor-pointer items-start gap-2 rounded-sm py-1 text-left leading-snug [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                                  >
                                     <span className="min-w-0">
-                                       <span className="block font-medium text-primary group-hover:underline">{p.aluno.nome}</span>
+                                       <span className="sr-only">Abrir processo de </span><span className="block font-medium text-primary group-hover:underline">{nomeExibicao(p.aluno.nome)}</span>
                                        <span className="mt-0.5 block font-mono text-xs text-muted-foreground tabular">
                                           <span className="inline-block">RA {p.aluno.ra}</span>{" "}
                                           <span className="max-lg:hidden" aria-hidden>
@@ -312,15 +312,15 @@ export function ProcessosLista() {
                                     <ChevronRight aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" />
                                  </button>
                                  <div className="pb-1 text-xs leading-snug text-muted-foreground lg:hidden">
-                                    {p.curso} · {MODALIDADE_LABEL[p.modalidade]}
+                                    {textoAcademico(p.curso)} · {MODALIDADE_LABEL[p.modalidade]}
                                  </div>
                               </TableCell>
                               <TableCell className="hidden max-w-[260px] py-3 lg:table-cell">
                                  <div className="truncate text-[13px]" title={p.curso}>
-                                    {p.curso}
+                                    {textoAcademico(p.curso)}
                                  </div>
                                  <div className="mt-0.5 text-xs text-muted-foreground">
-                                    {p.serie} · {MODALIDADE_LABEL[p.modalidade]} · {p.entradaCodigo}
+                                    {textoAcademico(p.serie)} · {MODALIDADE_LABEL[p.modalidade]} · {p.entradaCodigo}
                                  </div>
                               </TableCell>
                               <TableCell className="hidden py-3 xl:table-cell">
@@ -332,9 +332,6 @@ export function ProcessosLista() {
                                     <StatusBadge status={p.status} size="sm" className="max-lg:whitespace-normal max-lg:leading-tight" />
                                     <SlaTag processo={p} compact />
                                  </div>
-                                 <div className="mt-2 hidden lg:block">
-                                    <ProcessoStepper processo={p} dense />
-                                 </div>
                               </TableCell>
                               <TableCell className="hidden py-3 2xl:table-cell">
                                  <div className="text-[13px]">{p.responsavel.nome}</div>
@@ -342,9 +339,6 @@ export function ProcessosLista() {
                               </TableCell>
                               <TableCell className="hidden py-3 pr-4 text-right text-xs text-muted-foreground lg:table-cell">
                                  {formatRelative(p.atualizadoEm)}
-                                 <div className="mt-0.5 text-[11px] text-muted-foreground/80">
-                                    {STATUS_META[p.status].comQuem !== "-" ? `com ${STATUS_META[p.status].comQuem}` : ""}
-                                 </div>
                               </TableCell>
                            </motion.tr>
                         ))}

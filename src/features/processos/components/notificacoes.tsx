@@ -75,9 +75,9 @@ export function Notificacoes() {
                         animate={{ scale: 1 }}
                         exit={{ scale: 0 }}
                         transition={{ type: "spring", stiffness: 500, damping: 25 }}
-                        className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 font-mono text-[9px] font-semibold text-destructive-foreground"
+                        className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
                      >
-                        {naoLidas > 9 ? "9+" : naoLidas}
+                        {naoLidas}
                      </motion.span>
                   ) : null}
                </AnimatePresence>

@@ -37,3 +37,6 @@ export { DeclaracoesBoard } from "@/features/processos/components/declaracoes-bo
 export { FilaAva } from "@/features/processos/components/fila-ava";
 export { NovoProcessoSheet } from "@/features/processos/components/novo-processo-sheet";
 export { ProcessosLista } from "@/features/processos/components/processos-lista";
+
+export { nomeExibicao, textoAcademico } from "./components/apresentacao-processo";
+export { statusApresentacao } from "./lib/status-apresentacao";

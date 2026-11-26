@@ -1,37 +1,30 @@
-import { AsyncState } from "@/components/ui/async-state";
-import { Badge } from "@/components/ui/badge";
+﻿import { AsyncState } from "@/components/ui/async-state";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MODALIDADE_LABEL } from "@/features/prazos";
+import { nomeExibicao, textoAcademico } from "@/features/processos/components/apresentacao-processo";
 import { DisciplinasChecklist } from "@/features/processos/components/disciplinas-checklist";
 import { SlaTag } from "@/features/processos/components/status-badge";
 import { useProcessoSheet } from "@/features/processos/hooks/use-processo-sheet";
 import { useProcessosVisiveis } from "@/features/processos/hooks/use-processos-visiveis";
 import { TIPO_META } from "@/features/processos/lib/catalogo";
-import { slaDoProcesso } from "@/features/processos/lib/processo.utils";
-import { formatDateTime, formatRelative } from "@/lib/format";
+import type { Processo } from "@/features/processos/types/processo.schema";
+import { formatDateTime, plural } from "@/lib/format";
+import { easeOut, motionTiming } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { CheckCircle2, ExternalLink, GraduationCap, PartyPopper } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { CheckCircle2, ChevronDown, ExternalLink, GraduationCap } from "lucide-react";
+import { motion } from "motion/react";
 import { useMemo, useRef, useState } from "react";
 
-/** Fila da Integração AVA: alunos efetivados aguardando inclusão manual nas disciplinas. */
 export function FilaAva() {
    const { data, isLoading, isError, refetch } = useProcessosVisiveis();
    const sheet = useProcessoSheet();
    const [selecionado, setSelecionado] = useState<string | null>(null);
-   const detalheRef = useRef<HTMLDivElement>(null);
-
-   /** Abaixo de `lg` o detalhe fica embaixo da fila: leva a pessoa até ele. */
-   const selecionar = (id: string) => {
-      setSelecionado(id);
-      const detalhe = detalheRef.current;
-      if (!detalhe || window.matchMedia("(min-width: 1024px)").matches) return;
-      const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      detalhe.focus({ preventScroll: true });
-      detalhe.scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "start" });
-   };
+   const [filaAberta, setFilaAberta] = useState(false);
+   const [resultado, setResultado] = useState("");
+   const detalhe = useRef<HTMLHeadingElement>(null);
+   const tituloFila = useRef<HTMLHeadingElement>(null);
 
    const fila = useMemo(
       () =>
@@ -42,170 +35,163 @@ export function FilaAva() {
    );
    const liberadosHoje = useMemo(() => {
       const hoje = new Date().toDateString();
-      return (data ?? []).filter(p => p.ava.concluidoEm && new Date(p.ava.concluidoEm).toDateString() === hoje);
+      return (data ?? []).filter(p => p.ava.concluidoEm && new Date(p.ava.concluidoEm).toDateString() === hoje).length;
    }, [data]);
-
    const atual = fila.find(p => p.id === selecionado) ?? fila[0];
-   const vencidos = fila.filter(p => slaDoProcesso(p).vencido).length;
+   const posicionar = () => window.requestAnimationFrame(() => (detalhe.current ?? tituloFila.current)?.focus());
+   const selecionar = (processo: Processo) => {
+      setSelecionado(processo.id);
+      setFilaAberta(false);
+      posicionar();
+   };
 
    return (
-      <AsyncState
-         isLoading={isLoading}
-         isError={isError}
-         onRetry={refetch}
-         isEmpty={fila.length === 0}
-         className="min-h-80"
-         loading={
-            <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
-               <div className="space-y-2">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                     <Skeleton key={i} className="h-20 w-full rounded-xl" />
-                  ))}
-               </div>
-               <Skeleton className="h-96 w-full rounded-xl" />
-            </div>
-         }
-         empty={
-            <EmptyState
-               icon={PartyPopper}
-               title="Fila zerada"
-               hint={`Nenhum aluno aguardando integração no AVA.${liberadosHoje.length ? ` ${liberadosHoje.length} acesso(s) liberado(s) hoje.` : ""}`}
-            />
-         }
-      >
-         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[360px_1fr]">
-            <div className="space-y-3">
-               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>{fila.length} na fila · mais antigo primeiro</span>
-                  {vencidos ? (
-                     <Badge tone="danger" size="sm" dot>
-                        {vencidos} acima de 24 h
-                     </Badge>
-                  ) : null}
-               </div>
-               <ul className="space-y-2">
-                  <AnimatePresence initial={false} mode="popLayout">
-                     {fila.map(p => {
-                        const ativo = atual?.id === p.id;
-                        const feitas = p.disciplinas.filter(d => d.integrada).length;
-                        return (
-                           <motion.li
-                              key={p.id}
-                              layout
-                              initial={{ opacity: 0, x: -8 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              exit={{ opacity: 0, x: 12, height: 0 }}
-                              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                           >
-                              <button
-                                 type="button"
-                                 aria-current={ativo ? "true" : undefined}
-                                 onClick={() => selecionar(p.id)}
-                                 className={cn(
-                                    "relative w-full cursor-pointer rounded-xl border bg-card px-4 py-3 text-left transition-colors",
-                                    ativo ? "border-primary/50 shadow-card" : "border-border hover:border-border-strong hover:bg-surface",
-                                 )}
-                              >
-                                 {ativo ? (
-                                    <motion.span
-                                       layoutId="ava-ativo"
-                                       className="absolute inset-y-3 left-0 w-0.75 rounded-r bg-(--brand-yellow)"
-                                    />
-                                 ) : null}
-                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="font-mono text-xs text-primary tabular">{p.aluno.ra}</span>
-                                    <SlaTag processo={p} compact />
-                                 </div>
-                                 <p className="mt-1 truncate text-sm font-semibold">{p.aluno.nome}</p>
-                                 <p className="truncate text-xs text-muted-foreground">
-                                    {p.curso} · {p.serie}
-                                 </p>
-                                 <div className="mt-2 flex items-center gap-2">
-                                    <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
-                                       <motion.div
-                                          className="h-full rounded-full bg-primary"
-                                          initial={false}
-                                          animate={{ width: `${(feitas / Math.max(1, p.disciplinas.length)) * 100}%` }}
-                                          transition={{ duration: 0.4 }}
-                                       />
-                                    </div>
-                                    <span className="font-mono text-[10.5px] text-muted-foreground tabular">
-                                       {feitas}/{p.disciplinas.length}
-                                    </span>
-                                 </div>
-                              </button>
-                           </motion.li>
-                        );
-                     })}
-                  </AnimatePresence>
-               </ul>
-            </div>
-
-            <div
-               ref={detalheRef}
-               tabIndex={-1}
-               aria-label="Disciplinas do aluno selecionado"
-               className="min-w-0 scroll-mt-4 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-               <AnimatePresence mode="wait">
-                  {atual ? (
-                     <motion.section
-                        key={atual.id}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                        className="rounded-xl border border-border bg-card p-6 shadow-card"
-                     >
-                        <div className="flex flex-wrap items-start justify-between gap-4">
-                           <div className="min-w-0">
-                              <p className="font-mono text-xs text-muted-foreground tabular">
-                                 RA {atual.aluno.ra} · {atual.id}
-                              </p>
-                              <h2 className="mt-1 font-display text-xl font-medium">{atual.aluno.nome}</h2>
-                              <p className="mt-1 text-sm text-muted-foreground">
-                                 {atual.curso} · {atual.serie} · {MODALIDADE_LABEL[atual.modalidade]} · {atual.unidade}
-                              </p>
-                           </div>
-                           <Button variant="outline" size="sm" onClick={() => sheet.open(atual.id)}>
-                              <ExternalLink className="size-4" /> Processo completo
-                           </Button>
-                        </div>
-
-                        <div className="mt-4 grid gap-3 rounded-lg bg-surface px-4 py-3 text-xs text-muted-foreground sm:grid-cols-3">
-                           <p>
-                              <span className="block text-[10.5px] uppercase tracking-[0.06em]">Tipo</span>
-                              <span className="text-sm text-foreground">{TIPO_META[atual.tipo].label}</span>
-                           </p>
-                           <p>
-                              <span className="block text-[10.5px] uppercase tracking-[0.06em]">Efetivado por</span>
-                              <span className="text-sm text-foreground">{atual.efetivacao?.por}</span>
-                           </p>
-                           <p>
-                              <span className="block text-[10.5px] uppercase tracking-[0.06em]">Na fila desde</span>
-                              <span className="font-mono text-sm text-foreground tabular" title={formatRelative(atual.ava.recebidoEm)}>
-                                 {formatDateTime(atual.ava.recebidoEm)}
-                              </span>
-                           </p>
-                        </div>
-
-                        <div className="mt-6">
-                           <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                              <GraduationCap className="size-4 text-primary" /> Disciplinas para incluir no AVA
-                           </h3>
-                           <DisciplinasChecklist processo={atual} onConcluido={() => setSelecionado(null)} />
-                        </div>
-                     </motion.section>
-                  ) : null}
-               </AnimatePresence>
-            </div>
+      <section aria-labelledby="fila-ava-titulo" className="flex flex-col gap-3">
+         <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="fila-ava-titulo" ref={tituloFila} tabIndex={-1} className="text-base font-semibold">
+               {plural(fila.length, "aluno na fila", "alunos na fila")}
+            </h2>
+            {liberadosHoje > 0 ? (
+               <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <CheckCircle2 aria-hidden className="size-4 text-success" />
+                  {plural(liberadosHoje, "acesso liberado hoje", "acessos liberados hoje")}
+               </p>
+            ) : null}
          </div>
+         <p role="status" className="sr-only">
+            {resultado}
+         </p>
+         <AsyncState
+            isLoading={isLoading}
+            isError={isError}
+            onRetry={refetch}
+            isEmpty={!atual}
+            loading={<Skeleton className="h-60 w-full rounded-xl" />}
+            empty={<EmptyState icon={GraduationCap} title="Fila zerada" hint="Os alunos aparecem aqui após a efetivação da matrícula." />}
+         >
+            {atual ? (
+               <div className="grid min-w-0 grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(15rem,0.75fr)_minmax(0,1.25fr)] lg:gap-5">
+                  <div className="min-w-0">
+                     <Button
+                        variant="outline"
+                        className="h-11 lg:hidden"
+                        aria-expanded={filaAberta}
+                        aria-controls="fila-ava-alunos"
+                        onClick={() => setFilaAberta(value => !value)}
+                     >
+                        {filaAberta ? "Recolher fila" : "Ver fila de alunos"}{" "}
+                        <ChevronDown data-icon="inline-end" className={filaAberta ? "rotate-180" : undefined} />
+                     </Button>
+                     <aside
+                        id="fila-ava-alunos"
+                        aria-label="Alunos aguardando integração"
+                        className={cn(
+                           "min-w-0 overflow-hidden rounded-xl border border-border bg-card",
+                           filaAberta ? "mt-2" : "hidden",
+                           "lg:mt-0 lg:block",
+                        )}
+                     >
+                        <p className="bg-surface px-4 py-2.5 text-xs font-medium text-muted-foreground">Mais antigos primeiro</p>
+                        <ul className="divide-y divide-border">
+                           {fila.map(p => {
+                              const ativo = atual.id === p.id;
+                              const feitas = p.disciplinas.filter(d => d.integrada).length;
+                              return (
+                                 <li key={p.id} className="min-w-0">
+                                    <button
+                                       type="button"
+                                       aria-current={ativo || undefined}
+                                       className={cn(
+                                          "relative flex w-full min-w-0 cursor-pointer flex-col gap-1 px-4 py-3 text-left focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                                          ativo ? "bg-surface text-foreground" : "hover:bg-surface",
+                                       )}
+                                       onClick={() => selecionar(p)}
+                                    >
+                                       {ativo ? <span className="absolute inset-y-2 left-0 w-0.5 rounded-r bg-accent" aria-hidden /> : null}
+                                       <span className="text-sm font-semibold leading-snug [overflow-wrap:anywhere]">
+                                          {nomeExibicao(p.aluno.nome)}
+                                       </span>
+                                       <span className="text-xs text-muted-foreground">{textoAcademico(p.curso)}</span>
+                                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                                          <span className="tabular-nums">
+                                             {feitas}/{p.disciplinas.length} disciplinas
+                                          </span>
+                                          <SlaTag processo={p} compact />
+                                       </span>
+                                    </button>
+                                 </li>
+                              );
+                           })}
+                        </ul>
+                     </aside>
+                  </div>
 
-         {liberadosHoje.length ? (
-            <p className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">
-               <CheckCircle2 className="size-3.5 text-success" /> {liberadosHoje.length} acesso(s) liberado(s) hoje.
-            </p>
-         ) : null}
-      </AsyncState>
+                  <motion.section
+                     key={atual.id}
+                     aria-labelledby="ava-aluno-selecionado"
+                     initial={{ opacity: 0 }}
+                     animate={{ opacity: 1 }}
+                     transition={{ duration: motionTiming.enter, ease: easeOut }}
+                     className="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:p-5"
+                  >
+                     <header className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0 basis-60">
+                           <p className="font-mono text-xs text-muted-foreground">
+                              RA {atual.aluno.ra} · {atual.id}
+                           </p>
+                           <h3
+                              id="ava-aluno-selecionado"
+                              ref={detalhe}
+                              tabIndex={-1}
+                              className="mt-0.5 scroll-mt-4 text-lg font-semibold [overflow-wrap:anywhere] focus-visible:outline-ring"
+                           >
+                              {nomeExibicao(atual.aluno.nome)}
+                           </h3>
+                           <p className="text-sm text-muted-foreground">
+                              {textoAcademico(atual.curso)} · {textoAcademico(atual.serie)} · {MODALIDADE_LABEL[atual.modalidade]}
+                           </p>
+                        </div>
+                        <Button variant="ghost" size="sm" className="h-11 sm:h-9" onClick={() => sheet.open(atual.id)}>
+                           <ExternalLink data-icon="inline-start" /> Processo completo
+                        </Button>
+                     </header>
+                     <details className="text-sm">
+                        <summary className="min-h-7 w-fit cursor-pointer text-primary">Dados da matrícula efetivada</summary>
+                        <dl className="grid gap-2 pt-1 text-xs text-muted-foreground sm:grid-cols-2">
+                           <div>
+                              <dt>Unidade</dt>
+                              <dd className="font-medium text-foreground">{textoAcademico(atual.unidade)}</dd>
+                           </div>
+                           <div>
+                              <dt>Tipo</dt>
+                              <dd className="font-medium text-foreground">{TIPO_META[atual.tipo].label}</dd>
+                           </div>
+                           <div>
+                              <dt>Efetivado por</dt>
+                              <dd className="font-medium text-foreground">{atual.efetivacao?.por}</dd>
+                           </div>
+                           <div>
+                              <dt>Na fila desde</dt>
+                              <dd className="font-medium text-foreground tabular-nums">{formatDateTime(atual.ava.recebidoEm)}</dd>
+                           </div>
+                        </dl>
+                     </details>
+                     <div className="flex flex-col gap-2">
+                        <h4 className="text-sm font-semibold">Disciplinas para incluir</h4>
+                        <DisciplinasChecklist
+                           processo={atual}
+                           onConcluido={() => {
+                              const prox = fila[fila.findIndex(p => p.id === atual.id) + 1];
+                              setSelecionado(prox?.id ?? null);
+                              setResultado(`Acesso liberado para ${nomeExibicao(atual.aluno.nome)}.`);
+                              posicionar();
+                           }}
+                        />
+                     </div>
+                  </motion.section>
+               </div>
+            ) : null}
+         </AsyncState>
+      </section>
    );
 }

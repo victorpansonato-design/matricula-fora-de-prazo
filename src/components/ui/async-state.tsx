@@ -1,15 +1,3 @@
-/**
- * Contêiner padrão para estados assíncronos (loading / erro / vazio / conteúdo).
- *
- * Centraliza o ternário de renderização e anima a troca entre estados com
- * fade + deslize sutil de entrada e saída. Use em qualquer bloco que dependa
- * de dados remotos (listas, tabelas, dashboards).
- *
- * Prioridade: loading → error → empty → children.
- *
- * Sem `error` explícito, o erro nunca fica em branco: mostra uma mensagem
- * padrão e, se houver `onRetry`, o botão "Tentar novamente".
- */
 import { useEffect, useState, type ReactNode } from "react";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
@@ -37,7 +25,7 @@ export function RetryButton({ onRetry }: { onRetry: () => void }) {
    );
 }
 
-function DelayedLoading({ children }: { children: ReactNode }) {
+export function DelayedLoading({ children }: { children: ReactNode }) {
    const [visible, setVisible] = useState(false);
    useEffect(() => {
       const timer = window.setTimeout(() => setVisible(true), 150);
