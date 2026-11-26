@@ -1,39 +1,30 @@
 ---
 name: unianchieta-email-transacional
-description: Cria e revisa os e-mails transacionais, pushes e prévias estilo Outlook/app do sistema de Matrícula Fora de Prazo da UniAnchieta. Use ao editar templates, assuntos, preheaders, o banner com a logo, botões de aprovação, a landing da decisão por e-mail ou a tela "E-mails e push". Não use para telas do painel.
+description: Cria e revisa modelos de e-mail, avisos no app, prévias no estúdio e a decisão da coordenação por e-mail no sistema de Matrícula Fora de Prazo da UniAnchieta.
 license: Proprietary
 metadata:
    owner: unianchieta-cx
-   version: "0.1"
+   version: "1.0"
 ---
 
-# E-mail transacional UniAnchieta
+# Comunicações da UniAnchieta
 
-Código: `src/features/comunicacoes/` (catálogo `lib/catalogo.ts`, renderização `lib/render.ts` + `components/rich-text.tsx`, prévia `components/email-preview.tsx`, banner `components/email-banner.tsx`, push `components/push-preview.tsx`, landing `components/decisao-landing.tsx`).
+Os 16 modelos, os destinatários e os endereços provisórios estão em `src/features/comunicacoes/lib/catalogo.ts`. Preserve a declaração literal, as regras de disparo e o assunto com prioridade alta exigido pela especificação para a Coordenação. Confirme os contratos em `docs/ESPECIFICACAO-TI.md`.
 
-## Logo
+## Mensagem
 
-- Use a **logo real**: `assets/unianchieta-logo-transparente.png` (440×111, PNG transparente com contorno branco; funciona sobre o azul da marca). Versão para e-mail 2× em `assets/unianchieta-logo-email-360w.png` (exibir a 180 px de largura).
-- Substitua a recriação em texto `UniAnchietaWordmark`. Copie o arquivo para `src/assets/brand/` e importe pelo Vite.
-- Sempre `alt="UniAnchieta"`, `width` e `height` explícitos. Em produção, o HTML do e-mail usa URL absoluta HTTPS hospedada (não base64 nem SVG; o suporte a SVG em clientes de e-mail é baixo).
-- Não distorça, não recolora e não aplique sombra. Se o contraste num fundo específico falhar, use um chip branco atrás da logo ou peça ao marketing a versão negativa oficial.
-- O balão "Grupo Anchieta: tradição e inovação!" não pode competir com a logo; avalie removê-lo ou movê-lo para o rodapé.
+- Use `EmailBanner` com `src/assets/brand/unianchieta-logo-email-360w.png`, PNG transparente exibido a 180 × 45 px sobre azul com filete amarelo. O texto alternativo é “UniAnchieta”. Para um serviço real de envio, a instituição deve fornecer a URL HTTPS absoluta da imagem.
+- Mostre a ação, o prazo e o curso antes da íntegra jurídica. Para a Secretaria, identifique o arquivo a conferir e o destino de arquivamento. Preserve os textos jurídicos e as variáveis `{{CHAVE}}`.
+- O corpo tem até 600 px, texto alinhado à esquerda, fonte de sistema de 16 px e entrelinha de 24 px. Faça a prévia em tela estreita e com imagens bloqueadas. A mensagem precisa continuar identificável pelo remetente e pelo assunto.
+- Para cada e-mail escreva um preheader que acrescente contexto ao assunto. O bloco `link` representa uma ação principal com URL e texto independentes. O renderer usa link HTML, tabela de apresentação e estilos em linha para essa ação. Preserve as informações institucionais e o contato do rodapé.
+- No push, procure títulos com até 40 caracteres e corpo com até 110 após substituir as variáveis de exemplo. Coloque a explicação no detalhe do aviso e nomeie o destino do link.
 
-## Regras do e-mail
+## Decisão por e-mail
 
-1. Largura máxima de 600 px; corpo de 16 px com entrelinha 1,5; alinhado à esquerda, **nunca justificado**.
-2. Assunto diz a ação; preheader completa o assunto (não repete).
-3. **Uma** ação principal por e-mail, em botão bulletproof (funciona no Outlook), com texto que diz o que acontece ("Assinar declaração").
-4. A ação vem **antes** de textos longos. A declaração jurídica: resumo de 1–2 linhas + botão; a íntegra abaixo ou na página de assinatura. **O texto legal não muda.**
-5. Coordenação: Aprovar e Negar com o mesmo peso de tamanho, cores semânticas e texto (nunca só cor); prazo e SLA explícitos.
-6. Funciona com imagens bloqueadas (texto alternativo, cor de fundo no banner) e em modo escuro (logo transparente com contorno, sem fundo branco chapado).
-7. Rodapé com remetente institucional, motivo do envio e contato.
-8. Respeite o markdown limitado do motor de envio; o que a prévia mostra precisa ser possível de enviar.
+Aprovar e Negar têm a mesma área de toque. O motivo da negativa usa o schema existente, aparece uma única vez e é preservado após uma falha. No processo pendente, passe ao preview a Promise da mutação. Mostre o recibo apenas após a confirmação local. Durante a gravação, impeça reenvio. No histórico, use `somenteLeitura`. No estúdio, a exceção explícita `somenteLeitura={false}` permite simular a decisão com dados de exemplo.
 
-## Push
+A prévia exibe o destino dos links provisórios em diálogo. O retorno leva ao controle acionado ou ao assunto após uma decisão já registrada. Mantenha `?modelo=` e `?canal=push` compartilháveis.
 
-Título ≤ ~40 caracteres, corpo ≤ ~110, verbo de ação, sem jargão interno ("efetivação", "AVA" só quando o aluno conhece o termo).
+## Verificação
 
-## Fontes
-
-`docs/proximo-nivel/referencias/03-email-acessibilidade-dados-e-skills.md` (seção A e checklist 1).
+Rode `npm test -- tests/components/email-preview.test.tsx`. Percorra a assinatura, a negativa com recuperação, o histórico e a troca de canal pelo teclado. Para validar entrega e renderização no Outlook de produção, será necessário um serviço de envio autorizado e clientes reais. A pesquisa do produto está em `docs/proximo-nivel/referencias/04-pesquisa-astra.md`.

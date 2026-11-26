@@ -76,6 +76,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "Assim que o processo de matrícula fora de prazo é aberto, com o link para o aluno assinar a declaração de ciência.",
       email: {
          assunto: "Assine a declaração da sua matrícula fora de prazo",
+         preheader: "Assine até {{PRAZO_FINAL}} para encaminhar seu pedido à coordenação.",
          prioridade: "NORMAL",
          ...REMETENTE_ALUNO,
          ...PARA_ALUNO,
@@ -83,10 +84,9 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
             SAUDACAO_ALUNO,
             {
                tipo: "paragrafo",
-               texto: "Seu pedido de matrícula fora de prazo no curso de **{{CURSO}}** foi aberto. Para que ele siga para a análise da coordenação, falta só um passo: **assinar a declaração de ciência** abaixo.",
+               texto: "Assine a declaração de ciência até **{{PRAZO_FINAL}}** para que a coordenação analise sua matrícula em **{{CURSO}}**.",
             },
-            CITACAO_DECLARACAO,
-            { tipo: "paragrafo", texto: `**[Ler e assinar a declaração](${URL_ASSINATURA})**` },
+            { tipo: "link", texto: "Ler e assinar declaração", url: URL_ASSINATURA },
             {
                tipo: "dados",
                linhas: [
@@ -101,18 +101,16 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
                tipo: "paragrafo",
                texto: "A assinatura é eletrônica e leva menos de um minuto. Se ela não for feita até **{{PRAZO_FINAL}}**, o pedido é encerrado automaticamente.",
             },
+            CITACAO_DECLARACAO,
             ASSINATURA_ALUNO,
          ],
       },
       push: {
-         titulo: "Assine sua declaração de matrícula fora de prazo",
-         corpo:
-            "Seu pedido de matrícula em **{{CURSO}}** só segue para a coordenação depois da sua assinatura. [Clique aqui](" +
-            URL_ASSINATURA +
-            ") para assinar.",
+         titulo: "Assine sua declaração",
+         corpo: "Assine a declaração até {{PRAZO_FINAL}} para que a coordenação analise seu pedido.",
          detalhe:
             "Seu pedido de matrícula fora de prazo em **{{CURSO}}** foi aberto e aguarda a sua assinatura na **declaração de ciência**.\n\nA assinatura é eletrônica e leva menos de um minuto. Prazo: **{{PRAZO_FINAL}}**.",
-         link: { texto: "Clique aqui e assine a declaração.", url: URL_ASSINATURA },
+         link: { texto: "Assinar declaração", url: URL_ASSINATURA },
       },
    },
    {
@@ -122,6 +120,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "Quando a declaração continua sem assinatura 48 h após o envio, ou quando a equipe reenvia pelo sistema.",
       email: {
          assunto: "Lembrete: sua declaração de matrícula fora de prazo ainda não foi assinada",
+         preheader: "A coordenação pode analisar seu pedido assim que você assinar a declaração.",
          prioridade: "ALTA",
          ...REMETENTE_ALUNO,
          ...PARA_ALUNO,
@@ -131,7 +130,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
                tipo: "paragrafo",
                texto: "Seu pedido de matrícula fora de prazo em **{{CURSO}}** ainda aguarda a sua assinatura. Sem ela, a coordenação não consegue analisar a solicitação.",
             },
-            { tipo: "paragrafo", texto: `**[Assinar a declaração agora](${URL_ASSINATURA})**` },
+            { tipo: "link", texto: "Assinar a declaração agora", url: URL_ASSINATURA },
             {
                tipo: "dados",
                linhas: [
@@ -148,14 +147,11 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
          ],
       },
       push: {
-         titulo: "Falta sua assinatura para seguir com a matrícula",
-         corpo:
-            "Seu pedido em **{{CURSO}}** ainda aguarda a assinatura da declaração. Prazo: **{{PRAZO_FINAL}}**. [Clique aqui](" +
-            URL_ASSINATURA +
-            ") para assinar.",
+         titulo: "Sua declaração aguarda assinatura",
+         corpo: "O prazo para assinar termina em {{PRAZO_FINAL}}. A coordenação aguarda sua declaração.",
          detalhe:
             "Seu pedido de matrícula fora de prazo em **{{CURSO}}** ainda aguarda a assinatura da declaração de ciência.\n\nSem ela, a coordenação não consegue analisar a solicitação. Depois de **{{PRAZO_FINAL}}**, o pedido é encerrado automaticamente.",
-         link: { texto: "Clique aqui e assine a declaração.", url: URL_ASSINATURA },
+         link: { texto: "Assinar declaração", url: URL_ASSINATURA },
       },
    },
    {
@@ -166,6 +162,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
          "Quando o aluno pede a rematrícula fora de prazo pelo Portal ou pelo app (aviso de vínculo encerrado), antes do envio da declaração.",
       email: {
          assunto: "Recebemos sua solicitação de rematrícula fora de prazo",
+         preheader: "Guarde o protocolo {{PROTOCOLO}} e aguarde a declaração de ciência.",
          prioridade: "NORMAL",
          ...REMETENTE_ALUNO,
          ...PARA_ALUNO,
@@ -207,6 +204,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "Quando a coordenação aprova a solicitação, pelo botão do e-mail ou pelo sistema.",
       email: {
          assunto: "Sua matrícula fora de prazo foi aprovada",
+         preheader: "A equipe de {{SETOR_RESPONSAVEL}} dará sequência. Você receberá um aviso quando o acesso estiver disponível.",
          prioridade: "NORMAL",
          ...REMETENTE_ALUNO,
          ...PARA_ALUNO,
@@ -233,19 +231,16 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
                tipo: "paragrafo",
                texto: "Lembre-se: conforme a declaração que você assinou, os conteúdos e atividades já ministrados não terão reposição. Planeje-se para acompanhar a turma desde o primeiro acesso.",
             },
-            { tipo: "paragrafo", texto: `[Acompanhar minha solicitação](${URL_ACOMPANHAR})` },
+            { tipo: "link", texto: "Acompanhar minha solicitação", url: URL_ACOMPANHAR },
             ASSINATURA_ALUNO,
          ],
       },
       push: {
-         titulo: "Matrícula fora de prazo aprovada!",
-         corpo:
-            "A coordenação aprovou sua matrícula em **{{CURSO}}**. Avisaremos assim que suas disciplinas forem liberadas no AVA. [Clique aqui](" +
-            URL_ACOMPANHAR +
-            ") para acompanhar.",
+         titulo: "Matrícula aprovada",
+         corpo: "A coordenação aprovou seu pedido. Você recebe outro aviso quando as disciplinas estiverem disponíveis.",
          detalhe:
             "Boa notícia: a coordenação aprovou sua matrícula fora de prazo em **{{CURSO}}**.\n\nAgora a equipe de {{SETOR_RESPONSAVEL}} efetiva sua matrícula e, em seguida, suas disciplinas são liberadas no AVA. **Você receberá um novo aviso** assim que o acesso estiver disponível.",
-         link: { texto: "Clique aqui e acompanhe sua solicitação.", url: URL_ACOMPANHAR },
+         link: { texto: "Acompanhar solicitação", url: URL_ACOMPANHAR },
       },
    },
    {
@@ -255,6 +250,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "Quando a coordenação nega a solicitação. O motivo informado pela coordenação é enviado ao aluno.",
       email: {
          assunto: "Atualização sobre sua solicitação de matrícula fora de prazo",
+         preheader: "Consulte o motivo informado pela coordenação e as opções para o próximo período.",
          prioridade: "NORMAL",
          ...REMETENTE_ALUNO,
          ...PARA_ALUNO,
@@ -281,14 +277,11 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
          ],
       },
       push: {
-         titulo: "Atualização sobre sua matrícula fora de prazo",
-         corpo:
-            "Sua solicitação em **{{CURSO}}** não pôde ser aprovada neste período. [Clique aqui](" +
-            URL_ACOMPANHAR +
-            ") para ver o motivo e as próximas opções.",
+         titulo: "Consulte a decisão da coordenação",
+         corpo: "Sua matrícula não foi aprovada neste período. Consulte o motivo e as opções de ingresso.",
          detalhe:
             "Analisamos sua solicitação de matrícula fora de prazo em **{{CURSO}}** e, neste momento, ela não pôde ser aprovada.\n\n**Motivo:** {{MOTIVO}}\n\nVocê pode se candidatar à próxima entrada ou falar com a Central de Atendimento para conhecer outras opções.",
-         link: { texto: "Clique aqui e fale com a Central de Atendimento.", url: URL_ATENDIMENTO },
+         link: { texto: "Falar com a Central de Atendimento", url: URL_ATENDIMENTO },
       },
    },
    {
@@ -298,6 +291,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "Quando a Integração AVA conclui a inclusão das disciplinas e dá o aceite no sistema.",
       email: {
          assunto: "Acesso às disciplinas liberado",
+         preheader: "Entre com o seu RA e a senha do Portal do Aluno.",
          prioridade: "NORMAL",
          ...REMETENTE_ALUNO,
          ...PARA_ALUNO,
@@ -308,7 +302,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
                texto: "Tudo pronto: sua matrícula em **{{CURSO}}** foi efetivada e o **acesso às disciplinas está liberado** no AVA.",
             },
             { tipo: "lista", itens: ["{{DISCIPLINAS}}"] },
-            { tipo: "paragrafo", texto: `**[Clique aqui para acessar o AVA](${AVA_URL})**` },
+            { tipo: "link", texto: "Acessar minhas disciplinas", url: AVA_URL },
             { tipo: "paragrafo", texto: "Seu login é o seu RA (**{{RA}}**) e a senha é a mesma do Portal do Aluno." },
             {
                tipo: "paragrafo",
@@ -318,11 +312,11 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
          ],
       },
       push: {
-         titulo: "Acesso às disciplinas liberado",
-         corpo: "Suas disciplinas de **{{CURSO}}** já estão disponíveis no AVA. [Clique aqui](" + AVA_URL + ") para acessar.",
+         titulo: "Suas disciplinas estão disponíveis",
+         corpo: "Entre no ambiente virtual com seu RA e a senha do Portal do Aluno.",
          detalhe:
             "Tudo pronto! Sua matrícula foi efetivada e o **acesso às disciplinas** de **{{CURSO}}** está liberado no AVA.\n\nComo as aulas já começaram, comece pelas atividades com prazo mais próximo. Bons estudos!",
-         link: { texto: "Clique aqui e acesse o AVA.", url: AVA_URL },
+         link: { texto: "Acessar disciplinas", url: AVA_URL },
       },
    },
    {
@@ -333,6 +327,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
          "No dia seguinte ao fim do prazo regular de rematrícula, quando a rotina remove as pré-matrículas não confirmadas e os boletos em aberto.",
       email: {
          assunto: "Vínculo encerrado — o prazo de rematrícula acabou",
+         preheader: "Ainda é possível solicitar rematrícula até {{PRAZO_FINAL}}.",
          prioridade: "ALTA",
          ...REMETENTE_ALUNO,
          ...PARA_ALUNO,
@@ -355,7 +350,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
                tipo: "paragrafo",
                texto: "**Ainda dá tempo de continuar.** Você pode solicitar a rematrícula fora de prazo até **{{PRAZO_FINAL}}**.",
             },
-            { tipo: "paragrafo", texto: `**[Quero seguir com minha rematrícula](${URL_REMATRICULA_FDP})**` },
+            { tipo: "link", texto: "Quero seguir com minha rematrícula", url: URL_REMATRICULA_FDP },
             {
                tipo: "paragrafo",
                texto: "Os boletos cancelados não devem ser pagos. Se a rematrícula for aprovada, novos boletos serão emitidos.",
@@ -364,14 +359,11 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
          ],
       },
       push: {
-         titulo: "Vínculo encerrado — o prazo de rematrícula acabou",
-         corpo:
-            "Sua pré-matrícula foi cancelada, mas você ainda pode pedir a rematrícula fora de prazo até **{{PRAZO_FINAL}}**. [Clique aqui](" +
-            URL_REMATRICULA_FDP +
-            ") para solicitar.",
+         titulo: "Confira o prazo de rematrícula",
+         corpo: "Sua pré-matrícula foi cancelada. Você pode pedir rematrícula fora de prazo até {{PRAZO_FINAL}}.",
          detalhe:
             "O prazo de rematrícula terminou e não identificamos a confirmação da sua rematrícula em **{{CURSO}}**. Sua pré-matrícula e os boletos em aberto foram cancelados.\n\n**Ainda dá tempo:** você pode solicitar a rematrícula fora de prazo até **{{PRAZO_FINAL}}**.",
-         link: { texto: "Clique aqui e solicite sua rematrícula.", url: URL_REMATRICULA_FDP },
+         link: { texto: "Solicitar rematrícula", url: URL_REMATRICULA_FDP },
       },
    },
    {
@@ -381,6 +373,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "No dia seguinte ao prazo final da rematrícula fora de prazo, para quem não renovou a matrícula.",
       email: {
          assunto: "Vínculo encerrado devido a não renovação da matrícula",
+         preheader: "Seu histórico acadêmico permanece disponível para o retorno aos estudos.",
          prioridade: "NORMAL",
          ...REMETENTE_ALUNO,
          ...PARA_ALUNO,
@@ -394,20 +387,17 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
                tipo: "paragrafo",
                texto: "Seu histórico acadêmico continua registrado. Se quiser retomar os estudos, você pode solicitar o **retorno no próximo período**.",
             },
-            { tipo: "paragrafo", texto: `**[Quero voltar a estudar no próximo período](${URL_RETORNO})**` },
+            { tipo: "link", texto: "Quero voltar a estudar no próximo período", url: URL_RETORNO },
             { tipo: "paragrafo", texto: "Estaremos aqui quando você decidir voltar." },
             ASSINATURA_ALUNO,
          ],
       },
       push: {
-         titulo: "Vínculo encerrado devido a não renovação da matrícula",
-         corpo:
-            "O prazo para renovar sua matrícula em **{{CURSO}}** terminou em **{{PRAZO_FINAL}}**. Você pode pedir o retorno no próximo período. [Clique aqui](" +
-            URL_RETORNO +
-            ") para saber como.",
+         titulo: "Prazo de rematrícula encerrado",
+         corpo: "Seu vínculo foi encerrado neste período letivo. Você pode solicitar o retorno no próximo período.",
          detalhe:
             "O prazo de rematrícula terminou em **{{PRAZO_FINAL}}** e não identificamos a renovação da sua matrícula em **{{CURSO}}**. Seu vínculo foi encerrado neste período letivo.\n\nSeu histórico continua registrado e você pode solicitar o **retorno no próximo período**.",
-         link: { texto: "Clique aqui e solicite seu retorno.", url: URL_RETORNO },
+         link: { texto: "Solicitar retorno aos estudos", url: URL_RETORNO },
       },
    },
 
@@ -419,6 +409,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "Assim que o aluno assina a declaração de ciência. E-mail urgente com os botões Aprovar e Negar.",
       email: {
          assunto: "{{RA}} - MATRÍCULA FORA DE PRAZO",
+         preheader: "Analise a declaração assinada e registre a decisão até {{PRAZO_FINAL}}.",
          prioridade: "ALTA",
          ...REMETENTE_SISTEMA,
          ...PARA_COORD,
@@ -426,14 +417,13 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
             { tipo: "paragrafo", texto: "Prezado(a) {{COORDENADOR}}," },
             {
                tipo: "paragrafo",
-               texto: "O(a) aluno(a) abaixo deseja realizar uma matrícula fora de prazo e já assinou a declaração de ciência.",
+               texto: "**{{NOME_ALUNO}}** (RA {{RA}}) assinou a declaração para {{CURSO}}. A meta de resposta é de **24 h**. O período de matrícula termina em **{{PRAZO_FINAL}}**.",
             },
+            ANEXO_DECLARACAO,
+            ACOES_COORDENACAO,
             {
                tipo: "dados",
                linhas: [
-                  { rotulo: "Nome", valor: "{{NOME_ALUNO}}" },
-                  { rotulo: "RA", valor: "{{RA}}" },
-                  { rotulo: "Curso", valor: "{{CURSO}}" },
                   { rotulo: "Série", valor: "{{SERIE}}" },
                   { rotulo: "Modalidade", valor: "{{MODALIDADE}}" },
                   { rotulo: "Unidade/Polo", valor: "{{UNIDADE}}" },
@@ -443,12 +433,8 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
                   { rotulo: "Responsável", valor: "{{RESPONSAVEL}} ({{SETOR_RESPONSAVEL}})" },
                   { rotulo: "Solicitado em", valor: "{{DATA_SOLICITACAO}}" },
                   { rotulo: "Assinado em", valor: "{{DATA_ASSINATURA}}" },
-                  { rotulo: "Prazo final do fora de prazo", valor: "{{PRAZO_FINAL}}" },
                ],
             },
-            { tipo: "paragrafo", texto: "A declaração assinada segue anexa. Por favor, registre sua decisão:" },
-            ANEXO_DECLARACAO,
-            ACOES_COORDENACAO,
             NOTA_DECISAO,
             ASSINATURA_SISTEMA,
          ],
@@ -461,6 +447,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "Quando a solicitação passa de 24 h sem decisão da coordenação, ou quando a equipe reenvia pelo sistema.",
       email: {
          assunto: "[LEMBRETE] {{RA}} - MATRÍCULA FORA DE PRAZO",
+         preheader: "O pedido de {{NOME_ALUNO}} aguarda sua decisão há {{HORAS_AGUARDANDO}} h.",
          prioridade: "ALTA",
          ...REMETENTE_SISTEMA,
          ...PARA_COORD,
@@ -468,23 +455,19 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
             { tipo: "paragrafo", texto: "Prezado(a) {{COORDENADOR}}," },
             {
                tipo: "paragrafo",
-               texto: "A solicitação de matrícula fora de prazo abaixo aguarda a sua decisão há **{{HORAS_AGUARDANDO}} h**. O(a) aluno(a) só pode iniciar as aulas depois da aprovação.",
+               texto: "**{{NOME_ALUNO}}** (RA {{RA}}) aguarda sua decisão sobre {{CURSO}} há **{{HORAS_AGUARDANDO}} h**. A meta é de 24 h. O período termina em **{{PRAZO_FINAL}}**.",
             },
+            ANEXO_DECLARACAO,
+            ACOES_COORDENACAO,
             {
                tipo: "dados",
                linhas: [
-                  { rotulo: "Nome", valor: "{{NOME_ALUNO}}" },
-                  { rotulo: "RA", valor: "{{RA}}" },
-                  { rotulo: "Curso", valor: "{{CURSO}}" },
                   { rotulo: "Série", valor: "{{SERIE}}" },
                   { rotulo: "Modalidade", valor: "{{MODALIDADE}}" },
                   { rotulo: "Unidade/Polo", valor: "{{UNIDADE}}" },
                   { rotulo: "Assinado em", valor: "{{DATA_ASSINATURA}}" },
-                  { rotulo: "Prazo final do fora de prazo", valor: "{{PRAZO_FINAL}}" },
                ],
             },
-            ANEXO_DECLARACAO,
-            ACOES_COORDENACAO,
             NOTA_DECISAO,
             ASSINATURA_SISTEMA,
          ],
@@ -499,6 +482,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "Quando a coordenação aprova. O responsável (Captação, Análises ou Secretaria) efetiva a matrícula no sistema de origem.",
       email: {
          assunto: "{{RA}} - MATRÍCULA FORA DE PRAZO APROVADA",
+         preheader: "Efetive a matrícula no {{SISTEMA_EFETIVACAO}}.",
          prioridade: "ALTA",
          ...REMETENTE_SISTEMA,
          ...PARA_RESP,
@@ -545,6 +529,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "Quando a coordenação nega. Informativo: nenhuma ação é necessária no sistema de origem.",
       email: {
          assunto: "{{RA}} - MATRÍCULA FORA DE PRAZO NEGADA",
+         preheader: "Consulte o motivo registrado pela coordenação.",
          prioridade: "NORMAL",
          ...REMETENTE_SISTEMA,
          ...PARA_RESP,
@@ -586,6 +571,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "Quando o responsável marca a matrícula como efetivada no sistema de origem.",
       email: {
          assunto: "{{RA}} - INCLUSÃO DE DISCIPLINAS NO AVA",
+         preheader: "Inclua as disciplinas e confirme a liberação no painel.",
          prioridade: "ALTA",
          ...REMETENTE_SISTEMA,
          ...PARA_AVA,
@@ -624,6 +610,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "Todo dia útil às 8h, enquanto houver inclusões no AVA pendentes. Uma linha por aluno, da mais antiga para a mais recente.",
       email: {
          assunto: "Resumo diário · Inclusões pendentes no AVA",
+         preheader: "Confira os pedidos que ainda precisam de inclusão de disciplinas.",
          prioridade: "NORMAL",
          ...REMETENTE_SISTEMA,
          ...PARA_AVA,
@@ -638,7 +625,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
                tipo: "paragrafo",
                texto: "O(a) aluno(a) só tem acesso às aulas depois do seu aceite. Pendências acima de 24 h aparecem em destaque no painel.",
             },
-            { tipo: "paragrafo", texto: `**[Abrir o painel de Integração AVA](${URL_AVA_PAINEL})**` },
+            { tipo: "link", texto: "Abrir o painel de Integração AVA", url: URL_AVA_PAINEL },
             ASSINATURA_SISTEMA,
          ],
       },
@@ -652,6 +639,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
       gatilho: "Assim que o aluno assina a declaração, para conferência e arquivo na pasta do aluno.",
       email: {
          assunto: "{{RA}} - DECLARAÇÃO DE MATRÍCULA FORA DE PRAZO ASSINADA",
+         preheader: "Confira a declaração e registre o arquivamento no processo.",
          prioridade: "NORMAL",
          ...REMETENTE_SISTEMA,
          ...PARA_SECRETARIA,
@@ -674,9 +662,9 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
                   { rotulo: "Assinado em", valor: "{{DATA_ASSINATURA}}" },
                ],
             },
-            CITACAO_DECLARACAO,
             ANEXO_DECLARACAO,
-            { tipo: "paragrafo", texto: `Após conferir, marque a declaração como arquivada no [processo {{PROTOCOLO}}](${URL_PROCESSO}).` },
+            { tipo: "link", texto: "Abrir processo para arquivamento", url: URL_PROCESSO },
+            CITACAO_DECLARACAO,
             ASSINATURA_SISTEMA,
          ],
       },
@@ -689,6 +677,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
          "No dia seguinte ao fim do prazo regular de rematrícula, logo após a rotina que remove pré-matrículas não confirmadas e boletos.",
       email: {
          assunto: "Relatório de limpeza de pré-matrículas · {{DATA_LIMPEZA}}",
+         preheader: "Confira os vínculos e os boletos abrangidos pela limpeza.",
          prioridade: "NORMAL",
          ...REMETENTE_SISTEMA,
          ...PARA_SECRETARIA,
@@ -762,6 +751,8 @@ function textosDoBloco(bloco: Bloco): string[] {
    switch (bloco.tipo) {
       case "paragrafo":
          return [bloco.texto];
+      case "link":
+         return [bloco.texto, bloco.url];
       case "lista":
          return bloco.itens;
       case "dados":
@@ -769,7 +760,7 @@ function textosDoBloco(bloco: Bloco): string[] {
       case "citacao":
          return [bloco.titulo ?? "", bloco.texto];
       case "acoes":
-         return [];
+         return [bloco.aprovarUrl, bloco.negarUrl];
       case "anexo":
          return [bloco.nome];
       case "assinatura":
@@ -778,7 +769,7 @@ function textosDoBloco(bloco: Bloco): string[] {
 }
 
 function textosDoEmail(email: EmailModelo): string[] {
-   return [email.assunto, email.paraNome, email.paraEmail, ...email.blocos.flatMap(textosDoBloco), "{{DATA_ENVIO}}"];
+   return [email.assunto, email.preheader, email.paraNome, email.paraEmail, ...email.blocos.flatMap(textosDoBloco), "{{DATA_ENVIO}}"];
 }
 
 /** Variáveis usadas pelo modelo no canal informado, na ordem em que aparecem. */
@@ -786,7 +777,7 @@ export function variaveisDoModelo(id: ComunicacaoId, canal: Canal): VarKey[] {
    const modelo = getComunicacao(id);
    if (canal === "PUSH" && modelo.push) {
       const { titulo, corpo, detalhe, link } = modelo.push;
-      return extrairVariaveis(titulo, corpo, "{{PRIMEIRO_NOME}}", detalhe, link.texto, "{{DATA_ENVIO}}");
+      return extrairVariaveis(titulo, corpo, "{{PRIMEIRO_NOME}}", detalhe, link.texto, link.url, "{{DATA_ENVIO}}");
    }
    return modelo.email ? extrairVariaveis(...textosDoEmail(modelo.email)) : [];
 }

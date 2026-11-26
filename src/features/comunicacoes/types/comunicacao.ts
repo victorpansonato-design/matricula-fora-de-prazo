@@ -22,6 +22,7 @@ export type Decisao = "APROVADO" | "NEGADO";
  */
 export type Bloco =
    | { tipo: "paragrafo"; texto: string }
+   | { tipo: "link"; texto: string; url: string }
    | { tipo: "lista"; itens: string[] }
    | { tipo: "dados"; linhas: { rotulo: string; valor: string }[] }
    | { tipo: "citacao"; titulo?: string; texto: string }
@@ -31,6 +32,7 @@ export type Bloco =
 
 export interface EmailModelo {
    assunto: string;
+   preheader: string;
    prioridade: Prioridade;
    remetenteNome: string;
    remetenteEmail: string;
@@ -44,7 +46,7 @@ export interface EmailModelo {
 export interface PushModelo {
    /** Título do aviso (lista e topo da folha). */
    titulo: string;
-   /** Texto curto do card na lista de Avisos (com o "Clique aqui"). */
+   /** Texto curto do card na lista de Avisos. */
    corpo: string;
    /** Texto completo exibido ao abrir o aviso. Parágrafos separados por linha em branco. */
    detalhe: string;

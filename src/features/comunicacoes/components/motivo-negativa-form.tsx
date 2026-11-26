@@ -9,13 +9,14 @@ import { MOTIVO_MIN, MotivoNegativaSchema, type MotivoNegativa } from "@/feature
 import { cn } from "@/lib/utils";
 
 interface MotivoNegativaFormProps {
-   onConfirm: (motivo: string) => void;
+   onConfirm: (motivo: string) => void | Promise<void>;
+   pendente?: boolean;
    onCancel: () => void;
    className?: string;
 }
 
 /** Motivo da negativa (mín. 10 caracteres). O aluno recebe este texto. */
-export function MotivoNegativaForm({ onConfirm, onCancel, className }: MotivoNegativaFormProps) {
+export function MotivoNegativaForm({ onConfirm, onCancel, pendente = false, className }: MotivoNegativaFormProps) {
    const fieldId = useId();
    const {
       register,
@@ -42,6 +43,8 @@ export function MotivoNegativaForm({ onConfirm, onCancel, className }: MotivoNeg
          </FieldLabel>
          <Textarea
             id={fieldId}
+            aria-describedby={`${fieldId}-ajuda`}
+            disabled={pendente}
             autoFocus
             rows={3}
             placeholder="Explique ao aluno por que a matrícula não pode ser aprovada agora."
@@ -50,18 +53,20 @@ export function MotivoNegativaForm({ onConfirm, onCancel, className }: MotivoNeg
             {...register("motivo")}
          />
          <div className="flex items-center justify-between gap-3 text-[11.5px]">
-            <span className={cn("text-muted-foreground", isSubmitted && errors.motivo && "text-destructive")}>
-               {isSubmitted && errors.motivo ? errors.motivo.message : "O aluno recebe este texto por e-mail e no app."}
+            <span id={`${fieldId}-ajuda`} className={cn("text-muted-foreground", isSubmitted && errors.motivo && "text-destructive")}>
+               {isSubmitted && errors.motivo
+                  ? errors.motivo.message
+                  : `Use pelo menos ${MOTIVO_MIN} caracteres. O aluno recebe este texto por e-mail e no app.`}
             </span>
-            <span className={cn("font-mono tabular", valido ? "text-success" : "text-muted-foreground")}>
+            <span className={cn("tabular-nums", valido ? "text-success" : "text-muted-foreground")}>
                {tamanho}/{MOTIVO_MIN}
             </span>
          </div>
          <div className="mt-1 flex items-center gap-2">
-            <Button type="submit" variant="destructive" size="sm" className="h-8" disabled={!valido}>
+            <Button type="submit" className="min-h-11" disabled={pendente || !valido}>
                Confirmar negativa
             </Button>
-            <Button type="button" variant="ghost" size="sm" className="h-8" onClick={onCancel}>
+            <Button type="button" variant="ghost" className="min-h-11" disabled={pendente} onClick={onCancel}>
                Cancelar
             </Button>
          </div>
