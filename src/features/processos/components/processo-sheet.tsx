@@ -45,7 +45,7 @@ export function ProcessoSheet() {
             onOpenAutoFocus={event => {
                acionador.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
                event.preventDefault();
-               (document.getElementById("passaporte-titulo") ?? tituloProvisorio.current)?.focus();
+               (document.querySelector<HTMLElement>("[data-passaporte-titulo]") ?? tituloProvisorio.current)?.focus();
             }}
             onCloseAutoFocus={event => {
                event.preventDefault();
@@ -169,7 +169,7 @@ function ProcessoDetalhe({ processo: p }: { processo: Processo }) {
                <span className="font-mono text-xs text-muted-foreground">{p.id}</span>
                <StatusBadge status={p.status} size="sm" />
             </div>
-            <SheetTitle ref={titulo} id="passaporte-titulo" tabIndex={-1} className="text-xl leading-tight font-semibold sm:text-2xl">
+            <SheetTitle ref={titulo} data-passaporte-titulo tabIndex={-1} className="text-xl leading-tight font-semibold sm:text-2xl">
                {nomeExibicao(p.aluno.nome)}
             </SheetTitle>
             <SheetDescription className="text-sm leading-snug">{textoAcademico(p.curso)}</SheetDescription>
