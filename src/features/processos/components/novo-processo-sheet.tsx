@@ -48,9 +48,9 @@ function Field({
                <motion.p
                   id={`${id}-erro`}
                   role="alert"
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   className="text-xs text-destructive"
                >
                   {error}

@@ -661,9 +661,9 @@ function ObservacoesCard({ obs, onAdd }: { obs: Observacao[]; onAdd: (texto: str
             <AnimatePresence initial={false}>
                {editando && tab === "obs" ? (
                   <motion.div
-                     initial={{ height: 0, opacity: 0 }}
-                     animate={{ height: "auto", opacity: 1 }}
-                     exit={{ height: 0, opacity: 0 }}
+                     initial={{ opacity: 0 }}
+                     animate={{ opacity: 1 }}
+                     exit={{ opacity: 0 }}
                      transition={{ duration: 0.25, ease: EASE }}
                      className="overflow-hidden"
                   >

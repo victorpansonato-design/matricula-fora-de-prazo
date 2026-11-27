@@ -19,12 +19,12 @@ export interface GrupoEntradas {
 export function AgoraStrip({ grupos, hoje }: { grupos: GrupoEntradas[]; hoje: string }) {
    return (
       <section aria-label="Agora" className="grid gap-3 md:grid-cols-2">
-         {grupos.map((grupo, i) => (
+         {grupos.map(grupo => (
             <motion.div
                key={grupo.key}
                initial={{ opacity: 0, y: 6 }}
                animate={{ opacity: 1, y: 0 }}
-               transition={{ duration: 0.3, delay: i * 0.06, ease: EASE }}
+               transition={{ duration: 0.2, ease: EASE }}
             >
                <AgoraCard grupo={grupo} hoje={hoje} />
             </motion.div>
@@ -85,9 +85,7 @@ function AgoraCard({ grupo, hoje }: { grupo: GrupoEntradas; hoje: string }) {
                <div className="h-1.5 overflow-hidden rounded-full bg-warning-soft">
                   <motion.div
                      className="h-full rounded-full bg-warning"
-                     initial={{ width: 0 }}
-                     animate={{ width: `${decorrido * 100}%` }}
-                     transition={{ duration: 0.6, delay: 0.15, ease: EASE }}
+                     style={{ width: `${decorrido * 100}%` }}
                   />
                </div>
             </div>

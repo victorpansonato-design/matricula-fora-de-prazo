@@ -169,8 +169,7 @@ export function PopupCard(props: PopupCardProps) {
          <motion.div
             className={cn("relative flex justify-center", celular ? "h-[96px]" : "h-[110px]")}
             initial={false}
-            animate={{ background: `linear-gradient(180deg, ${sucesso ? "#dcf3e6" : meta.tinta} 0%, #ffffff 100%)` }}
-            transition={{ duration: 0.35, ease: EASE }}
+            style={{ background: `linear-gradient(180deg, ${sucesso ? "#dcf3e6" : meta.tinta} 0%, #ffffff 100%)` }}
          >
             <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12px] font-medium text-[#1f2430] shadow-[0_1px_3px_rgba(15,23,42,0.12)]">
                <AnimatePresence mode="wait" initial={false}>
@@ -200,9 +199,7 @@ export function PopupCard(props: PopupCardProps) {
             <motion.span
                className={cn("absolute grid place-items-center rounded-full text-white", celular ? "bottom-1 size-12" : "bottom-2 size-14")}
                initial={false}
-               animate={{ backgroundColor: sucesso ? VERDE : meta.icone }}
-               transition={{ duration: 0.35, ease: EASE }}
-               style={{ boxShadow: "0 6px 16px -6px rgba(15,23,42,0.35)" }}
+               style={{ backgroundColor: sucesso ? VERDE : meta.icone, boxShadow: "0 6px 16px -6px rgba(15,23,42,0.35)" }}
             >
                <AnimatePresence mode="wait" initial={false}>
                   <motion.span

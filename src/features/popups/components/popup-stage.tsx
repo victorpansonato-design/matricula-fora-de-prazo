@@ -116,7 +116,7 @@ function Escurecer({ ativo }: { ativo: boolean }) {
          className="pointer-events-none absolute inset-0 z-[5] bg-[#0b1020]"
          initial={false}
          animate={{ opacity: ativo ? 0.5 : 0 }}
-         transition={{ duration: 0.3, ease: EASE }}
+         transition={{ duration: 0.2, ease: EASE }}
       />
    );
 }
