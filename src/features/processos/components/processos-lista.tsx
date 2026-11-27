@@ -19,10 +19,12 @@ import { formatRelative } from "@/lib/format";
 import { enterTransition } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { ChevronRight, FolderSearch, RotateCcw, SlidersHorizontal } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useMemo, useRef, useState } from "react";
 
 type StatusTab = { value: Status | "ATIVOS" | "TODOS" | "ENCERRADOS"; label: string; match: (p: Processo) => boolean };
+
+const ITENS_POR_PAGINA = 24;
 
 const TABS: StatusTab[] = [
    { value: "ATIVOS", label: "Em andamento", match: p => STATUS_ATIVOS.includes(p.status) },
@@ -38,7 +40,7 @@ const TABS: StatusTab[] = [
 export function ProcessosLista() {
    const { data, isLoading, isError, isFetching, refetch, persona } = useProcessosVisiveis();
    const { data: entradas } = useEntradas();
-   const { filtros, set, limpar, podeFiltrarMeus } = useProcessoFiltros();
+   const { filtros, set, limpar, pagina, irParaPagina, podeFiltrarMeus } = useProcessoFiltros();
    const sheet = useProcessoSheet();
    const [mostrarFiltros, setMostrarFiltros] = useState(false);
    const campoBusca = useRef<HTMLInputElement>(null);
@@ -58,6 +60,17 @@ export function ProcessosLista() {
 
    const tabAtiva = TABS.find(t => t.value === filtros.status) ?? TABS[0]!;
    const lista = useMemo(() => base.filter(tabAtiva.match), [base, tabAtiva]);
+   const totalPaginas = Math.max(1, Math.ceil(lista.length / ITENS_POR_PAGINA));
+   const paginaAtual = Math.min(pagina, totalPaginas);
+   const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
+   const itens = lista.slice(inicio, inicio + ITENS_POR_PAGINA);
+   const topoResultados = useRef<HTMLDivElement>(null);
+
+   function mudarPagina(numero: number) {
+      irParaPagina(numero);
+      topoResultados.current?.focus();
+   }
+
    const filtrosAvancados = [
       filtros.tipo !== "TODOS",
       filtros.modalidade !== "TODAS",
@@ -265,7 +278,7 @@ export function ProcessosLista() {
                />
             }
          >
-            <div className="overflow-hidden rounded-xl border border-border">
+            <div ref={topoResultados} tabIndex={-1} role="region" aria-label="Resultados de processos" className="overflow-hidden rounded-xl border border-border">
                <Table className="bg-card max-lg:table-fixed">
                   <TableHeader className="bg-surface">
                      <TableRow className="hover:bg-transparent">
@@ -278,15 +291,9 @@ export function ProcessosLista() {
                      </TableRow>
                   </TableHeader>
                   <TableBody>
-                     <AnimatePresence initial={false}>
-                        {lista.map(p => (
-                           <motion.tr
+                        {itens.map(p => (
+                           <TableRow
                               key={p.id}
-                              layout="position"
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              exit={{ opacity: 0 }}
-                              transition={{ duration: 0.14 }}
                               className={cn(
                                  "border-b border-border transition-colors last:border-b-0 hover:bg-surface focus-within:bg-surface",
                                  sheet.id === p.id && "bg-primary-soft/50 hover:bg-primary-soft/60",
@@ -340,15 +347,21 @@ export function ProcessosLista() {
                               <TableCell className="hidden py-3 pr-4 text-right text-xs text-muted-foreground lg:table-cell">
                                  {formatRelative(p.atualizadoEm)}
                               </TableCell>
-                           </motion.tr>
+                           </TableRow>
                         ))}
-                     </AnimatePresence>
                   </TableBody>
                </Table>
             </div>
-            <p role="status" className="mt-3 text-xs text-muted-foreground">
-               {lista.length} {lista.length === 1 ? "processo" : "processos"}
-            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+               <p role="status" className="text-sm text-muted-foreground tabular">
+                  {totalPaginas > 1 ? `${inicio + 1}–${inicio + itens.length} de ` : ""}{lista.length} {lista.length === 1 ? "processo" : "processos"}
+               </p>
+               {totalPaginas > 1 && <nav aria-label="Páginas de processos" className="flex flex-wrap items-center gap-2">
+                  <Button variant="outline" size="sm" disabled={paginaAtual <= 1} onClick={() => mudarPagina(paginaAtual - 1)}>Anterior</Button>
+                  <span className="text-sm text-muted-foreground tabular">Página {paginaAtual} de {totalPaginas}</span>
+                  <Button variant="outline" size="sm" disabled={paginaAtual >= totalPaginas} onClick={() => mudarPagina(paginaAtual + 1)}>Próxima</Button>
+               </nav>}
+            </div>
          </AsyncState>
       </div>
    );

@@ -8,6 +8,8 @@ const DEFAULTS: Omit<ProcessoFiltros, "meus"> = { busca: "", status: "ATIVOS", t
 /** Filtros da lista de processos na URL (compartilhável e sobrevive ao refresh). */
 export function useProcessoFiltros() {
    const [params, setParams] = useSearchParams();
+   const paginaParam = Number(params.get("pagina"));
+   const pagina = Number.isSafeInteger(paginaParam) && paginaParam > 1 ? paginaParam : 1;
    const persona = usePersona();
    const meusPadrao = persona.perfil === "CAPTACAO" || persona.perfil === "ANALISES";
 
@@ -28,6 +30,7 @@ export function useProcessoFiltros() {
          setParams(
             prev => {
                const next = new URLSearchParams(prev);
+               next.delete("pagina");
                for (const [key, value] of Object.entries(patch)) {
                   if (key === "meus") next.set("meus", value ? "1" : "0");
                   else if (value === "" || value === DEFAULTS[key as keyof typeof DEFAULTS]) next.delete(key);
@@ -45,7 +48,7 @@ export function useProcessoFiltros() {
          setParams(
             prev => {
                const next = new URLSearchParams(prev);
-               for (const key of ["busca", "tipo", "modalidade", "entrada", "meus"]) next.delete(key);
+               for (const key of ["busca", "tipo", "modalidade", "entrada", "meus", "pagina"]) next.delete(key);
                if (meusPadrao) next.set("meus", "0");
                return next;
             },
@@ -54,8 +57,19 @@ export function useProcessoFiltros() {
       [meusPadrao, setParams],
    );
 
+   const irParaPagina = useCallback((numero: number) => {
+      setParams(prev => {
+         const next = new URLSearchParams(prev);
+         if (numero > 1) next.set("pagina", String(numero));
+         else next.delete("pagina");
+         return next;
+      });
+   }, [setParams]);
+
    return {
       filtros,
+      pagina,
+      irParaPagina,
       set,
       limpar,
       podeFiltrarMeus:
