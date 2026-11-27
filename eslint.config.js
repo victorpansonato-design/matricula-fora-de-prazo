@@ -12,6 +12,11 @@ export default tseslint.config(
    js.configs.recommended,
    ...tseslint.configs.recommended,
    {
+      files: ["docs/proximo-nivel/qa/**/*.cjs"],
+      languageOptions: { sourceType: "commonjs", globals: { ...globals.node, ...globals.browser } },
+      rules: { "@typescript-eslint/no-require-imports": "off" },
+   },
+   {
       files: ["**/*.{ts,tsx}"],
       languageOptions: {
          ecmaVersion: 2022,

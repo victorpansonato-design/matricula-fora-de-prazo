@@ -1,0 +1,34 @@
+{
+  "failAndRetry": "Falha na coleção de teste exibiu nova tentativa. Restaurar a coleção e tentar novamente recuperou a lista sem recarregar.",
+  "directProtocol": "Protocolo inválido exibiu recuperação. Escape removeu o protocolo. O processo válido abriu por Enter e devolveu o foco ao fechar.",
+  "duplicateEffect": "Dois cliques na efetivação produziram um único evento e uma mudança para a fila AVA.",
+  "decisionFocus": "Modo de revisão alternou pedidos por teclado, abriu a declaração, restaurou o foco e avançou na fila após a aprovação.",
+  "communicationSelection": "Modelo de comunicação trocado sem abrir o Passaporte. URL de compartilhamento legada migrou para modelo.",
+  "paginacao": "A paginação preservou o filtro e o recarregamento. A busca percorreu toda a coleção e retomou a primeira página.",
+  "motionSamples": [
+    {
+      "preference": "no-preference",
+      "control": "Normal",
+      "maxTranslation": 11.7296,
+      "elapsedMs": 346
+    },
+    {
+      "preference": "no-preference",
+      "control": "Reduzido",
+      "maxTranslation": 0,
+      "elapsedMs": 347
+    },
+    {
+      "preference": "reduce",
+      "control": "Normal",
+      "maxTranslation": 0,
+      "elapsedMs": 344
+    },
+    {
+      "preference": "reduce",
+      "control": "Reduzido",
+      "maxTranslation": 0,
+      "elapsedMs": 350
+    }
+  ]
+}

@@ -1,0 +1,510 @@
+[
+  {
+    "url": "painel",
+    "largura": 390,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "count": 1,
+        "examples": [
+          {
+            "target": [
+              ".mb-3 > span[aria-hidden=\"true\"]"
+            ],
+            "details": "  Element content contains only non-text characters"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "url": "processos",
+    "largura": 390,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "processos?id=MFP-26-104192",
+    "largura": 390,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": [
+      {
+        "id": "aria-hidden-focus",
+        "impact": "serious",
+        "count": 3,
+        "examples": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "details": "  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".group\\/sidebar-wrapper"
+            ],
+            "details": "  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(5)"
+            ],
+            "details": "  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "url": "aprovacoes",
+    "largura": 390,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "integracao-ava",
+    "largura": 390,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "documentos",
+    "largura": 390,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "comunicacoes",
+    "largura": 390,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "count": 1,
+        "examples": [
+          {
+            "target": [
+              "span[aria-hidden=\"true\"]"
+            ],
+            "details": "  Element content contains only non-text characters"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "url": "painel",
+    "largura": 390,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "count": 1,
+        "examples": [
+          {
+            "target": [
+              ".mb-3 > span[aria-hidden=\"true\"]"
+            ],
+            "details": "  Element content contains only non-text characters"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "url": "processos",
+    "largura": 390,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "processos?id=MFP-26-104192",
+    "largura": 390,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": [
+      {
+        "id": "aria-hidden-focus",
+        "impact": "serious",
+        "count": 3,
+        "examples": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "details": "  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".group\\/sidebar-wrapper"
+            ],
+            "details": "  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(5)"
+            ],
+            "details": "  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "url": "aprovacoes",
+    "largura": 390,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "integracao-ava",
+    "largura": 390,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "documentos",
+    "largura": 390,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "comunicacoes",
+    "largura": 390,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "count": 1,
+        "examples": [
+          {
+            "target": [
+              "span[aria-hidden=\"true\"]"
+            ],
+            "details": "  Element content contains only non-text characters"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "url": "painel",
+    "largura": 1440,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "count": 1,
+        "examples": [
+          {
+            "target": [
+              ".mb-3 > span[aria-hidden=\"true\"]"
+            ],
+            "details": "  Element content contains only non-text characters"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "url": "processos",
+    "largura": 1440,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "processos?id=MFP-26-104192",
+    "largura": 1440,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": [
+      {
+        "id": "aria-hidden-focus",
+        "impact": "serious",
+        "count": 3,
+        "examples": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "details": "  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".group\\/sidebar-wrapper"
+            ],
+            "details": "  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(5)"
+            ],
+            "details": "  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "count": 25,
+        "examples": [
+          {
+            "target": [
+              ".mt-3.font-semibold.text-sm"
+            ],
+            "details": "  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "a[href$=\"matricula-fora-de-prazo/\"][data-discover=\"true\"] > .block.text-xs.text-muted-foreground"
+            ],
+            "details": "  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "div:nth-child(1) > .group-data-\\[collapsible\\=icon\\]\\:px-0[data-slot=\"sidebar-group\"][data-sidebar=\"group\"] > .overflow-hidden > .group-data-\\[collapsible\\=icon\\]\\:-mt-8.group-data-\\[collapsible\\=icon\\]\\:opacity-0.h-7"
+            ],
+            "details": "  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "div:nth-child(1) > .group-data-\\[collapsible\\=icon\\]\\:px-0[data-slot=\"sidebar-group\"][data-sidebar=\"group\"] > .text-sm[data-slot=\"sidebar-group-content\"][data-sidebar=\"group-content\"] > .group-data-\\[collapsible\\=icon\\]\\:items-center[data-slot=\"sidebar-menu\"][data-sidebar=\"menu\"] > .group\\/menu-item[data-slot=\"sidebar-menu-item\"][data-sidebar=\"menu-item\"]:nth-child(1) > .text-sidebar-foreground\\/80.peer\\/menu-button[data-active=\"false\"] > .flex-1.truncate.min-w-0"
+            ],
+            "details": "  Element's background color could not be determined because it is overlapped by another element"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "url": "aprovacoes",
+    "largura": 1440,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "integracao-ava",
+    "largura": 1440,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "documentos",
+    "largura": 1440,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "comunicacoes",
+    "largura": 1440,
+    "tema": "light",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "count": 1,
+        "examples": [
+          {
+            "target": [
+              ".min-h-8 > span[aria-hidden=\"true\"]"
+            ],
+            "details": "  Element content contains only non-text characters"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "url": "painel",
+    "largura": 1440,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "count": 1,
+        "examples": [
+          {
+            "target": [
+              ".mb-3 > span[aria-hidden=\"true\"]"
+            ],
+            "details": "  Element content contains only non-text characters"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "url": "processos",
+    "largura": 1440,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "processos?id=MFP-26-104192",
+    "largura": 1440,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": [
+      {
+        "id": "aria-hidden-focus",
+        "impact": "serious",
+        "count": 3,
+        "examples": [
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(1)"
+            ],
+            "details": "  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              ".group\\/sidebar-wrapper"
+            ],
+            "details": "  Check that focusable elements are not tabbable in the current state"
+          },
+          {
+            "target": [
+              "span[data-radix-focus-guard=\"\"][data-aria-hidden=\"true\"][aria-hidden=\"true\"]:nth-child(5)"
+            ],
+            "details": "  Check that focusable elements are not tabbable in the current state"
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "count": 25,
+        "examples": [
+          {
+            "target": [
+              ".mt-3.font-semibold.text-sm"
+            ],
+            "details": "  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "a[href$=\"matricula-fora-de-prazo/\"][data-discover=\"true\"] > .block.text-xs.text-muted-foreground"
+            ],
+            "details": "  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "div:nth-child(1) > .group-data-\\[collapsible\\=icon\\]\\:px-0[data-slot=\"sidebar-group\"][data-sidebar=\"group\"] > .overflow-hidden > .group-data-\\[collapsible\\=icon\\]\\:-mt-8.group-data-\\[collapsible\\=icon\\]\\:opacity-0.h-7"
+            ],
+            "details": "  Element's background color could not be determined because it is overlapped by another element"
+          },
+          {
+            "target": [
+              "div:nth-child(1) > .group-data-\\[collapsible\\=icon\\]\\:px-0[data-slot=\"sidebar-group\"][data-sidebar=\"group\"] > .text-sm[data-slot=\"sidebar-group-content\"][data-sidebar=\"group-content\"] > .group-data-\\[collapsible\\=icon\\]\\:items-center[data-slot=\"sidebar-menu\"][data-sidebar=\"menu\"] > .group\\/menu-item[data-slot=\"sidebar-menu-item\"][data-sidebar=\"menu-item\"]:nth-child(1) > .text-sidebar-foreground\\/80.peer\\/menu-button[data-active=\"false\"] > .flex-1.truncate.min-w-0"
+            ],
+            "details": "  Element's background color could not be determined because it is overlapped by another element"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "url": "aprovacoes",
+    "largura": 1440,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "integracao-ava",
+    "largura": 1440,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "documentos",
+    "largura": 1440,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": []
+  },
+  {
+    "url": "comunicacoes",
+    "largura": 1440,
+    "tema": "dark",
+    "axe": "4.14.1",
+    "violations": [],
+    "revisarManualmente": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "count": 2,
+        "examples": [
+          {
+            "target": [
+              ".-right-0\\.5"
+            ],
+            "details": "  Unable to determine contrast ratio"
+          },
+          {
+            "target": [
+              ".min-h-8 > span[aria-hidden=\"true\"]"
+            ],
+            "details": "  Element content contains only non-text characters"
+          }
+        ]
+      }
+    ]
+  }
+]

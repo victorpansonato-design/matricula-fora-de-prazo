@@ -1,0 +1,47 @@
+[
+  {
+    "items": 300,
+    "colecao": 300,
+    "listaMs": 21922,
+    "buscaMs": 7194,
+    "longTasks": [
+      115,
+      1644,
+      217,
+      3691,
+      998,
+      65,
+      811,
+      288,
+      2999,
+      7559,
+      85,
+      698,
+      457,
+      207,
+      181,
+      753,
+      859,
+      463,
+      616
+    ],
+    "cls": 0.0867,
+    "familia": "\"JetBrains Mono\", ui-monospace, monospace"
+  },
+  {
+    "items": 300,
+    "erro": "page.waitForFunction: Timeout 15000ms exceeded.",
+    "busca": "2645668",
+    "params": "?status=TODOS&busca=2645668",
+    "resultados": 1,
+    "taskCount": 20
+  },
+  {
+    "items": 300,
+    "erro": "page.waitForFunction: Timeout 15000ms exceeded.",
+    "busca": "2645668",
+    "params": "?status=TODOS&busca=2645668",
+    "resultados": 300,
+    "taskCount": 27
+  }
+]

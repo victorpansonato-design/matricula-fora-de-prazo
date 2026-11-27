@@ -1,0 +1,43 @@
+[
+  {
+    "items": 24,
+    "colecao": 300,
+    "listaMs": 821,
+    "buscaMs": 64,
+    "longTasks": [
+      82,
+      121,
+      51
+    ],
+    "cls": 0.1106,
+    "familia": "\"Segoe UI Variable\", \"Segoe UI\", system-ui, sans-serif",
+    "cpuRate": 1
+  },
+  {
+    "items": 24,
+    "colecao": 300,
+    "listaMs": 1393,
+    "buscaMs": 41,
+    "longTasks": [
+      86,
+      122,
+      54
+    ],
+    "cls": 0.1105,
+    "familia": "\"Segoe UI Variable\", \"Segoe UI\", system-ui, sans-serif",
+    "cpuRate": 1
+  },
+  {
+    "items": 24,
+    "colecao": 300,
+    "listaMs": 793,
+    "buscaMs": 89,
+    "longTasks": [
+      78,
+      123
+    ],
+    "cls": 0,
+    "familia": "\"Segoe UI Variable\", \"Segoe UI\", system-ui, sans-serif",
+    "cpuRate": 1
+  }
+]

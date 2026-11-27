@@ -46,3 +46,8 @@ Se existir versão vetorial oficial (SVG) com o marketing, prefira-a no app. No 
 | `ref-14-anthropic-frontend-design-skill.png` | https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md | como uma skill de design orienta um agente                       |
 
 Vídeo recomendado (assistir, não há print): Apple WWDC18 "Designing Fluid Interfaces", https://developer.apple.com/videos/play/wwdc2018/803/. Outros vídeos estão em `../referencias/02-movimento-e-interacao.md`.
+
+## Evidências da direção Expediente
+
+- [Depois](prints-depois/) repete os 16 nomes de captura do sistema e os três recortes indicados pelo produto.
+- [Movimento](movimento/README.md) descreve o que observar e como reproduzir as versões normal e reduzida.

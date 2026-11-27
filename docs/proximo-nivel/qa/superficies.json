@@ -1,0 +1,24 @@
+[
+  {
+    "tema": "light",
+    "largura": 390,
+    "testes": [
+      "Calendário abriu editor, aceitou digitação e voltou à lista por Escape.",
+      "Popups alternou o modo de trabalho por teclado sem rolagem horizontal.",
+      "Origens alternou duas simulações e abriu e fechou a efetivação pelo teclado.",
+      "Vínculos selecionou outra execução e manteve os indicadores em uma coluna utilizável.",
+      "Laboratório baixou o CSS, copiou um token e abriu a comparação das três direções."
+    ]
+  },
+  {
+    "tema": "dark",
+    "largura": 390,
+    "testes": [
+      "Calendário abriu editor, aceitou digitação e voltou à lista por Escape.",
+      "Popups alternou o modo de trabalho por teclado sem rolagem horizontal.",
+      "Origens alternou duas simulações e abriu e fechou a efetivação pelo teclado.",
+      "Vínculos selecionou outra execução e manteve os indicadores em uma coluna utilizável.",
+      "Laboratório baixou o CSS, copiou um token e abriu a comparação das três direções."
+    ]
+  }
+]

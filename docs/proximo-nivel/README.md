@@ -18,16 +18,10 @@ Pacote de contexto para um agente de código autônomo levar o sistema de Matrí
 
 Todas as referências foram abertas e verificadas em 26/11/2026. As que falharam estão marcadas nos próprios arquivos.
 
-## Antes de colar o prompt
+## Implementação na branch ux/proximo-nivel
 
-1. **Faça um commit do estado atual.** O working tree tem ~25 arquivos alterados por rodadas anteriores de UX, ainda sem commit, além desta pasta e de `.agents/`. O prompt manda o agente parar se encontrar mudanças não commitadas, para não perder nada.
-   ```bash
-   git add -A && git commit -m "chore: base para a rodada próximo nível (UX + briefing)"
-   ```
-2. **Rode o agente em um worktree próprio** (no Orca: **+** ao lado do repositório → worktree a partir desse commit). Assim ele não disputa arquivos com outra sessão.
-3. Instale as dependências no worktree (`npm install`) e confira se `npm run dev` sobe.
-4. Cole o conteúdo entre **INÍCIO DO PROMPT** e **FIM DO PROMPT** de `00-PROMPT-ASTRA.md`.
+- [Direção Expediente](04-direcao.md) e avaliação dos três protótipos.
+- [Sistema de design](05-sistema-de-design.md), com tokens portáveis e catálogo de movimentos.
+- [Relatório e resultados](06-relatorio-final.md), com [roteiros reproduzíveis](qa/README.md) e [capturas finais](assets/prints-depois/).
 
-## O que o agente deve devolver
-
-`04-direcao.md`, `05-sistema-de-design.md`, `06-relatorio-final.md`, prints em `assets/prints-depois/`, a rota `/laboratorio`, `AGENTS.md` na raiz e as skills atualizadas, tudo na branch `ux/proximo-nivel`.
+O briefing original permanece em `00-PROMPT-ASTRA.md`. A base usada para comparação é `b6d7551`.

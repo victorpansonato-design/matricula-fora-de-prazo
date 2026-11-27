@@ -1,0 +1,246 @@
+[
+  {
+    "perfil": "ADMIN",
+    "largura": 390,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Localizar uma pendência no Painel",
+    "primeiraPendenciaY": 2106,
+    "estouro": {
+      "pagina": 0,
+      "canvas": 99,
+      "panel": 0
+    },
+    "focoRestaurado": true,
+    "confirmacao": "Pendência aberta, responsável identificado e retorno ao Painel",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "ADMIN",
+    "largura": 1440,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Localizar uma pendência no Painel",
+    "primeiraPendenciaY": 700,
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": 0
+    },
+    "focoRestaurado": true,
+    "confirmacao": "Pendência aberta, responsável identificado e retorno ao Painel",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "CAPTACAO",
+    "largura": 390,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Confirmar efetivação e observar o destino AVA",
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": 0
+    },
+    "alturaAcao": 36,
+    "confirmacao": "Efetivado na simulação e encaminhado para a fila AVA",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "CAPTACAO",
+    "largura": 1440,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Confirmar efetivação e observar o destino AVA",
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": 0
+    },
+    "alturaAcao": 36,
+    "confirmacao": "Efetivado na simulação e encaminhado para a fila AVA",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "ANALISES",
+    "largura": 390,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Confirmar efetivação e observar o destino AVA",
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": 0
+    },
+    "alturaAcao": 35.99993896484375,
+    "confirmacao": "Efetivado na simulação e encaminhado para a fila AVA",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "ANALISES",
+    "largura": 1440,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Confirmar efetivação e observar o destino AVA",
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": 0
+    },
+    "alturaAcao": 36,
+    "confirmacao": "Efetivado na simulação e encaminhado para a fila AVA",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "SECRETARIA",
+    "largura": 390,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Painel → Declarações → conferir e arquivar",
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": null
+    },
+    "alturaAcao": 36,
+    "confirmacao": "Declaração migrou para Arquivadas",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "SECRETARIA",
+    "largura": 1440,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Painel → Declarações → conferir e arquivar",
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": null
+    },
+    "alturaAcao": 36,
+    "confirmacao": "Declaração migrou para Arquivadas",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "COORDENACAO",
+    "largura": 390,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Aprovações → negar → validar motivo → recuperar",
+    "alturaAcao": 36,
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": null
+    },
+    "erroLigado": true,
+    "confirmacao": "Validação impediu negativa sem motivo, pedido negado após correção",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "COORDENACAO",
+    "largura": 1440,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Aprovações → negar → validar motivo → recuperar",
+    "alturaAcao": 36,
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": null
+    },
+    "erroLigado": true,
+    "confirmacao": "Validação impediu negativa sem motivo, pedido negado após correção",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "AVA",
+    "largura": 390,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Fila AVA → selecionar → marcar disciplinas → liberar",
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": null
+    },
+    "alturaAcao": 36,
+    "progressoAria": "100",
+    "confirmacao": "5 disciplinas integradas, acesso liberado, aluno saiu da fila",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "AVA",
+    "largura": 1440,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Fila AVA → selecionar → marcar disciplinas → liberar",
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": null
+    },
+    "alturaAcao": 36,
+    "progressoAria": "100",
+    "confirmacao": "5 disciplinas integradas, acesso liberado, aluno saiu da fila",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "SUPORTE",
+    "largura": 390,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Processos → busca sem resultado → recuperar → consultar",
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": 0
+    },
+    "focoRestaurado": true,
+    "confirmacao": "Busca recuperada, etapa consultada sem ação de edição e filtro preservado",
+    "resultado": "passou"
+  },
+  {
+    "perfil": "SUPORTE",
+    "largura": 1440,
+    "tema": "light",
+    "movimento": "no-preference",
+    "navegador": "158.0.8127.18",
+    "console": [],
+    "etapa": "Processos → busca sem resultado → recuperar → consultar",
+    "estouro": {
+      "pagina": 0,
+      "canvas": 0,
+      "panel": 0
+    },
+    "focoRestaurado": true,
+    "confirmacao": "Busca recuperada, etapa consultada sem ação de edição e filtro preservado",
+    "resultado": "passou"
+  }
+]

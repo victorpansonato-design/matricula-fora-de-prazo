@@ -1,0 +1,111 @@
+{
+  "approvalMeasurement": {
+    "linhasVisuais": 3,
+    "rotulosCaixaAlta": 0,
+    "familias": [
+      "\"Segoe UI Variable\"",
+      "ui-monospace"
+    ],
+    "altura": 106
+  },
+  "emailMeasurement": {
+    "acaoAntesDoLegal": true,
+    "alinhamentoLegal": "left",
+    "logoReal": true,
+    "textoAcao": "Ler e assinar declaração",
+    "larguraLogo": 180
+  },
+  "sheetMeasurement": {
+    "pagina": 0,
+    "canvas": 0,
+    "panel": 0,
+    "camposResumo": [
+      "Curso",
+      "Série e modalidade",
+      "Unidade",
+      "Entrada",
+      "Tipo",
+      "Origem",
+      "Abertura",
+      "Prazo final",
+      "Sistema de efetivação",
+      "Responsável",
+      "Coordenação",
+      "E-mail do aluno",
+      "Celular do aluno"
+    ],
+    "rotulosAbas": [
+      "Atividade",
+      "Dados",
+      "Declaração",
+      "Disciplinas"
+    ],
+    "statusAtual": [
+      "Declaração: etapa atualDeclaração"
+    ],
+    "bordasAtividade": [
+      {
+        "tipo": "button",
+        "largura": 85,
+        "altura": 36,
+        "inicio": "Atividade"
+      },
+      {
+        "tipo": "button",
+        "largura": 85,
+        "altura": 36,
+        "inicio": "Dados"
+      },
+      {
+        "tipo": "button",
+        "largura": 85,
+        "altura": 36,
+        "inicio": "Declaração"
+      },
+      {
+        "tipo": "button",
+        "largura": 85,
+        "altura": 36,
+        "inicio": "Disciplinas"
+      },
+      {
+        "tipo": "button",
+        "largura": 177,
+        "altura": 36,
+        "inicio": "Reenviar declaração"
+      }
+    ],
+    "bordasDados": [
+      {
+        "tipo": "button",
+        "largura": 85,
+        "altura": 36,
+        "inicio": "Atividade"
+      },
+      {
+        "tipo": "button",
+        "largura": 85,
+        "altura": 36,
+        "inicio": "Dados"
+      },
+      {
+        "tipo": "button",
+        "largura": 85,
+        "altura": 36,
+        "inicio": "Declaração"
+      },
+      {
+        "tipo": "button",
+        "largura": 85,
+        "altura": 36,
+        "inicio": "Disciplinas"
+      },
+      {
+        "tipo": "button",
+        "largura": 177,
+        "altura": 36,
+        "inicio": "Reenviar declaração"
+      }
+    ]
+  }
+}
