@@ -16,6 +16,8 @@ interface SidebarNavigationItemProps {
    path: string;
    /** Pendências do item (ex.: aprovações aguardando). */
    count?: number;
+   /** Cor sólida da contagem (tokens `--etapa-*`). Sem ela, o selo neutro da barra lateral. */
+   countColor?: string;
 }
 
 const MENU_ITEM_CLASSES = "group relative rounded-md transition-colors duration-150";
@@ -34,9 +36,7 @@ export function SidebarSectionLabel({ children, collapsed }: { children: ReactNo
                transition={SECTION_MOTION_TRANSITION}
                className="overflow-hidden"
             >
-               <SidebarGroupLabel className="h-7 px-2 text-xs font-medium text-muted-foreground">
-                  {children}
-               </SidebarGroupLabel>
+               <SidebarGroupLabel className="h-7 px-2 text-xs font-medium text-muted-foreground">{children}</SidebarGroupLabel>
             </motion.div>
          )}
       </AnimatePresence>
@@ -52,6 +52,7 @@ export function SidebarNavigationItem({
    onNavigate,
    path,
    count,
+   countColor,
 }: SidebarNavigationItemProps) {
    return (
       <SidebarMenuItem>
@@ -114,14 +115,24 @@ export function SidebarNavigationItem({
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.7 }}
                         transition={ITEM_MOTION_TRANSITION}
-                        className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sidebar-accent px-1.5 text-[11px] font-semibold text-sidebar-foreground tabular"
+                        className={cn(
+                           "ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular",
+                           countColor ? "text-white" : "bg-sidebar-accent text-sidebar-foreground",
+                        )}
+                        style={countColor ? { background: countColor } : undefined}
                         aria-label={`${count} pendentes`}
                      >
                         {count}
                      </motion.span>
                   ) : null}
                </AnimatePresence>
-               {collapsed && count ? <span className="absolute right-1 top-1 size-1.5 rounded-full bg-accent" aria-hidden /> : null}
+               {collapsed && count ? (
+                  <span
+                     className={cn("absolute right-1 top-1 size-1.5 rounded-full", !countColor && "bg-accent")}
+                     style={countColor ? { background: countColor } : undefined}
+                     aria-hidden
+                  />
+               ) : null}
             </Link>
          </SidebarMenuButton>
       </SidebarMenuItem>

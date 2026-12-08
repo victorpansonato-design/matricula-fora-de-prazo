@@ -1,13 +1,14 @@
-﻿import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useProcessoAction } from "@/features/processos/api/processo.mutations";
-import { SlaTag } from "@/features/processos/components/status-badge";
 import { TIPO_META } from "@/features/processos/lib/catalogo";
 import type { Processo } from "@/features/processos/types/processo.schema";
 import { formatDateTime, formatRelative } from "@/lib/format";
 import { easeOut, motionTiming } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 import { useCan, usePersona } from "@/stores/perfil.store";
 import {
    AlertTriangle,
+   ArrowRight,
    BadgeCheck,
    Bell,
    CheckCircle2,
@@ -15,8 +16,6 @@ import {
    GraduationCap,
    Mail,
    RotateCcw,
-   ShieldCheck,
-   ShieldX,
    XCircle,
 } from "lucide-react";
 import { motion } from "motion/react";
@@ -24,22 +23,20 @@ import { useRef, type ReactNode } from "react";
 
 interface Props {
    processo: Processo;
-   onDecidir: (decisao: "APROVADO" | "NEGADO") => void;
    onAbrirEmailCoordenacao: () => void;
    onIrParaDisciplinas: () => void;
 }
 
 type EtapaAcao = "reenviar-declaracao" | "assinar-presencial" | "lembrar-coordenacao" | "efetivar";
 
-const altura = "h-auto min-h-11 whitespace-normal py-1.5 sm:min-h-9";
+const altura = "h-auto min-h-11 whitespace-normal py-2 sm:min-h-10";
 
-export function ProximaAcao({ processo: p, onDecidir, onAbrirEmailCoordenacao, onIrParaDisciplinas }: Props) {
+export function ProximaAcao({ processo: p, onAbrirEmailCoordenacao, onIrParaDisciplinas }: Props) {
    const action = useProcessoAction();
    const persona = usePersona();
    const canReenviar = useCan("processo.reenviar-declaracao");
    const canAssinatura = useCan("processo.registrar-assinatura");
    const canLembrar = useCan("processo.reenviar-coordenacao");
-   const canDecidir = useCan("processo.decidir");
    const canEfetivar = useCan("processo.efetivar");
    const canAva = useCan("ava.integrar");
    const gravando = useRef(false);
@@ -76,14 +73,13 @@ export function ProximaAcao({ processo: p, onDecidir, onAbrirEmailCoordenacao, o
          botoes = (
             <>
                {canAssinatura ? (
-                  <Button size="sm" className={altura} onClick={() => run("assinar-presencial")} disabled={!!pending}>
+                  <Button className={altura} onClick={() => run("assinar-presencial")} disabled={!!pending}>
                      <FileSignature data-icon="inline-start" />{" "}
                      {pending === "assinar-presencial" ? "Registrando…" : "Registrar assinatura presencial"}
                   </Button>
                ) : null}
                {canReenviar ? (
                   <Button
-                     size="sm"
                      variant={canAssinatura ? "outline" : "default"}
                      className={altura}
                      onClick={() => run("reenviar-declaracao")}
@@ -96,7 +92,8 @@ export function ProximaAcao({ processo: p, onDecidir, onAbrirEmailCoordenacao, o
          );
          break;
       case "AGUARDANDO_COORDENACAO":
-         titulo = canDecidir ? "Decida sobre o pedido" : `Com ${p.coordenador.nome}`;
+         // A coordenação decide pelos botões do e-mail (Outlook); o sistema só acompanha.
+         titulo = `Com ${p.coordenador.nome}`;
          contexto = (
             <>
                {p.coordenacao.notificadoEm
@@ -107,21 +104,11 @@ export function ProximaAcao({ processo: p, onDecidir, onAbrirEmailCoordenacao, o
          );
          botoes = (
             <>
-               {canDecidir ? (
-                  <>
-                     <Button size="sm" className={altura} onClick={() => onDecidir("APROVADO")}>
-                        <ShieldCheck data-icon="inline-start" /> Aprovar
-                     </Button>
-                     <Button size="sm" variant="outline" className={altura} onClick={() => onDecidir("NEGADO")}>
-                        <ShieldX data-icon="inline-start" /> Negar
-                     </Button>
-                  </>
-               ) : null}
-               <Button size="sm" variant="ghost" className={altura} onClick={onAbrirEmailCoordenacao}>
+               <Button variant="ghost" className={altura} onClick={onAbrirEmailCoordenacao}>
                   <Mail data-icon="inline-start" /> Ver e-mail
                </Button>
                {canLembrar ? (
-                  <Button size="sm" variant="outline" className={altura} onClick={() => run("lembrar-coordenacao")} disabled={!!pending}>
+                  <Button variant="outline" className={altura} onClick={() => run("lembrar-coordenacao")} disabled={!!pending}>
                      <Bell data-icon="inline-start" /> {pending === "lembrar-coordenacao" ? "Enviando…" : "Enviar lembrete"}
                   </Button>
                ) : null}
@@ -134,7 +121,7 @@ export function ProximaAcao({ processo: p, onDecidir, onAbrirEmailCoordenacao, o
          contexto = <>Efetivação em {TIPO_META[p.tipo].sistemaEfetivacao}. A confirmação coloca o aluno na fila do AVA.</>;
          botoes =
             canEfetivar && ehResponsavel ? (
-               <Button size="sm" className={altura} onClick={() => run("efetivar")} disabled={!!pending}>
+               <Button className={altura} onClick={() => run("efetivar")} disabled={!!pending}>
                   <BadgeCheck data-icon="inline-start" /> {pending === "efetivar" ? "Confirmando…" : "Confirmar efetivação"}
                </Button>
             ) : null;
@@ -148,7 +135,7 @@ export function ProximaAcao({ processo: p, onDecidir, onAbrirEmailCoordenacao, o
             </>
          );
          botoes = canAva ? (
-            <Button size="sm" className={altura} onClick={onIrParaDisciplinas}>
+            <Button className={altura} onClick={onIrParaDisciplinas}>
                <GraduationCap data-icon="inline-start" /> Abrir checklist
             </Button>
          ) : null;
@@ -158,7 +145,7 @@ export function ProximaAcao({ processo: p, onDecidir, onAbrirEmailCoordenacao, o
          titulo = "Acesso às disciplinas liberado";
          contexto = (
             <>
-               Aceite de {p.ava.por} em {formatDateTime(p.ava.concluidoEm)}. E-mail e push registrados na atividade.
+               Aceite de {p.ava.por} em {formatDateTime(p.ava.concluidoEm)}. E-mail e push registrados no histórico.
             </>
          );
          break;
@@ -184,39 +171,62 @@ export function ProximaAcao({ processo: p, onDecidir, onAbrirEmailCoordenacao, o
          break;
    }
 
+   const Icone = p.status === "CONCLUIDO" ? CheckCircle2 : encerrado ? XCircle : ArrowRight;
+
    return (
       <section
-         className="relative rounded-lg bg-surface px-3 py-2.5 sm:px-4 sm:py-3"
+         className={cn(
+            "relative overflow-hidden rounded-xl border p-4 sm:p-5",
+            p.status === "CONCLUIDO"
+               ? "border-success/25 bg-success-soft/50"
+               : encerrado
+                 ? "border-border bg-surface"
+                 : "border-primary/20 bg-primary-soft/50",
+         )}
          aria-label={encerrado ? "Resultado do processo" : "Próxima ação"}
       >
-         <span className="absolute inset-y-3 left-0 w-0.5 rounded-r bg-accent" aria-hidden />
          <motion.div
             key={p.status}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: motionTiming.enter, ease: easeOut }}
-            className="flex flex-col gap-2"
+            className="flex gap-3.5"
          >
-            <div role="status" className="min-w-0">
-               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  {p.status === "CONCLUIDO" ? (
-                     <CheckCircle2 aria-hidden className="size-4 text-success" />
-                  ) : encerrado ? (
-                     <XCircle aria-hidden className="size-4 text-muted-foreground" />
-                  ) : null}
-                  <h3 className="text-sm font-semibold leading-snug">{titulo}</h3>
-                  {!encerrado ? <SlaTag processo={p} compact /> : null}
+            <span
+               aria-hidden
+               className={cn(
+                  "grid size-9 shrink-0 place-items-center rounded-full",
+                  p.status === "CONCLUIDO"
+                     ? "bg-success text-white"
+                     : encerrado
+                       ? "bg-muted text-muted-foreground"
+                       : "bg-primary text-primary-foreground",
+               )}
+            >
+               <Icone className="size-[18px]" />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
+               <div role="status" className="min-w-0">
+                  <p
+                     className={cn(
+                        "text-sm font-semibold",
+                        p.status === "CONCLUIDO" ? "text-success" : encerrado ? "text-muted-foreground" : "text-primary",
+                     )}
+                  >
+                     {encerrado ? "Resultado" : "Próxima ação"}
+                  </p>
+                  <h3 className="mt-0.5 text-lg leading-snug font-bold text-foreground">{titulo}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-foreground/80 [overflow-wrap:anywhere]">{contexto}</p>
                </div>
-               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{contexto}</p>
+               {botoes ? <div className="flex flex-wrap gap-2">{botoes}</div> : null}
+               {action.isError ? (
+                  <p className="flex gap-2 text-sm text-destructive" role="alert">
+                     <AlertTriangle aria-hidden className="size-4 shrink-0" />
+                     {action.error instanceof Error ? action.error.message : "Não foi possível concluir. Tente novamente."}
+                  </p>
+               ) : null}
             </div>
-            {botoes ? <div className="flex flex-wrap gap-2">{botoes}</div> : null}
          </motion.div>
-         {action.isError ? (
-            <p className="mt-2 flex gap-2 text-xs text-destructive" role="alert">
-               <AlertTriangle aria-hidden className="size-4 shrink-0" />
-               {action.error instanceof Error ? action.error.message : "Não foi possível concluir. Tente novamente."}
-            </p>
-         ) : null}
       </section>
    );
 }

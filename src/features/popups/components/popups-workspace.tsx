@@ -1,22 +1,20 @@
 import { Button } from "@/components/ui/button";
 import { AsyncState } from "@/components/ui/async-state";
-import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { entradaVigente, modalidadesLabel, useEntradas } from "@/features/prazos";
+import { entradaVigente, useEntradas } from "@/features/prazos";
 import { usePopups } from "@/features/popups/api/popup.queries";
 import { PopupBuilder } from "@/features/popups/components/popup-builder";
 import { TEMA_META } from "@/features/popups/lib/popup.utils";
 import type { PopupId } from "@/features/popups/types/popup.schema";
-import { formatDate } from "@/lib/format";
-import { CalendarClock, MessageSquareWarning } from "lucide-react";
+import { MessageSquareWarning } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** Tela “Popups do portal”: os dois popups do ciclo de rematrícula, prontos no construtor do portal. */
+/** Os dois popups do ciclo de rematrícula no construtor do portal (aba de Vínculos encerrados). */
 export function PopupsWorkspace() {
    const popups = usePopups();
    const entradas = useEntradas();
@@ -56,14 +54,6 @@ export function PopupsWorkspace() {
          empty={<EmptyState icon={MessageSquareWarning} title="Nenhum popup configurado" />}
       >
          <div className="flex flex-col gap-5">
-            {entrada ? (
-               <Callout tone="info" icon={CalendarClock} title={`Entrada ${modalidadesLabel(entrada)} ${entrada.codigo}`}>
-                  Rematrícula regular até {formatDate(entrada.fimRematriculaRegular)}. A limpeza de {formatDate(entrada.limpezaEm)} remove
-                  pré-matrículas e boletos não confirmados e liga o primeiro popup; o segundo entra em{" "}
-                  {formatDate(entrada.encerramentoVinculoEm)}, quando o fora de prazo termina e o vínculo é encerrado.
-               </Callout>
-            ) : null}
-
             <Tabs value={aba} onValueChange={v => setAba(v as PopupId)} className="gap-5">
                <TabsList className="h-auto flex-wrap">
                   {popups.data?.map(p => (

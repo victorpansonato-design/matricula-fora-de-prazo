@@ -16,7 +16,6 @@ const RELEVANTES: Record<Perfil, EventoTipo[]> = {
    CAPTACAO: ["APROVADO", "NEGADO", "DECLARACAO_ASSINADA", "AVA_CONCLUIDO"],
    ANALISES: ["APROVADO", "NEGADO", "DECLARACAO_ASSINADA", "AVA_CONCLUIDO"],
    SECRETARIA: ["DECLARACAO_ASSINADA", "APROVADO", "NEGADO"],
-   COORDENACAO: ["COORDENACAO_NOTIFICADA", "COORDENACAO_LEMBRETE"],
    AVA: ["AVA_RECEBIDO"],
    SUPORTE: ["ABERTURA", "NEGADO", "AVA_CONCLUIDO"],
 };
@@ -75,7 +74,7 @@ export function Notificacoes() {
                         animate={{ scale: 1 }}
                         exit={{ scale: 0 }}
                         transition={{ type: "spring", stiffness: 500, damping: 25 }}
-                        className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
+                        className="absolute -top-1 -right-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] leading-none font-bold text-primary-foreground ring-2 ring-canvas"
                      >
                         {naoLidas}
                      </motion.span>
@@ -86,7 +85,7 @@ export function Notificacoes() {
          <PopoverContent align="end" className="w-[min(380px,calc(100vw-1rem))] p-0">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
                <p className="text-sm font-semibold">Notificações</p>
-               <span className="text-[11px] text-muted-foreground">{persona.rotulo}</span>
+               <span className="text-xs text-muted-foreground">{persona.rotulo}</span>
             </div>
             <div className="max-h-[420px] overflow-y-auto">
                {itens.length === 0 ? (
@@ -121,7 +120,7 @@ export function Notificacoes() {
                                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                                        <span className="font-mono">{processo.aluno.ra}</span> · {processo.aluno.nome}
                                     </span>
-                                    <span className="mt-0.5 block text-[11px] text-muted-foreground/80">{formatRelative(evento.em)}</span>
+                                    <span className="mt-0.5 block text-xs text-muted-foreground">{formatRelative(evento.em)}</span>
                                  </span>
                               </button>
                            </li>

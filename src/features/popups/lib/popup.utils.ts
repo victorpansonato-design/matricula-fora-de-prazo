@@ -1,4 +1,4 @@
-import type { Entrada } from "@/features/prazos";
+import { codigosEntrada, type Entrada } from "@/features/prazos";
 import type { Condicao, Frequencia, OndeAparece, Popup, PopupId, PopupRegras, PopupTema } from "@/features/popups/types/popup.schema";
 import { formatDate } from "@/lib/format";
 import { addDays, format, parseISO } from "date-fns";
@@ -105,7 +105,7 @@ export function variaveisDaEntrada(entrada: Entrada | undefined): Record<(typeof
       fimForaDePrazo: formatDate(entrada?.fimForaDePrazo),
       limpezaEm: formatDate(entrada?.limpezaEm),
       encerramentoVinculoEm: formatDate(entrada?.encerramentoVinculoEm),
-      entrada: entrada?.codigo ?? "-",
+      entrada: entrada ? codigosEntrada(entrada) : "-",
    };
 }
 
@@ -120,7 +120,7 @@ export function variaveisUsadas(texto: string): string[] {
 
 /** Protocolo exibido na pré-visualização (o real vem do POST /processos). */
 export function protocoloPreview(): string {
-   return `MFP-26-${String(100000 + Math.floor(Math.random() * 899999)).padStart(6, "0")}`;
+   return String(1_000_000 + Math.floor(Math.random() * 9_000_000));
 }
 
 export function popupAtivo(

@@ -7,8 +7,8 @@ const cpuRate = Number(process.env.MFP_QA_CPU_RATE || 4);
 const vistas = [
    ["painel", "ADMIN"],
    ["processos", "SUPORTE"],
-   ["processos?id=MFP-26-104192", "ADMIN"],
-   ["aprovacoes", "COORDENACAO"],
+   ["processos?id=1404192", "ADMIN"],
+   ["aprovacoes", "ADMIN"],
    ["integracao-ava", "AVA"],
    ["documentos", "SECRETARIA"],
    ["comunicacoes", "ADMIN"],
@@ -64,7 +64,7 @@ async function samplePerformance(browser, seed) {
             const original = registros[index % registros.length];
             return {
                ...original,
-               id: `MFP-26-${900000 + index}`,
+               id: String(2_900_000 + index),
                aluno: { ...original.aluno, ra: String(9000000 + index) },
             };
          });

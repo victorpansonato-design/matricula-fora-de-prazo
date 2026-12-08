@@ -15,7 +15,7 @@ const FieldLabel = React.forwardRef<
   <Label
     ref={ref}
     className={cn(
-      "gap-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground",
+      "gap-1 text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground",
       className
     )}
     {...props}

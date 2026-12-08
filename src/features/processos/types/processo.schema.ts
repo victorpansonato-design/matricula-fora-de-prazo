@@ -12,6 +12,7 @@ export const TipoProcessoSchema = z.enum([
    "TRANSFERENCIA_EXTERNA",
    "TRANSFERENCIA_INTERNA",
    "REMATRICULA",
+   "NEGOCIACAO_ONLINE",
 ]);
 export type TipoProcesso = z.infer<typeof TipoProcessoSchema>;
 
@@ -102,7 +103,7 @@ export const EnvioSchema = z.object({
 export type Envio = z.infer<typeof EnvioSchema>;
 
 export const ProcessoSchema = z.object({
-   /** Protocolo do processo (MFP-AA-NNNNNN). */
+   /** Protocolo do processo: número de 7 dígitos (ex.: 1404195). */
    id: z.string(),
    aluno: AlunoSchema,
    curso: z.string(),

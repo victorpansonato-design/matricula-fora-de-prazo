@@ -10,6 +10,8 @@ export interface Barra {
    detalhe?: string;
    onClick?: () => void;
    destaque?: boolean;
+   /** Cor da barra (ex.: `var(--etapa-ava)`). Sem ela, usa o azul primário. */
+   cor?: string;
 }
 
 /** Barras horizontais de série única (magnitude). Rótulos em tinta de texto, nunca na cor da barra. */
@@ -34,19 +36,22 @@ export function Barras({ itens, total }: { itens: Barra[]; total?: number }) {
                               item.onClick && "cursor-pointer",
                            )}
                         >
-                           <span className="truncate text-[13px] text-muted-foreground transition-colors group-hover:text-foreground">
+                           <span className="truncate text-sm text-muted-foreground transition-colors group-hover:text-foreground">
                               {item.label}
                            </span>
                            <span className="relative h-6 overflow-hidden rounded-[4px] bg-muted/70">
                               <span aria-hidden
                                  className={cn(
                                     "absolute inset-y-0 left-0 rounded-[4px] transition-opacity group-hover:opacity-90",
-                                    item.destaque ? "bg-primary" : "bg-primary/75",
+                                    !item.cor && (item.destaque ? "bg-primary" : "bg-primary/75"),
                                  )}
-                                 style={{ width: `${(item.valor / max) * 100}%` }}
+                                 style={{
+                                    width: `${(item.valor / max) * 100}%`,
+                                    background: item.cor,
+                                 }}
                               />
                            </span>
-                           <span className="min-w-7 text-right text-[13px] font-medium tabular">{formatNumber(item.valor)}</span>
+                           <span className="min-w-7 text-right text-sm font-medium tabular">{formatNumber(item.valor)}</span>
                         </Comp>
                      </TooltipTrigger>
                      <TooltipContent side="top">

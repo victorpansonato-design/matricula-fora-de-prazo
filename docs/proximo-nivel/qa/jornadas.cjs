@@ -9,7 +9,6 @@ const routes = {
    CAPTACAO: "/painel",
    ANALISES: "/painel",
    SECRETARIA: "/painel",
-   COORDENACAO: "/aprovacoes",
    AVA: "/integracao-ava",
    SUPORTE: "/processos",
 };
@@ -120,7 +119,7 @@ async function runJourney(page, perfil, keyboard, result) {
       return;
    }
    if (perfil === "CAPTACAO" || perfil === "ANALISES") {
-      const processId = perfil === "CAPTACAO" ? "MFP-26-104219" : "MFP-26-104222";
+      const processId = perfil === "CAPTACAO" ? "1404219" : "1404222";
       result.etapa = "Painel → Processos → aprovado do próprio setor";
       await navigate(page, "processos", keyboard);
       const search = page.getByRole("searchbox", { name: /buscar processos/i });
@@ -154,34 +153,10 @@ async function runJourney(page, perfil, keyboard, result) {
       result.alturaAcao = (await confirm.boundingBox())?.height ?? null;
       await activate(confirm, keyboard);
       await page.getByText("Declaração conferida", { exact: true }).waitFor();
-      await state(page, "MFP-26-104243", "declaracao.conferidaEm");
+      await state(page, "1404243", "declaracao.conferidaEm");
       await activate(page.getByRole("tab", { name: /arquivadas/i }).or(page.getByRole("button", { name: /arquivadas/i })).first(), keyboard);
       await target.waitFor();
       result.confirmacao = "Declaração migrou para Arquivadas";
-      return;
-   }
-   if (perfil === "COORDENACAO") {
-      result.etapa = "Aprovações → negar → validar motivo → recuperar";
-      const aluno = "JOÃO PEDRO CORREIA FREITAS";
-      const deny = page.getByRole("button", { name: new RegExp(`^Negar.*${aluno}`, "i") }).or(
-         page.locator("article").filter({ hasText: aluno }).getByRole("button", { name: "Negar", exact: true }),
-      ).first();
-      await deny.waitFor();
-      result.alturaAcao = (await deny.boundingBox())?.height ?? null;
-      result.estouro = await viewportHealth(page);
-      await activate(deny, keyboard);
-      const dialog = page.getByRole("dialog", { name: /negar matrícula fora de prazo|negar pedido/i });
-      const submit = dialog.getByRole("button", { name: /negar pedido|confirmar negativa/i });
-      await activate(submit, keyboard);
-      const reason = dialog.getByRole("textbox", { name: /motivo/i });
-      await dialog.getByText(/explique o motivo da negativa/i).waitFor();
-      result.erroLigado = await reason.getAttribute("aria-invalid") === "true" && !!(await reason.getAttribute("aria-describedby"));
-      await reason.fill("A etapa pedagógica já ultrapassou o prazo desta entrada.");
-      await activate(submit, keyboard);
-      await dialog.waitFor({ state: "hidden" });
-      await page.getByText("Pedido negado", { exact: true }).first().waitFor();
-      assert.equal(await state(page, "MFP-26-104195", "status"), "NEGADO");
-      result.confirmacao = "Validação impediu negativa sem motivo, pedido negado após correção";
       return;
    }
    if (perfil === "AVA") {

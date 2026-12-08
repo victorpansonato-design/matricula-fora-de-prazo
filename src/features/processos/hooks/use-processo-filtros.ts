@@ -73,6 +73,6 @@ export function useProcessoFiltros() {
       set,
       limpar,
       podeFiltrarMeus:
-         persona.perfil !== "ADMIN" && persona.perfil !== "SUPORTE" && persona.perfil !== "COORDENACAO" && persona.perfil !== "AVA",
+         persona.perfil !== "ADMIN" && persona.perfil !== "SUPORTE" && persona.perfil !== "AVA",
    };
 }

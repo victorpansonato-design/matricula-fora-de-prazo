@@ -27,11 +27,12 @@ O seletor **Acessar como** (menu do usuário, rodapé da barra lateral) alterna 
 | Captação             | consultores de matrícula                     | Painel         | Ver/abrir processos de calouros, reenviar, efetivar os seus                     |
 | Análises             | Retorno, Portador de diploma, Transferências | Painel         | Idem para os 4 tipos de análise                                                 |
 | Secretaria Acadêmica | controle documental                          | Painel         | Conferir declarações, registrar assinatura presencial, rematrículas, calendário |
-| Coordenação          | coordenadores de curso                       | Aprovações     | Aprovar/negar (também pelo e-mail) — só os seus cursos                          |
 | Integração AVA       | Ingrid Macan                                 | Integração AVA | Integrar disciplinas e dar o aceite que libera o acesso                         |
 | Suporte ao Aluno     | atendimento                                  | Processos      | Somente consulta                                                                |
 
 Permissões: `src/config/perfis.ts`. Menu por perfil: `src/config/navigation.ts`.
+
+A **coordenação não acessa o sistema**: aprova ou nega só pelos botões do e-mail urgente no Outlook (`POST /processos/:id/decisao`). Na ficha do processo, a equipe acompanha a etapa e pode abrir o e-mail enviado.
 
 ---
 
@@ -70,13 +71,13 @@ Implementação pura (sem efeitos colaterais) em `src/features/processos/lib/tra
 
 ## 4. Calendário de entradas (o que cada data dispara)
 
-| Campo                         | Efeito                                                                                                                                                                                              |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fimMatriculaRegular`         | Depois dela, o botão de finalizar matrícula nos sistemas de origem abre o aviso de **matrícula fora de prazo**                                                                                      |
-| `fimRematriculaRegular`       | Último dia da rematrícula comum                                                                                                                                                                     |
-| `limpezaEm` (D+1)             | **Job**: remove pré-matrículas não confirmadas e as mensalidades `parcelasRemovidas`; registra a execução; ativa o popup “Vínculo encerrado”; envia e-mail + push ao aluno e relatório à Secretaria |
-| `fimForaDePrazo`              | Último dia para matrícula/rematrícula fora de prazo                                                                                                                                                 |
-| `encerramentoVinculoEm` (D+1) | **Job**: encerra vínculo de quem não renovou; troca o popup para “Vínculo encerrado por não renovação”                                                                                              |
+| Campo                         | Efeito                                                                                                                                                                                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fimMatriculaRegular`         | Depois dela, o botão de finalizar matrícula nos sistemas de origem abre o aviso de **matrícula fora de prazo**                                                                                                         |
+| `fimRematriculaRegular`       | Último dia da rematrícula comum                                                                                                                                                                                        |
+| `limpezaEm` (D+1)             | **Job**: remove pré-matrículas não confirmadas e as mensalidades `parcelasRemovidas`; registra a execução; ativa o popup “Vínculo encerrado” (o aviso ao aluno é só o popup, sem e-mail); envia relatório à Secretaria |
+| `fimForaDePrazo`              | Último dia para matrícula/rematrícula fora de prazo                                                                                                                                                                    |
+| `encerramentoVinculoEm` (D+1) | **Job**: encerra vínculo de quem não renovou; troca o popup para “Vínculo encerrado por não renovação”                                                                                                                 |
 
 Presencial: 2 entradas semestrais. Híbrido e EAD: 4 entradas bimestrais compartilhadas (jan/abr/jul/out).
 
@@ -131,21 +132,21 @@ Camada a substituir: `src/services/local-db/local-db.ts` (persistência local) u
 7. **Limite pedagógico**: existe um percentual do período já ministrado a partir do qual nem se abre o processo?
 8. **Retorno ao curso no próximo período** (popup pós-encerramento): vira protocolo automático na Análises ou só uma lista de contato?
 9. **Remetentes e links dos e-mails**: hoje `naoresponda@anchieta.br` (aluno) e `matricula.foradeprazo@anchieta.br` (equipe), e os links de assinatura, AVA, portal e decisão seguem um padrão provisório. Confirmar os endereços e URLs reais.
-10. **Popup “retorno no próximo período”**: o “Sim” só registra a intenção (não abre processo fora de prazo). Definir se gera protocolo de Retorno ao Curso para a próxima entrada.
+10.   **Popup “retorno no próximo período”**: o “Sim” só registra a intenção (não abre processo fora de prazo). Definir se gera protocolo de Retorno ao Curso para a próxima entrada.
 
 ---
 
 ## 8. Mapa das telas
 
-| Rota | Tela |
-| --- | --- |
-| `/painel` | Visão da entrada: prazos abertos, KPIs, etapas, tempo médio, SLA vencido, atividade |
+| Rota                                 | Tela                                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `/painel`                            | Visão da entrada: prazos abertos, KPIs, etapas, tempo médio, SLA vencido, atividade                          |
 | `/processos` (`?id=` abre o detalhe) | Lista por etapa com filtros; detalhe com próxima ação, declaração, histórico, e-mails enviados e disciplinas |
-| `/aprovacoes` | Coordenação: pedidos dos seus cursos e decisões recentes |
-| `/integracao-ava` | Fila da Ingrid Macan com checklist de disciplinas e aceite |
-| `/documentos` | Secretaria: conferência e arquivo das declarações |
-| `/vinculos` | Execuções da limpeza e do encerramento, respostas ao popup |
-| `/calendario` | Cadastro das entradas e linha do tempo dos prazos |
-| `/comunicacoes` | Todos os e-mails (Outlook) e pushes (App) com variáveis |
-| `/popups` | Construtor e visão do aluno dos dois popups do portal |
-| `/sistemas-origem` | Sistema de Matrículas (Captação) e Central acadêmica (Análises) com o aviso de fora de prazo |
+| `/aprovacoes`                        | CX: acompanhamento dos pedidos aguardando a coordenação (decisão pelo e-mail) e decisões recentes            |
+| `/integracao-ava`                    | Fila da Ingrid Macan com checklist de disciplinas e aceite                                                   |
+| `/documentos`                        | Secretaria: conferência e arquivo das declarações                                                            |
+| `/vinculos`                          | Execuções da limpeza e do encerramento, respostas ao popup                                                   |
+| `/calendario`                        | Cadastro das entradas e linha do tempo dos prazos                                                            |
+| `/comunicacoes`                      | Todos os e-mails (Outlook) e pushes (App) com variáveis                                                      |
+| `/popups`                            | Construtor e visão do aluno dos dois popups do portal                                                        |
+| `/sistemas-origem`                   | Sistema de Matrículas (Captação) e Central acadêmica (Análises) com o aviso de fora de prazo                 |

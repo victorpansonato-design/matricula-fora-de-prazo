@@ -1,4 +1,4 @@
-﻿import {
+import {
    AlertDialog,
    AlertDialogCancel,
    AlertDialogContent,
@@ -73,14 +73,24 @@ export function DisciplinasChecklist({ processo, onConcluido }: { processo: Proc
    return (
       <div className="flex flex-col gap-3">
          <div className="flex flex-col gap-1.5">
-            <p ref={progressoRef} tabIndex={-1} role="status" className="text-sm text-muted-foreground tabular-nums">
-               {rotuloProgresso}
-            </p>
+            <div className="flex items-baseline justify-between gap-3">
+               <p ref={progressoRef} tabIndex={-1} role="status" className="text-sm font-medium text-foreground tabular-nums">
+                  {rotuloProgresso}
+               </p>
+               <span aria-hidden className={cn("text-lg font-semibold tabular-nums", todas ? "text-success" : "text-foreground")}>
+                  {total ? Math.round((feitas / total) * 100) : 0}%
+               </span>
+            </div>
+            {/* Laranja enquanto integra (etapa AVA); verde quando todas estão no AVA. */}
             <Progress
                value={total ? (feitas / total) * 100 : 0}
                aria-label="Disciplinas integradas no AVA"
                aria-valuetext={rotuloProgresso}
-               indicatorClassName="duration-200 motion-reduce:transition-none"
+               className="h-2"
+               indicatorClassName={cn(
+                  "duration-200 motion-reduce:transition-none",
+                  todas ? "bg-[var(--etapa-concluido)]" : "bg-[var(--etapa-ava)]",
+               )}
             />
          </div>
          {total > 0 ? (
@@ -90,8 +100,8 @@ export function DisciplinasChecklist({ processo, onConcluido }: { processo: Proc
                   const detalhes = (
                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="text-sm font-medium [overflow-wrap:anywhere]">{textoAcademico(d.nome)}</span>
-                        <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                           <span className="font-mono">{d.codigo}</span>
+                        <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                           <span className="tabular">{d.codigo}</span>
                            {alterando ? (
                               <span>Salvando…</span>
                            ) : d.integradaEm ? (
@@ -107,15 +117,15 @@ export function DisciplinasChecklist({ processo, onConcluido }: { processo: Proc
                            <label
                               aria-busy={alterando || undefined}
                               className={cn(
-                                 "flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-1 py-2 hover:bg-surface",
-                                 d.integrada && "bg-surface/60",
+                                 "flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors",
+                                 d.integrada ? "bg-success-soft hover:bg-success-soft/80" : "hover:bg-surface",
                               )}
                            >
                               <Checkbox
                                  checked={d.integrada}
                                  aria-disabled={action.isPending || undefined}
                                  onCheckedChange={v => toggle(d.codigo, v === true)}
-                                 className="size-6"
+                                 className="size-6 data-[state=checked]:border-success data-[state=checked]:bg-success"
                               />
                               {detalhes}
                            </label>
@@ -138,9 +148,14 @@ export function DisciplinasChecklist({ processo, onConcluido }: { processo: Proc
          )}
 
          {editavel ? (
-            <div className="relative flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface px-3 py-2.5">
-               <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 rounded-r bg-accent" />
-               <p className="min-w-0 flex-1 basis-44 text-sm text-muted-foreground">
+            <div
+               className={cn(
+                  "relative flex flex-wrap items-center justify-between gap-2 overflow-hidden rounded-lg px-3 py-2.5 transition-colors",
+                  todas ? "bg-success-soft" : "bg-surface",
+               )}
+            >
+               <span aria-hidden className={cn("absolute inset-y-0 left-0 w-[3px]", todas ? "bg-success" : "bg-accent")} />
+               <p className={cn("min-w-0 flex-1 basis-44 text-sm", todas ? "font-medium text-success" : "text-muted-foreground")}>
                   {todas ? "Confirme o aceite para registrar a liberação de acesso." : "Marque todas as disciplinas para liberar o aceite."}
                </p>
                <Button

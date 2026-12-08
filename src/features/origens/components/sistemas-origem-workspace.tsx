@@ -1,15 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { AsyncState } from "@/components/ui/async-state";
-import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BrowserFrame } from "@/features/origens/components/browser-frame";
 import { CaptacaoMatricula } from "@/features/origens/components/captacao-matricula";
 import { CentralAcademica } from "@/features/origens/components/central-academica";
-import { ContratoIntegracao } from "@/features/origens/components/contrato-integracao";
 import { EASE } from "@/features/origens/lib/origem.utils";
-import { entradaVigente, modalidadesLabel, useEntradas } from "@/features/prazos";
+import { entradaVigente, rotuloEntrada, useEntradas } from "@/features/prazos";
 import { formatDate } from "@/lib/format";
 import { CircleAlert, MousePointerClick } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -22,7 +20,7 @@ export function SistemasOrigemWorkspace() {
    const entradas = useEntradas();
    const [aba, setAba] = useState<Aba>("captacao");
    const entrada = entradas.data ? entradaVigente(entradas.data, "EAD") : undefined;
-   const prazo = entrada ? `${formatDate(entrada.fimMatriculaRegular)} para ${modalidadesLabel(entrada)} ${entrada.codigo}` : "";
+   const prazo = entrada ? `${formatDate(entrada.fimMatriculaRegular)} para ${rotuloEntrada(entrada)}` : "";
 
    return (
       <AsyncState
@@ -67,25 +65,21 @@ export function SistemasOrigemWorkspace() {
                      >
                         {aba === "captacao" ? (
                            <>
-                              <Callout tone="info" icon={MousePointerClick} title="Regra de disparo">
-                                 Quando a data atual passa do fim da matrícula regular da entrada do curso ({prazo}), o botão “Garantir
-                                 minha vaga” abre o aviso de matrícula fora de prazo em vez da confirmação comum. “Sim” chama{" "}
-                                 <span className="font-mono text-[12px]">POST /processos</span> com origem Sistema de Matrículas e a pessoa
-                                 da Captação logada como responsável (a comissão fica vinculada a ela).
-                              </Callout>
+                              <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                                 <MousePointerClick className="size-4 shrink-0" aria-hidden />
+                                 Depois de {prazo}, “Garantir minha vaga” abre o aviso de matrícula fora de prazo.
+                              </p>
                               <BrowserFrame url="matriculas.anchieta.br/graduacao">
                                  <CaptacaoMatricula entradas={entradas.data ?? []} />
                               </BrowserFrame>
                            </>
                         ) : (
                            <>
-                              <Callout tone="info" icon={MousePointerClick} title="Regra de disparo">
-                                 Quando a data atual passa do fim da matrícula regular da entrada do curso ({prazo}), confirmar “Efetivar
-                                 matrícula” abre o aviso de matrícula fora de prazo no mesmo modal, em vez de mandar direto para o ERP.
-                                 “Sim” chama <span className="font-mono text-[12px]">POST /processos</span> com origem Central acadêmica e a
-                                 analista do protocolo como responsável.
-                              </Callout>
-                              <BrowserFrame url="central.anchieta.br/protocolos/AN-2026-004817">
+                              <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                                 <MousePointerClick className="size-4 shrink-0" aria-hidden />
+                                 Depois de {prazo}, “Efetivar matrícula” abre o aviso de matrícula fora de prazo.
+                              </p>
+                              <BrowserFrame url="central.anchieta.br/protocolos/1398417">
                                  <CentralAcademica entradas={entradas.data ?? []} />
                               </BrowserFrame>
                            </>
@@ -94,7 +88,6 @@ export function SistemasOrigemWorkspace() {
                   </TabsContent>
                </AnimatePresence>
             </Tabs>
-            <ContratoIntegracao />
          </div>
       </AsyncState>
    );

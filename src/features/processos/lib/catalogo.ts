@@ -40,6 +40,24 @@ export const TIPO_META: Record<TipoProcesso, TipoMeta> = {
       setor: "Secretaria Acadêmica",
       sistemaEfetivacao: "Portal do Aluno (rematrícula reaberta)",
    },
+   // Aluno com débito que fechou acordo na Negociação Online depois do prazo de matrícula.
+   NEGOCIACAO_ONLINE: {
+      label: "Negociação online",
+      curto: "Negociação",
+      setor: "Secretaria Acadêmica",
+      sistemaEfetivacao: "Portal do Aluno (após o acordo na Negociação Online)",
+   },
+};
+
+/** Cor de cada tipo (escala azul da rosca do painel; tokens `--tipo-*` em public/anchieta-tokens.css). */
+export const TIPO_COR: Record<TipoProcesso, string> = {
+   MATRICULA_CALOURO: "var(--tipo-calouro)",
+   REMATRICULA: "var(--tipo-rematricula)",
+   RETORNO_AO_CURSO: "var(--tipo-retorno)",
+   PORTADOR_DE_DIPLOMA: "var(--tipo-portador)",
+   TRANSFERENCIA_EXTERNA: "var(--tipo-transf-externa)",
+   TRANSFERENCIA_INTERNA: "var(--tipo-transf-interna)",
+   NEGOCIACAO_ONLINE: "var(--tipo-negociacao)",
 };
 
 export const TIPOS_ORDEM: TipoProcesso[] = [
@@ -49,6 +67,7 @@ export const TIPOS_ORDEM: TipoProcesso[] = [
    "TRANSFERENCIA_EXTERNA",
    "TRANSFERENCIA_INTERNA",
    "REMATRICULA",
+   "NEGOCIACAO_ONLINE",
 ];
 
 export const ORIGEM_LABEL: Record<Origem, string> = {

@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/ui/section-heading";
-import type { Entrada } from "@/features/prazos";
+import { rotuloEntrada, type Entrada } from "@/features/prazos";
 import { NAVY } from "@/features/popups/lib/popup.utils";
 import type { PopupForm } from "@/features/popups/types/popup.schema";
 import { EQUIPE, ORIGEM_LABEL, STATUS_META, TIPO_META } from "@/features/processos";
@@ -53,7 +53,7 @@ export function PopupEfeitos({ form, entrada, fim }: { form: PopupForm; entrada:
                  texto: (
                     <>
                        Abre processo de <strong>{TIPO_META.REMATRICULA.label.toLowerCase()} fora de prazo</strong> (origem {origens}) com
-                       status <strong>{status}</strong> na entrada {entrada?.codigo ?? "vigente"}. Envia a declaração de matrícula fora de
+                       status <strong>{status}</strong> na entrada {entrada ? rotuloEntrada(entrada) : "vigente"}. Envia a declaração de matrícula fora de
                        prazo por e-mail e push. Responsável: {TIPO_META.REMATRICULA.setor} ({EQUIPE.SECRETARIA[0].nome}). O popup não
                        aparece mais.
                     </>

@@ -8,3 +8,6 @@ export function movement(reduced: boolean, offset = 6) {
    return { initial: { opacity: 0, y: reduced ? 0 : offset }, animate: { opacity: 1, y: 0 },
       transition: { duration: reduced ? motionTiming.micro : motionTiming.enter, ease: easeOut } };
 }
+
+/** Revelação circular da troca de tema (Web Animations API, em milissegundos). */
+export const themeReveal = { duration: 650, easing: "cubic-bezier(.87, .12, 0, .78)" } as const;

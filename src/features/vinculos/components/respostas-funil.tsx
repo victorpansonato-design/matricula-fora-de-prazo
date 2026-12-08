@@ -79,10 +79,7 @@ export function RespostasFunil({ execucao, situacaoAtiva, onFiltrar }: Respostas
 
    return (
       <section className="rounded-xl border border-border bg-card p-5 shadow-card">
-         <SectionHeading
-            title="Respostas ao popup"
-            hint={`Percentual sobre os ${formatNumber(total)} alunos ${encerramento ? "com vínculo encerrado" : "impactados"}. Clique numa resposta para filtrar a lista.`}
-         />
+         <SectionHeading title="Respostas ao popup" hint="Clique numa resposta para filtrar a lista." />
          <div className="mt-5 space-y-0.5">
             {linhas.map(linha => (
                <div key={linha.key}>

@@ -1,7 +1,7 @@
 import logo from "@/assets/icons/icone_header.png";
 import { FrameModal, Spinner } from "@/features/origens/components/frame-modal";
 import { EASE, emailInstitucional, formatBRL, gerarRa, tituloCase } from "@/features/origens/lib/origem.utils";
-import { entradaVigente, getFaseEntrada, MODALIDADE_LABEL, modalidadesLabel, type Entrada } from "@/features/prazos";
+import { entradaVigente, getFaseEntrada, MODALIDADE_LABEL, rotuloEntrada, type Entrada } from "@/features/prazos";
 import { cursosPorModalidade, EQUIPE, UNIDADES, useAbrirProcesso, type Processo } from "@/features/processos";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -51,7 +51,7 @@ export function CaptacaoMatricula({ entradas }: { entradas: Entrada[] }) {
    const entrada = entradaVigente(entradas, formato);
    const cursos = cursosPorModalidade(formato);
    const valor = MENSALIDADE[formato];
-   const entradaLabel = entrada ? `${modalidadesLabel(entrada)} ${entrada.codigo}` : "";
+   const entradaLabel = entrada ? rotuloEntrada(entrada) : "";
 
    function trocarFormato(next: Formato) {
       setFormato(next);

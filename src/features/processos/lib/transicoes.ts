@@ -80,10 +80,10 @@ function disciplinasPara(curso: string, serie: string): Disciplina[] {
    return info.disciplinas.slice(start, start + 5).map(([codigo, nome]) => ({ codigo, nome, integrada: false, integradaEm: null }));
 }
 
-function protocolo(at: string, seq?: number): string {
-   const ano = new Date(at).getFullYear().toString().slice(2);
-   const numero = seq ?? Math.floor(100000 + Math.random() * 899999);
-   return `MFP-${ano}-${String(numero).padStart(6, "0")}`;
+/** Protocolo numérico de 7 dígitos (ex.: 1404195), no padrão dos protocolos da instituição. */
+function protocolo(seq?: number): string {
+   const numero = seq !== undefined ? 1_300_000 + seq : Math.floor(1_000_000 + Math.random() * 9_000_000);
+   return String(numero);
 }
 
 /* ------------------------------------------------------------------ */
@@ -100,7 +100,7 @@ export function abrir(input: AbrirInput, ctx: Ctx): Processo {
    const info = cursoInfo(input.curso);
    const meta = TIPO_META[input.tipo];
    let p: Processo = {
-      id: protocolo(ctx.at, input.seq),
+      id: protocolo(input.seq),
       aluno: { ra: input.ra, nome: input.nome.toUpperCase(), email: input.email, celular: input.celular },
       curso: input.curso,
       serie: input.serie,

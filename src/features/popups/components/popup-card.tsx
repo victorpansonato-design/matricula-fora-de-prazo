@@ -484,7 +484,7 @@ function Sucesso({
       <div className="flex flex-col">
          <h3 className={cn("mt-4 text-center font-bold leading-snug text-[#111827]", celular ? "text-[16px]" : "text-[18px]")}>{titulo}</h3>
          <div className="mx-auto mt-3 inline-flex items-center gap-2 rounded-lg bg-[#f1f5f9] px-3 py-1.5">
-            <span className="text-[11px] font-medium text-[#6b7280]">Protocolo</span>
+            <span className="text-[11px] font-medium text-[#6b7280]">Protocolo nº</span>
             <span className="font-mono text-[13px] font-semibold text-[#111827]">{protocolo}</span>
          </div>
          <p className={cn("mt-3 text-center leading-relaxed text-[#4b5563]", celular ? "text-[13px]" : "text-[14px]")}>{texto}</p>

@@ -7,7 +7,6 @@ import {
    LayoutDashboard,
    type LucideIcon,
    Mails,
-   MonitorSmartphone,
    PlugZap,
    ShieldCheck,
    UserX,
@@ -29,32 +28,32 @@ export interface NavSection {
 
 export const NAVIGATION: NavSection[] = [
    {
-      label: "Operação",
-      items: [
-         { label: "Painel", path: "/painel", icon: LayoutDashboard, perfis: ["ADMIN", "CAPTACAO", "ANALISES", "SECRETARIA", "SUPORTE"] },
-         { label: "Processos", path: "/processos", icon: FolderKanban, perfis: "TODOS" },
-         { label: "Aprovações", path: "/aprovacoes", icon: ShieldCheck, perfis: ["ADMIN", "COORDENACAO"], badge: "aprovacoes" },
-         { label: "Integração AVA", path: "/integracao-ava", icon: GraduationCap, perfis: ["ADMIN", "AVA"], badge: "ava" },
-         { label: "Declarações", path: "/documentos", icon: FileSignature, perfis: ["ADMIN", "SECRETARIA"], badge: "documentos" },
-         { label: "Vínculos encerrados", path: "/vinculos", icon: UserX, perfis: ["ADMIN", "SECRETARIA", "SUPORTE"] },
-      ],
-   },
-   {
-      label: "Prazos",
+      label: "Trabalho",
       items: [
          {
-            label: "Calendário de entradas",
-            path: "/calendario",
-            icon: CalendarRange,
-            perfis: ["ADMIN", "SECRETARIA", "CAPTACAO", "ANALISES", "SUPORTE"],
+            label: "Painel",
+            path: "/painel",
+            icon: LayoutDashboard,
+            perfis: ["ADMIN", "CAPTACAO", "ANALISES", "SECRETARIA", "SUPORTE", "AVA"],
          },
+         { label: "Processos", path: "/processos", icon: FolderKanban, perfis: "TODOS" },
+         { label: "Aprovações", path: "/aprovacoes", icon: ShieldCheck, perfis: ["ADMIN", "AVA"], badge: "aprovacoes" },
+         { label: "Integração AVA", path: "/integracao-ava", icon: GraduationCap, perfis: ["ADMIN", "AVA"], badge: "ava" },
+         { label: "Declarações", path: "/documentos", icon: FileSignature, perfis: ["ADMIN", "SECRETARIA", "AVA"], badge: "documentos" },
       ],
    },
    {
-      label: "Pontos de contato",
+      label: "Configuração",
       items: [
-         { label: "E-mails e push", path: "/comunicacoes", icon: Mails, perfis: "TODOS" },
-         { label: "Popups do portal", path: "/popups", icon: MonitorSmartphone, perfis: ["ADMIN", "SECRETARIA", "SUPORTE"] },
+         {
+            label: "Calendário",
+            path: "/calendario",
+            icon: CalendarRange,
+            perfis: ["ADMIN", "SECRETARIA", "CAPTACAO", "ANALISES", "SUPORTE", "AVA"],
+         },
+         // Inclui os popups do portal (o endereço /popups redireciona para cá).
+         { label: "Vínculos encerrados", path: "/vinculos", icon: UserX, perfis: ["ADMIN", "SECRETARIA", "SUPORTE", "AVA"] },
+         { label: "Comunicações", path: "/comunicacoes", icon: Mails, perfis: "TODOS" },
          { label: "Sistemas de origem", path: "/sistemas-origem", icon: PlugZap, perfis: ["ADMIN", "CAPTACAO", "ANALISES", "SECRETARIA"] },
       ],
    },
@@ -66,7 +65,6 @@ export const HOME_POR_PERFIL: Record<Perfil, string> = {
    ANALISES: "/painel",
    SECRETARIA: "/painel",
    SUPORTE: "/processos",
-   COORDENACAO: "/aprovacoes",
    AVA: "/integracao-ava",
 };
 

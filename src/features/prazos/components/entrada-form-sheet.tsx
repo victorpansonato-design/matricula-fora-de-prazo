@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useSaveEntrada } from "@/features/prazos/api/entrada.mutations";
 import { ParcelasInput } from "@/features/prazos/components/parcelas-input";
-import { nextDay } from "@/features/prazos/lib/entrada.utils";
+import { nextDay, rotuloEntrada } from "@/features/prazos/lib/entrada.utils";
 import {
    EntradaFormSchema,
    MODALIDADE_LABEL,
@@ -84,6 +84,9 @@ function EntradaFormBody({ entrada, onDone }: { entrada: Entrada | null; onDone:
 
    const fimRematricula = useWatch({ control, name: "fimRematriculaRegular" });
    const fimForaDePrazo = useWatch({ control, name: "fimForaDePrazo" });
+   const codigo = useWatch({ control, name: "codigo" });
+   const modalidades = useWatch({ control, name: "modalidades" });
+   const codigos = /^\d{4}\/\d{1,2}$/.test(codigo?.trim() ?? "") && modalidades?.length ? rotuloEntrada({ codigo, modalidades }) : null;
    const limpeza = ISO.test(fimRematricula ?? "") ? nextDay(fimRematricula) : null;
    const encerramento = ISO.test(fimForaDePrazo ?? "") ? nextDay(fimForaDePrazo) : null;
 
@@ -117,9 +120,9 @@ function EntradaFormBody({ entrada, onDone }: { entrada: Entrada | null; onDone:
                <Field label="Código" htmlFor="codigo" required error={errors.codigo?.message}>
                   <Input
                      id="codigo"
-                     aria-describedby={errors.codigo && "codigo-erro"}
                      placeholder="2027/2"
                      className="font-mono"
+                     aria-describedby={errors.codigo ? "codigo-erro" : "codigo-oficial"}
                      aria-invalid={!!errors.codigo}
                      {...register("codigo")}
                   />
@@ -188,10 +191,20 @@ function EntradaFormBody({ entrada, onDone }: { entrada: Entrada | null; onDone:
                </Field>
             </div>
 
+            <p id="codigo-oficial" className="-mt-2 text-sm text-muted-foreground">
+               {codigos ? (
+                  <>
+                     Códigos desta entrada: <strong className="font-semibold text-foreground tabular">{codigos}</strong>
+                  </>
+               ) : (
+                  "Presencial usa 2027/1 e 2027/2. Híbrido vira 2027/21 a 2027/24 e EAD 2027/71 a 2027/74."
+               )}
+            </p>
+
             <Separator />
 
             <div className="space-y-4">
-               <p className="text-[11px] font-semibold text-foreground">Datas</p>
+               <p className="text-xs font-semibold text-foreground">Datas</p>
                <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Início das aulas" htmlFor="inicioAulas" required error={errors.inicioAulas?.message}>
                      <DateInput id="inicioAulas" invalid={!!errors.inicioAulas} {...register("inicioAulas")} />
@@ -294,7 +307,7 @@ function Field({
             <FieldLabel htmlFor={htmlFor} required={required}>
                {label}
             </FieldLabel>
-            {hint ? <span className="text-[11px] text-muted-foreground">{hint}</span> : null}
+            {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
          </div>
          {children}
          <AnimatePresence initial={false}>

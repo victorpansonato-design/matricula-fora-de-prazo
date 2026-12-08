@@ -14,7 +14,6 @@ export function SystemLogo() {
             {collapsed ? <img src={icon} width={32} height={32} alt="" /> : <>
                <img src={logo} width={136} height={34} alt="UniAnchieta" className="h-auto w-[136px]" />
                <span className="mt-3 block text-sm font-semibold">Matrícula fora de prazo</span>
-               <span className="block text-xs text-muted-foreground">Simulação local</span>
             </>}
          </Link>
          {isMobile && <Button aria-label="Fechar menu" variant="ghost" size="icon" onClick={() => setOpenMobile(false)}><X /></Button>}

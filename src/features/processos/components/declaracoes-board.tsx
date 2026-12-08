@@ -1,4 +1,4 @@
-﻿import { AsyncState } from "@/components/ui/async-state";
+import { AsyncState } from "@/components/ui/async-state";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -6,11 +6,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useProcessoAction } from "@/features/processos/api/processo.mutations";
 import { nomeExibicao, textoAcademico } from "@/features/processos/components/apresentacao-processo";
 import { DeclaracaoPreviewDialog } from "@/features/processos/components/declaracao-preview-dialog";
-import { SlaTag, StatusBadge } from "@/features/processos/components/status-badge";
+import { SlaTag } from "@/features/processos/components/status-badge";
 import { useProcessoSheet } from "@/features/processos/hooks/use-processo-sheet";
 import { useProcessosVisiveis } from "@/features/processos/hooks/use-processos-visiveis";
 import type { Processo } from "@/features/processos/types/processo.schema";
-import { formatDateTime, plural } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { easeOut, motionTiming } from "@/lib/motion";
 import { AlertTriangle, FileCheck2, FileClock, FileText, FolderCheck, PenLine, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -105,9 +105,6 @@ export function DeclaracoesBoard() {
                empty={<EmptyState icon={aba === "assinatura" ? FileClock : FileCheck2} title={ativo.vazio} />}
             >
                <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card" aria-label={ativo.label}>
-                  <p className="border-l-2 border-accent bg-surface px-4 py-2.5 text-sm font-semibold">
-                     {plural(lista.length, "declaração", "declarações")}
-                  </p>
                   <ul aria-busy={action.isPending || undefined} className="relative divide-y divide-border">
                      <AnimatePresence initial={false} mode="popLayout">
                         {lista.map(p => {
@@ -153,7 +150,6 @@ export function DeclaracoesBoard() {
                                           <span>{p.declaracao.assinatura === "DIGITAL" ? "Eletrônica" : "Presencial"}</span>
                                        )}
                                     </div>
-                                    <StatusBadge status={p.status} size="sm" />
                                  </div>
                                  <div className="flex flex-wrap items-center justify-start gap-2 lg:justify-end">
                                     <Button

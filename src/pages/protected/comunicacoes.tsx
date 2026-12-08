@@ -4,10 +4,7 @@ import { ComunicacoesGallery } from "@/features/comunicacoes";
 export default function ComunicacoesPage() {
    return (
       <div className="space-y-5">
-         <PageHeader
-            title="E-mails e push"
-            description="Confira o que cada pessoa recebe. As prévias usam dados de exemplo e os envios são simulados."
-         />
+         <PageHeader title="Comunicações" description="Prévia de cada e-mail e push, com dados de exemplo." />
          <ComunicacoesGallery />
       </div>
    );

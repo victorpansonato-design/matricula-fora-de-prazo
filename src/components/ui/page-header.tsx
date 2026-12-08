@@ -27,7 +27,7 @@ const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(
               {eyebrow}
             </div>
           ) : null}
-          <h1 className="font-display text-[length:var(--type-page)] font-semibold leading-[1.12] text-foreground">
+          <h1 className="font-display text-[length:var(--type-page)] font-bold leading-[1.12] text-foreground">
             {title}
           </h1>
           {description ? (

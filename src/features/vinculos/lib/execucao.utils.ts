@@ -1,4 +1,4 @@
-import type { Entrada } from "@/features/prazos";
+import { MODALIDADE_LABEL, rotuloEntrada, type Entrada, type Modalidade } from "@/features/prazos";
 import type { Processo } from "@/features/processos";
 import type { AlunoVinculo, Execucao, ExecucaoDetalhada, SituacaoAluno, TipoExecucao } from "@/features/vinculos/types/execucao.schema";
 import { format } from "date-fns";
@@ -44,10 +44,11 @@ export const SITUACOES_ORDEM: SituacaoAluno[] = [
    "SEM_ACESSO",
 ];
 
-/** "EAD e Híbrido · Outubro/2026" + "2026/4" → "EAD e Híbrido 2026/4" */
+/** "EAD e Híbrido · Outubro/2026" + "2026/4" → "Híbrido 2026/24 · EAD 2026/74" */
 export function entradaRotulo(execucao: Pick<Execucao, "entradaNome" | "entradaCodigo">): string {
    const grupo = execucao.entradaNome.split(" · ")[0] ?? execucao.entradaNome;
-   return `${grupo} ${execucao.entradaCodigo}`;
+   const modalidades = (Object.keys(MODALIDADE_LABEL) as Modalidade[]).filter(m => grupo.includes(MODALIDADE_LABEL[m]));
+   return modalidades.length ? rotuloEntrada({ codigo: execucao.entradaCodigo, modalidades }) : `${grupo} ${execucao.entradaCodigo}`;
 }
 
 /** Quantidade de boletos removidos para um aluno vindo de processo (determinística pelo RA). */

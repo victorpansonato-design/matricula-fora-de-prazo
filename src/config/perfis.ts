@@ -3,15 +3,17 @@
  *
  * Em produção o perfil vem do SSO (`/funcionarios/me` → `perfis[]`). Quem tem
  * mais de um perfil (ex.: CX) alterna a visão pelo menu do usuário.
+ *
+ * A coordenação não acessa o sistema: aprova ou nega pelos botões do e-mail
+ * (Outlook), que chamam `POST /processos/:id/decisao`.
  */
-export type Perfil = "ADMIN" | "CAPTACAO" | "ANALISES" | "SECRETARIA" | "COORDENACAO" | "AVA" | "SUPORTE";
+export type Perfil = "ADMIN" | "CAPTACAO" | "ANALISES" | "SECRETARIA" | "AVA" | "SUPORTE";
 
 export type Permissao =
    | "processo.iniciar"
    | "processo.reenviar-declaracao"
    | "processo.registrar-assinatura"
    | "processo.reenviar-coordenacao"
-   | "processo.decidir"
    | "processo.efetivar"
    | "processo.cancelar"
    | "documento.conferir"
@@ -29,8 +31,6 @@ export interface Persona {
    /** Rótulo curto do perfil no seletor. */
    rotulo: string;
    descricao: string;
-   /** Cursos coordenados (perfil Coordenação). */
-   cursos?: string[];
 }
 
 export const PERSONAS: Record<Perfil, Persona> = {
@@ -70,16 +70,6 @@ export const PERSONAS: Record<Perfil, Persona> = {
       rotulo: "Secretaria Acadêmica",
       descricao: "Declarações, rematrículas e vínculos",
    },
-   COORDENACAO: {
-      perfil: "COORDENACAO",
-      usuario: "marcelo.antunes",
-      nome: "Prof. Me. Marcelo Antunes",
-      email: "coord.administracao@anchieta.br",
-      setor: "Coordenação · Administração e Contábeis",
-      rotulo: "Coordenação",
-      descricao: "Aprovação dos pedidos do curso",
-      cursos: ["BACHARELADO EM ADMINISTRAÇÃO", "BACHARELADO EM CIÊNCIAS CONTÁBEIS"],
-   },
    AVA: {
       perfil: "AVA",
       usuario: "ingrid.macan",
@@ -100,7 +90,7 @@ export const PERSONAS: Record<Perfil, Persona> = {
    },
 };
 
-export const PERFIS_ORDEM: Perfil[] = ["ADMIN", "CAPTACAO", "ANALISES", "SECRETARIA", "COORDENACAO", "AVA", "SUPORTE"];
+export const PERFIS_ORDEM: Perfil[] = ["ADMIN", "CAPTACAO", "ANALISES", "SECRETARIA", "AVA", "SUPORTE"];
 
 const PERMISSOES: Record<Perfil, Permissao[]> = {
    ADMIN: [
@@ -140,7 +130,6 @@ const PERMISSOES: Record<Perfil, Permissao[]> = {
       "documento.conferir",
       "prazos.editar",
    ],
-   COORDENACAO: ["processo.decidir"],
    AVA: ["ava.integrar"],
    SUPORTE: [],
 };

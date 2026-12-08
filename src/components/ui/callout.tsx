@@ -13,7 +13,7 @@ const calloutVariants = cva("text-sm", {
     variant: {
       banner: "flex items-start gap-3 rounded-lg border px-4 py-3",
       inline: "flex items-center gap-2 rounded-md border border-dashed px-3 py-2",
-      compact: "inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em]",
+      compact: "inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.06em]",
     },
   },
   compoundVariants: [

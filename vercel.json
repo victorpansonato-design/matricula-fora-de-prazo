@@ -1,0 +1,15 @@
+{
+   "$schema": "https://openapi.vercel.sh/vercel.json",
+   "framework": "vite",
+   "buildCommand": "npm run build",
+   "outputDirectory": "build",
+   "redirects": [
+      { "source": "/", "destination": "/matricula-fora-de-prazo/", "permanent": false }
+   ],
+   "rewrites": [
+      { "source": "/matricula-fora-de-prazo/assets/:path*", "destination": "/assets/:path*" },
+      { "source": "/matricula-fora-de-prazo/icone_header.png", "destination": "/icone_header.png" },
+      { "source": "/matricula-fora-de-prazo/anchieta-tokens.css", "destination": "/anchieta-tokens.css" },
+      { "source": "/matricula-fora-de-prazo/:path*", "destination": "/index.html" }
+   ]
+}

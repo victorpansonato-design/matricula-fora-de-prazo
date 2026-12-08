@@ -14,7 +14,15 @@ export const usePerfilStore = create<PerfilState>()(
          perfil: "ADMIN",
          setPerfil: perfil => set({ perfil }),
       }),
-      { name: "mfp-perfil", storage: createJSONStorage(() => localStorage) },
+      {
+         name: "mfp-perfil",
+         storage: createJSONStorage(() => localStorage),
+         // Perfil salvo que deixou de existir (ex.: Coordenação, que agora decide só pelo e-mail) volta para o padrão.
+         merge: (salvo, atual) => {
+            const perfil = (salvo as Partial<PerfilState> | undefined)?.perfil;
+            return perfil && perfil in PERSONAS ? { ...atual, perfil } : atual;
+         },
+      },
    ),
 );
 

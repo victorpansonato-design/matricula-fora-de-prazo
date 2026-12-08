@@ -5,28 +5,27 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEntradas } from "@/features/prazos/api/entrada.queries";
-import { AgoraStrip, type GrupoEntradas } from "@/features/prazos/components/agora-strip";
-import { DatasExplainer } from "@/features/prazos/components/datas-explainer";
 import { EntradaCard } from "@/features/prazos/components/entrada-card";
 import { EntradaFormSheet } from "@/features/prazos/components/entrada-form-sheet";
 import { todayIso } from "@/features/prazos/components/entrada-marcos";
+import { getFaseEntrada } from "@/features/prazos/lib/entrada.utils";
 import type { Entrada } from "@/features/prazos/types/entrada.schema";
-import { plural } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { useCan } from "@/stores/perfil.store";
-import { AlertTriangle, CalendarDays, Plus } from "lucide-react";
+import { AlertTriangle, CalendarDays, ChevronDown, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 
 const GRUPOS = [
-   { key: "presencial", titulo: "Presencial · semestral", hint: "2 entradas por ano: fevereiro e agosto." },
-   {
-      key: "ead-hibrido",
-      titulo: "EAD e Híbrido · bimestral",
-      hint: "4 entradas por ano, calendário compartilhado: janeiro, abril, julho e outubro.",
-   },
+   { key: "presencial", titulo: "Presencial · semestral" },
+   { key: "ead-hibrido", titulo: "EAD e Híbrido · bimestral" },
 ] as const;
 
-function agrupar(entradas: Entrada[]): (GrupoEntradas & { hint: string })[] {
+interface GrupoEntradas {
+   key: string;
+   titulo: string;
+   entradas: Entrada[];
+}
+
+function agrupar(entradas: Entrada[]): GrupoEntradas[] {
    return GRUPOS.map(g => ({
       ...g,
       entradas: entradas.filter(e =>
@@ -35,21 +34,23 @@ function agrupar(entradas: Entrada[]): (GrupoEntradas & { hint: string })[] {
    }));
 }
 
-/** Página do calendário de entradas: situação atual, linha do tempo por entrada e edição de datas. */
+/** Calendário: as datas de cada entrada e a edição. Entradas encerradas ficam recolhidas. */
 export function CalendarioEntradas() {
    const { data: entradas, isLoading, isError, refetch } = useEntradas();
    const podeEditar = useCan("prazos.editar");
    const [sheet, setSheet] = useState<{ open: boolean; entrada: Entrada | null }>({ open: false, entrada: null });
    const hoje = todayIso();
    const grupos = useMemo(() => agrupar(entradas ?? []), [entradas]);
+   const [verEncerradas, setVerEncerradas] = useState(false);
+   const encerradas = (entradas ?? []).filter(e => getFaseEntrada(e, hoje) === "ENCERRADO").length;
+   const visivel = (e: Entrada) => verEncerradas || getFaseEntrada(e, hoje) !== "ENCERRADO";
 
    const abrir = (entrada: Entrada | null) => setSheet({ open: true, entrada });
 
    return (
       <div className="space-y-8">
          <PageHeader
-            title="Calendário de entradas"
-            description="As datas de cada entrada controlam o fim da matrícula nos sistemas de origem, a limpeza automática, os popups do portal e o fora de prazo."
+            title="Calendário"
             actions={
                podeEditar ? (
                   <Button onClick={() => abrir(null)} className="gap-2">
@@ -89,28 +90,28 @@ export function CalendarioEntradas() {
             }
          >
             <div className="space-y-10">
-               <AgoraStrip grupos={grupos} hoje={hoje} />
-
-               <Legenda />
-
                {grupos.map(grupo => (
                   <section key={grupo.key} className="space-y-3">
-                     <SectionHeading
-                        title={grupo.titulo}
-                        hint={grupo.hint}
-                        actions={
-                           <span className="text-xs text-muted-foreground">{plural(grupo.entradas.length, "entrada", "entradas")}</span>
-                        }
-                     />
+                     <SectionHeading title={grupo.titulo} />
                      <div className="space-y-3">
-                        {grupo.entradas.map(entrada => (
+                        {grupo.entradas.filter(visivel).map(entrada => (
                            <EntradaCard key={entrada.id} entrada={entrada} hoje={hoje} podeEditar={podeEditar} onEditar={abrir} />
                         ))}
                      </div>
                   </section>
                ))}
 
-               <DatasExplainer />
+               {encerradas > 0 ? (
+                  <Button
+                     variant="ghost"
+                     className="gap-2 text-muted-foreground"
+                     aria-expanded={verEncerradas}
+                     onClick={() => setVerEncerradas(v => !v)}
+                  >
+                     <ChevronDown className={verEncerradas ? "size-4 rotate-180" : "size-4"} aria-hidden />
+                     {verEncerradas ? "Ocultar entradas encerradas" : `Mostrar entradas encerradas (${encerradas})`}
+                  </Button>
+               ) : null}
             </div>
          </AsyncState>
 
@@ -119,37 +120,9 @@ export function CalendarioEntradas() {
    );
 }
 
-function Legenda() {
-   const itens = [
-      { label: "Prazo regular", swatch: "bg-primary-soft ring-1 ring-inset ring-primary/20" },
-      {
-         label: "Só rematrícula (veteranos)",
-         swatch:
-            "bg-primary-soft ring-1 ring-inset ring-primary/20 bg-[repeating-linear-gradient(135deg,transparent_0_4px,color-mix(in_oklch,var(--primary)_14%,transparent)_4px_6px)]",
-      },
-      { label: "Fora de prazo", swatch: "bg-warning-soft ring-1 ring-inset ring-warning/40" },
-      { label: "Hoje", swatch: "h-3.5 w-0.5 rounded-full bg-accent" },
-   ];
-   return (
-      <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground" aria-label="Legenda da linha do tempo">
-         {itens.map(item => (
-            <li key={item.label} className="flex items-center gap-2">
-               <span className={cn("h-2.5 w-5 rounded-[3px]", item.swatch)} aria-hidden />
-               {item.label}
-            </li>
-         ))}
-         <li className="text-muted-foreground/80">Selecione um marco para consultar a data.</li>
-      </ul>
-   );
-}
-
 function CalendarioSkeleton() {
    return (
       <div className="space-y-6">
-         <div className="grid gap-3 md:grid-cols-2">
-            <Skeleton className="h-40 rounded-xl bg-muted" />
-            <Skeleton className="h-40 rounded-xl bg-muted" />
-         </div>
          {Array.from({ length: 3 }, (_, i) => (
             <Skeleton key={i} className="h-56 rounded-xl bg-muted" />
          ))}

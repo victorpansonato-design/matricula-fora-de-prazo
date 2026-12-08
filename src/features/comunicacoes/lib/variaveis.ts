@@ -45,10 +45,10 @@ export const EXEMPLO_VARS: Required<ComunicacaoVars> = {
    SERIE: "1º SEMESTRE",
    MODALIDADE: "EAD",
    UNIDADE: "POLO JUNDIAÍ - CENTRO",
-   ENTRADA: "2026/4",
+   ENTRADA: "2026/74",
    TIPO: "Matrícula de calouro",
    ORIGEM: "Sistema de Matrículas",
-   PROTOCOLO: "MFP-26-104195",
+   PROTOCOLO: "1404195",
    COORDENADOR: "Prof. Me. Marcelo Antunes",
    EMAIL_COORDENADOR: "coord.administracao@anchieta.br",
    RESPONSAVEL: "Juliana Ferreira",
@@ -60,7 +60,7 @@ export const EXEMPLO_VARS: Required<ComunicacaoVars> = {
    DATA_DECISAO: "25/11/2026 às 12:23",
    PRAZO_FINAL: "05/12/2026",
    MOTIVO:
-      "O conteúdo já ministrado no semestre ultrapassa o limite permitido para ingresso com aproveitamento. Recomendamos a matrícula na próxima entrada (2027/1), com início das aulas em fevereiro.",
+      "O conteúdo já ministrado no semestre ultrapassa o limite permitido para ingresso com aproveitamento. Recomendamos a matrícula na próxima entrada (2027/71), com início das aulas em janeiro.",
    DISCIPLINAS: [
       "ADM0112 - TEORIA GERAL DA ADMINISTRAÇÃO",
       "ADM0108 - FUNDAMENTOS DE CONTABILIDADE",

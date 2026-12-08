@@ -9,8 +9,8 @@ Instale Playwright e axe-core em uma pasta temporária. Defina `MFP_PLAYWRIGHT_P
 | `node docs/proximo-nivel/qa/jornadas.cjs` | 7 perfis × 390 e 1440 px × 2 temas × 2 preferências de movimento |
 | `node docs/proximo-nivel/qa/jornadas.cjs --base` | Base a 390 e 1440 px, tema claro, movimento normal |
 | `node docs/proximo-nivel/qa/jornadas.cjs --teclado` com `MFP_QA_WIDTH=390` | 28 jornadas de 390 px acionadas pelo teclado |
-| `node docs/proximo-nivel/qa/superficies.cjs` | Controles de Calendário, Popups, Origens, Vínculos e Laboratório |
-| `node docs/proximo-nivel/qa/provas.cjs` | Recuperação de erro, protocolo inválido, repetição, mesa de decisão, URLs de comunicação e movimento |
+| `node docs/proximo-nivel/qa/superficies.cjs` | Controles de Calendário, Popups (aba de Vínculos), Origens, Vínculos e tokens publicados |
+| `node docs/proximo-nivel/qa/provas.cjs` | Recuperação de erro, protocolo inválido, repetição, mesa de decisão, URLs de comunicação e paginação |
 | `node docs/proximo-nivel/qa/capturas.cjs --sanidade` | 11 superfícies × 360, 768 e 1280 px × 2 temas |
 | `node docs/proximo-nivel/qa/capturas.cjs` | 19 capturas com os nomes dos originais |
 | `node docs/proximo-nivel/qa/medicao.cjs` | Axe WCAG 2.x em sete vistas, dois temas e dois tamanhos |

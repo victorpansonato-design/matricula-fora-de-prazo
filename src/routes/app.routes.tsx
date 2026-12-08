@@ -7,24 +7,15 @@ import ComunicacoesPage from "@/pages/protected/comunicacoes";
 import DocumentosPage from "@/pages/protected/documentos";
 import IntegracaoAvaPage from "@/pages/protected/integracao-ava";
 import PainelPage from "@/pages/protected/painel";
-import PopupsPage from "@/pages/protected/popups";
 import ProcessosPage from "@/pages/protected/processos";
 import SistemasOrigemPage from "@/pages/protected/sistemas-origem";
 import VinculosPage from "@/pages/protected/vinculos";
 import PrivateRoute from "@/routes/private-route";
 import { usePerfilStore } from "@/stores/perfil.store";
 import { useThemeStore } from "@/stores/theme.store";
-import { lazy, Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster } from "sonner";
-
-const Laboratorio = lazy(() => import("@/pages/protected/laboratorio"));
-const Direcoes = lazy(() => import("@/pages/protected/direcoes"));
-
-function Admin({ children }: { children: ReactNode }) {
-   const perfil = usePerfilStore(s => s.perfil);
-   return perfil === "ADMIN" ? <Suspense fallback={<p role="status">Abrindo laboratório…</p>}>{children}</Suspense> : <HomeRedirect />;
-}
 
 function HomeRedirect() {
    const perfil = usePerfilStore(s => s.perfil);
@@ -49,8 +40,6 @@ export default function AppRoute() {
 
             <Route element={<PrivateRoute />}>
                <Route element={<MainLayout />}>
-                  <Route path="/laboratorio" element={<Admin><Laboratorio /></Admin>} />
-                  <Route path="/laboratorio/direcoes" element={<Admin><Direcoes /></Admin>} />
                   <Route
                      path="/painel"
                      element={
@@ -115,14 +104,8 @@ export default function AppRoute() {
                         </Guard>
                      }
                   />
-                  <Route
-                     path="/popups"
-                     element={
-                        <Guard>
-                           <PopupsPage />
-                        </Guard>
-                     }
-                  />
+                  {/* Popups agora vivem na tela de vínculos encerrados (endereço antigo preservado). */}
+                  <Route path="/popups" element={<Navigate to="/vinculos?aba=popups" replace />} />
                   <Route
                      path="/sistemas-origem"
                      element={

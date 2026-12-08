@@ -1,7 +1,7 @@
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { modalidadesLabel, type Entrada } from "@/features/prazos";
+import { rotuloEntrada, type Entrada } from "@/features/prazos";
 import {
    condicaoHint,
    condicaoLabel,
@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 const fieldClass =
-   "h-10 w-full rounded-lg data-[size=default]:h-10 border-border bg-background text-[13px] shadow-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:opacity-70";
+   "h-10 w-full rounded-lg data-[size=default]:h-10 border-border bg-background text-sm shadow-none focus-visible:ring-2 focus-visible:ring-primary/20 disabled:opacity-70";
 
 interface RegrasPanelProps {
    popupId: PopupId;
@@ -36,13 +36,13 @@ export function RegrasPanel({ popupId, regras, entrada, readOnly, onChange }: Re
    const set = <K extends keyof PopupRegras>(campo: K, valor: PopupRegras[K]) => onChange({ ...regras, [campo]: valor });
    const padrao = janelaPadrao(popupId, entrada);
    const seguindoCalendario = regras.dataInicio === null && regras.dataFim === null;
-   const entradaLabel = entrada ? `${modalidadesLabel(entrada)} ${entrada.codigo}` : "vigente";
+   const entradaLabel = entrada ? rotuloEntrada(entrada) : "vigente";
 
    return (
       <div className="flex flex-col gap-5">
          <div>
             <h3 className="text-[15px] font-semibold text-foreground">Regras</h3>
-            <p className="mt-0.5 text-[12.5px] leading-snug text-muted-foreground">
+            <p className="mt-0.5 text-sm leading-snug text-muted-foreground">
                Quem vê, quando e quantas vezes. Nada disto aparece para o aluno.
             </p>
          </div>
@@ -54,7 +54,7 @@ export function RegrasPanel({ popupId, regras, entrada, readOnly, onChange }: Re
                </SelectTrigger>
                <SelectContent>
                   {OndeApareceSchema.options.map(o => (
-                     <SelectItem key={o} value={o} className="text-[13px]">
+                     <SelectItem key={o} value={o} className="text-sm">
                         {ONDE_APARECE_LABEL[o]}
                      </SelectItem>
                   ))}
@@ -73,7 +73,7 @@ export function RegrasPanel({ popupId, regras, entrada, readOnly, onChange }: Re
                </SelectTrigger>
                <SelectContent>
                   {FrequenciaSchema.options.map(o => (
-                     <SelectItem key={o} value={o} className="text-[13px]">
+                     <SelectItem key={o} value={o} className="text-sm">
                         {FREQUENCIA_LABEL[o]}
                      </SelectItem>
                   ))}
@@ -93,7 +93,7 @@ export function RegrasPanel({ popupId, regras, entrada, readOnly, onChange }: Re
                </SelectTrigger>
                <SelectContent>
                   {CondicaoSchema.options.map(o => (
-                     <SelectItem key={o} value={o} className="text-[13px]">
+                     <SelectItem key={o} value={o} className="text-sm">
                         {condicaoLabel(o, entrada)}
                      </SelectItem>
                   ))}
@@ -134,7 +134,7 @@ export function RegrasPanel({ popupId, regras, entrada, readOnly, onChange }: Re
                      animate={{ opacity: 1, y: 0 }}
                      exit={{ opacity: 0, y: -3 }}
                      transition={{ duration: 0.18, ease: EASE }}
-                     className="flex items-center gap-1.5 text-[12px] text-muted-foreground"
+                     className="flex items-center gap-1.5 text-xs text-muted-foreground"
                   >
                      <CalendarSync className="size-3.5 shrink-0" />
                      Acompanha o calendário da entrada {entradaLabel}.
@@ -149,7 +149,7 @@ export function RegrasPanel({ popupId, regras, entrada, readOnly, onChange }: Re
                      animate={{ opacity: 1, y: 0 }}
                      exit={{ opacity: 0, y: -3 }}
                      transition={{ duration: 0.18, ease: EASE }}
-                     className="flex w-fit cursor-pointer items-center gap-1.5 text-[12px] font-medium text-primary hover:underline disabled:cursor-default disabled:no-underline"
+                     className="flex w-fit cursor-pointer items-center gap-1.5 text-xs font-medium text-primary hover:underline disabled:cursor-default disabled:no-underline"
                   >
                      <CalendarSync className="size-3.5 shrink-0" />
                      Voltar às datas do calendário ({entradaLabel})
@@ -160,8 +160,8 @@ export function RegrasPanel({ popupId, regras, entrada, readOnly, onChange }: Re
 
          <div className="flex flex-col gap-4 border-t border-border pt-5">
             <div>
-               <h4 className="text-[13px] font-semibold text-foreground">Recorte</h4>
-               <p className="mt-0.5 text-[12px] leading-snug text-muted-foreground">
+               <h4 className="text-sm font-semibold text-foreground">Recorte</h4>
+               <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
                   Cada critério vazio vale para todos. Sem nenhuma seleção, o popup aparece para todos os alunos.
                </p>
             </div>
@@ -200,9 +200,9 @@ export function RegrasPanel({ popupId, regras, entrada, readOnly, onChange }: Re
 function Campo({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
    return (
       <div className="flex flex-col gap-1.5">
-         <Label className="text-[13px] font-medium text-foreground">{label}</Label>
+         <Label className="text-sm font-medium text-foreground">{label}</Label>
          {children}
-         {hint ? <div className="text-[12px] leading-snug text-muted-foreground">{hint}</div> : null}
+         {hint ? <div className="text-xs leading-snug text-muted-foreground">{hint}</div> : null}
       </div>
    );
 }
@@ -247,7 +247,7 @@ function ChipSelect({
                tabIndex={readOnly ? -1 : 0}
                aria-disabled={readOnly}
                className={cn(
-                  "flex min-h-10 w-full items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-left text-[13px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/20",
+                  "flex min-h-10 w-full items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary/20",
                   readOnly ? "cursor-default opacity-70" : "cursor-pointer hover:border-border-strong",
                )}
             >
@@ -274,7 +274,7 @@ function ChipSelect({
                               animate={{ opacity: 1, scale: 1 }}
                               exit={{ opacity: 0, scale: 0.9 }}
                               transition={{ duration: 0.18, ease: EASE }}
-                              className="inline-flex max-w-full items-center gap-1 rounded-md bg-primary-soft py-0.5 pl-2 pr-1 text-[12px] font-medium text-primary"
+                              className="inline-flex max-w-full items-center gap-1 rounded-md bg-primary-soft py-0.5 pl-2 pr-1 text-xs font-medium text-primary"
                            >
                               <span className="truncate">{v}</span>
                               {!readOnly ? (
@@ -307,7 +307,7 @@ function ChipSelect({
                   checked={valor.includes(opcao)}
                   onCheckedChange={c => toggle(opcao, c === true)}
                   onSelect={e => e.preventDefault()}
-                  className="text-[12.5px]"
+                  className="text-sm"
                >
                   {opcao}
                </DropdownMenuCheckboxItem>

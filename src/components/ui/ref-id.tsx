@@ -25,7 +25,7 @@ const RefId = React.forwardRef<HTMLSpanElement, RefIdProps>(
       <span
         ref={ref}
         className={cn(
-          "font-mono text-[13px] font-medium tracking-tight tabular",
+          "font-mono text-sm font-medium tracking-tight tabular",
           muted ? "text-muted-foreground" : "text-primary",
           className
         )}

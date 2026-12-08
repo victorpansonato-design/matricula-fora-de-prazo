@@ -6,35 +6,57 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MODALIDADE_LABEL, useEntradas } from "@/features/prazos";
-import { nomeExibicao, textoAcademico } from "@/features/processos/components/apresentacao-processo";
-import { OrigemLabel, SlaTag, StatusBadge } from "@/features/processos/components/status-badge";
+import { MODALIDADE_LABEL, rotuloEntrada, useEntradas } from "@/features/prazos";
+import { textoAcademico } from "@/features/processos/components/apresentacao-processo";
+import { StatusBadge, TempoNaEtapa } from "@/features/processos/components/status-badge";
 import { useProcessoFiltros } from "@/features/processos/hooks/use-processo-filtros";
 import { useProcessoSheet } from "@/features/processos/hooks/use-processo-sheet";
 import { useProcessosVisiveis } from "@/features/processos/hooks/use-processos-visiveis";
 import { STATUS_ATIVOS, TIPO_META, TIPOS_ORDEM } from "@/features/processos/lib/catalogo";
 import { matchBusca } from "@/features/processos/lib/processo.utils";
 import type { Processo, Status } from "@/features/processos/types/processo.schema";
-import { formatRelative } from "@/lib/format";
 import { enterTransition } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { ChevronRight, FolderSearch, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { motion } from "motion/react";
 import { useMemo, useRef, useState } from "react";
 
-type StatusTab = { value: Status | "ATIVOS" | "TODOS" | "ENCERRADOS"; label: string; match: (p: Processo) => boolean };
+type StatusTab = {
+   value: Status | "ATIVOS" | "TODOS" | "ENCERRADOS";
+   label: string;
+   match: (p: Processo) => boolean;
+   /** Cor da contagem, a mesma das barras do painel (tokens `--etapa-*`). */
+   cor: string;
+   /** Texto escuro sobre cores claras (amarelo); branco nas demais. */
+   tintaEscura?: boolean;
+};
 
 const ITENS_POR_PAGINA = 24;
 
+/** Abas: só os grandes grupos. A etapa fina vira filtro (mesmo parâmetro `status` na URL). */
 const TABS: StatusTab[] = [
-   { value: "ATIVOS", label: "Em andamento", match: p => STATUS_ATIVOS.includes(p.status) },
-   { value: "AGUARDANDO_ASSINATURA", label: "Assinatura", match: p => p.status === "AGUARDANDO_ASSINATURA" },
-   { value: "AGUARDANDO_COORDENACAO", label: "Coordenação", match: p => p.status === "AGUARDANDO_COORDENACAO" },
-   { value: "AGUARDANDO_EFETIVACAO", label: "Efetivação", match: p => p.status === "AGUARDANDO_EFETIVACAO" },
-   { value: "AGUARDANDO_AVA", label: "AVA", match: p => p.status === "AGUARDANDO_AVA" },
-   { value: "CONCLUIDO", label: "Concluídos", match: p => p.status === "CONCLUIDO" },
-   { value: "ENCERRADOS", label: "Negados e cancelados", match: p => p.status === "NEGADO" || p.status === "CANCELADO" },
-   { value: "TODOS", label: "Todos", match: () => true },
+   {
+      value: "ATIVOS",
+      label: "Em andamento",
+      match: p => STATUS_ATIVOS.includes(p.status),
+      cor: "var(--etapa-pendente)",
+      tintaEscura: true,
+   },
+   { value: "CONCLUIDO", label: "Concluídos", match: p => p.status === "CONCLUIDO", cor: "var(--etapa-concluido)" },
+   {
+      value: "ENCERRADOS",
+      label: "Negados e cancelados",
+      match: p => p.status === "NEGADO" || p.status === "CANCELADO",
+      cor: "var(--etapa-negado)",
+   },
+   { value: "TODOS", label: "Todos", match: () => true, cor: "var(--etapa-ava)" },
+];
+
+const ETAPAS: { value: Status; label: string }[] = [
+   { value: "AGUARDANDO_ASSINATURA", label: "Assinatura" },
+   { value: "AGUARDANDO_COORDENACAO", label: "Coordenação" },
+   { value: "AGUARDANDO_EFETIVACAO", label: "Efetivação" },
+   { value: "AGUARDANDO_AVA", label: "AVA" },
 ];
 
 export function ProcessosLista() {
@@ -42,7 +64,8 @@ export function ProcessosLista() {
    const { data: entradas } = useEntradas();
    const { filtros, set, limpar, pagina, irParaPagina, podeFiltrarMeus } = useProcessoFiltros();
    const sheet = useProcessoSheet();
-   const [mostrarFiltros, setMostrarFiltros] = useState(false);
+   const etapaAtiva = ETAPAS.find(e => e.value === filtros.status)?.value ?? null;
+   const [mostrarFiltros, setMostrarFiltros] = useState(() => etapaAtiva !== null);
    const campoBusca = useRef<HTMLInputElement>(null);
 
    const base = useMemo(
@@ -59,7 +82,7 @@ export function ProcessosLista() {
    );
 
    const tabAtiva = TABS.find(t => t.value === filtros.status) ?? TABS[0]!;
-   const lista = useMemo(() => base.filter(tabAtiva.match), [base, tabAtiva]);
+   const lista = useMemo(() => base.filter(p => (etapaAtiva ? p.status === etapaAtiva : tabAtiva.match(p))), [base, tabAtiva, etapaAtiva]);
    const totalPaginas = Math.max(1, Math.ceil(lista.length / ITENS_POR_PAGINA));
    const paginaAtual = Math.min(pagina, totalPaginas);
    const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
@@ -72,6 +95,7 @@ export function ProcessosLista() {
    }
 
    const filtrosAvancados = [
+      etapaAtiva !== null,
       filtros.tipo !== "TODOS",
       filtros.modalidade !== "TODAS",
       filtros.entrada !== "TODAS",
@@ -83,6 +107,7 @@ export function ProcessosLista() {
 
    const limparFiltros = () => {
       limpar();
+      if (etapaAtiva) set({ status: "ATIVOS" });
       campoBusca.current?.focus();
    };
 
@@ -138,6 +163,21 @@ export function ProcessosLista() {
 
          <div id="filtros-processos" hidden={!mostrarFiltros}>
             <div className="grid gap-3 rounded-xl border border-border bg-surface p-3 min-[440px]:grid-cols-2 lg:grid-cols-4">
+               <Select value={etapaAtiva ?? "TODAS"} onValueChange={etapa => set({ status: etapa === "TODAS" ? "ATIVOS" : etapa })}>
+                  <SelectTrigger aria-label="Etapa" className="min-h-10 w-full min-w-0">
+                     <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                     <SelectGroup>
+                        <SelectItem value="TODAS">Todas as etapas</SelectItem>
+                        {ETAPAS.map(e => (
+                           <SelectItem key={e.value} value={e.value}>
+                              {e.label}
+                           </SelectItem>
+                        ))}
+                     </SelectGroup>
+                  </SelectContent>
+               </Select>
                <Select value={filtros.tipo} onValueChange={tipo => set({ tipo })}>
                   <SelectTrigger aria-label="Tipo" className="min-h-10 w-full min-w-0">
                      <SelectValue />
@@ -177,7 +217,7 @@ export function ProcessosLista() {
                         <SelectItem value="TODAS">Todas as entradas</SelectItem>
                         {[...(entradas ?? [])].reverse().map(e => (
                            <SelectItem key={e.id} value={e.id}>
-                              {e.codigo} · {e.nome.split("·")[0]?.trim()}
+                              {rotuloEntrada(e)} · {e.nome.split("·")[1]?.trim()}
                            </SelectItem>
                         ))}
                      </SelectGroup>
@@ -210,9 +250,10 @@ export function ProcessosLista() {
                         {tab.label}
                         <span
                            className={cn(
-                              "rounded-full px-1.5 text-[11px] tabular transition-colors",
-                              ativo ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                              "rounded-full px-1.5 text-xs font-semibold tabular",
+                              tab.tintaEscura ? "text-[oklch(22%_0.04_80)]" : "text-white",
                            )}
+                           style={{ background: tab.cor }}
                         >
                            {tab.count}
                         </span>
@@ -258,16 +299,16 @@ export function ProcessosLista() {
                   icon={FolderSearch}
                   title={
                      temEmOutrasEtapas
-                        ? "Nenhum resultado nesta etapa"
+                        ? "Nenhum resultado aqui"
                         : filtrado
                           ? "Nenhum processo com esses filtros"
                           : "Nenhum processo nesta etapa"
                   }
-                  hint={temEmOutrasEtapas ? "Há processos que correspondem aos filtros em outras etapas." : undefined}
+                  hint={temEmOutrasEtapas ? "Há resultados em outras abas." : undefined}
                   actions={
                      temEmOutrasEtapas ? (
                         <Button variant="outline" onClick={() => set({ status: "TODOS" })}>
-                           Ver todas as etapas
+                           Ver todos
                         </Button>
                      ) : filtrado ? (
                         <Button variant="outline" onClick={limparFiltros} className="gap-2 [&_svg]:size-4">
@@ -278,89 +319,105 @@ export function ProcessosLista() {
                />
             }
          >
-            <div ref={topoResultados} tabIndex={-1} role="region" aria-label="Resultados de processos" className="overflow-hidden rounded-xl border border-border">
-               <Table className="bg-card max-lg:table-fixed">
+            <div
+               ref={topoResultados}
+               tabIndex={-1}
+               role="region"
+               aria-label="Resultados de processos"
+               className="overflow-hidden rounded-xl border border-border"
+            >
+               <Table className="bg-card max-md:table-fixed">
                   <TableHeader className="bg-surface">
                      <TableRow className="hover:bg-transparent">
-                        <TableHead className="pl-3 lg:pl-4">Aluno</TableHead>
-                        <TableHead className="hidden lg:table-cell">Curso</TableHead>
-                        <TableHead className="hidden xl:table-cell">Tipo</TableHead>
-                        <TableHead className="w-[43%] lg:w-[228px]">Etapa</TableHead>
-                        <TableHead className="hidden 2xl:table-cell">Responsável</TableHead>
-                        <TableHead className="hidden pr-4 text-right lg:table-cell">Atualizado</TableHead>
+                        <TableHead className="hidden w-[116px] pl-4 md:table-cell">RA</TableHead>
+                        <TableHead className="pl-3 md:pl-2">Nome</TableHead>
+                        <TableHead className="hidden xl:table-cell">Curso</TableHead>
+                        <TableHead className="w-[44%] pr-3 md:w-[244px] md:pr-2">Etapa</TableHead>
+                        <TableHead className="hidden w-[124px] pr-4 text-right md:table-cell">Tempo na etapa</TableHead>
                      </TableRow>
                   </TableHeader>
                   <TableBody>
-                        {itens.map(p => (
-                           <TableRow
-                              key={p.id}
-                              className={cn(
-                                 "border-b border-border transition-colors last:border-b-0 hover:bg-surface focus-within:bg-surface",
-                                 sheet.id === p.id && "bg-primary-soft/50 hover:bg-primary-soft/60",
-                              )}
-                           >
-                              <TableCell className="py-2 pl-3 align-top whitespace-normal lg:pl-4 lg:align-middle">
-                                 <button
-                                    type="button"
-                                    aria-haspopup="dialog"
-                                    onClick={() => sheet.open(p.id)}
-                                    className="group flex min-h-11 w-full cursor-pointer items-start gap-2 rounded-sm py-1 text-left leading-snug [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                                 >
-                                    <span className="min-w-0">
-                                       <span className="sr-only">Abrir processo de </span><span className="block font-medium text-primary group-hover:underline">{nomeExibicao(p.aluno.nome)}</span>
-                                       <span className="mt-0.5 block font-mono text-xs text-muted-foreground tabular">
-                                          <span className="inline-block">RA {p.aluno.ra}</span>{" "}
-                                          <span className="max-lg:hidden" aria-hidden>
-                                             ·{" "}
-                                          </span>
-                                          <span className="inline-block">{p.id}</span>
-                                       </span>
+                     {itens.map(p => (
+                        <TableRow
+                           key={p.id}
+                           className={cn(
+                              "border-b border-border transition-colors last:border-b-0 hover:bg-surface focus-within:bg-surface",
+                              sheet.id === p.id && "bg-primary-soft/50 hover:bg-primary-soft/60",
+                           )}
+                        >
+                           <TableCell className="hidden py-3 pl-4 align-middle md:table-cell">
+                              <span className="text-sm font-bold text-foreground tabular">{p.aluno.ra}</span>
+                           </TableCell>
+                           <TableCell className="py-2 pl-3 align-middle whitespace-normal md:pl-2">
+                              <button
+                                 type="button"
+                                 aria-haspopup="dialog"
+                                 onClick={() => sheet.open(p.id)}
+                                 className="group flex min-h-11 w-full cursor-pointer items-center gap-1.5 rounded-sm py-1 text-left leading-snug [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                              >
+                                 <span className="min-w-0">
+                                    <span className="sr-only">Abrir processo de </span>
+                                    <span className="block text-sm font-semibold tracking-[0.01em] text-primary uppercase group-hover:underline">
+                                       {p.aluno.nome.toLocaleUpperCase("pt-BR")}
                                     </span>
-                                    <ChevronRight aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" />
-                                 </button>
-                                 <div className="pb-1 text-xs leading-snug text-muted-foreground lg:hidden">
-                                    {textoAcademico(p.curso)} · {MODALIDADE_LABEL[p.modalidade]}
-                                 </div>
-                              </TableCell>
-                              <TableCell className="hidden max-w-[260px] py-3 lg:table-cell">
-                                 <div className="truncate text-[13px]" title={p.curso}>
-                                    {textoAcademico(p.curso)}
-                                 </div>
-                                 <div className="mt-0.5 text-xs text-muted-foreground">
-                                    {textoAcademico(p.serie)} · {MODALIDADE_LABEL[p.modalidade]} · {p.entradaCodigo}
-                                 </div>
-                              </TableCell>
-                              <TableCell className="hidden py-3 xl:table-cell">
-                                 <div className="text-[13px]">{TIPO_META[p.tipo].label}</div>
-                                 <OrigemLabel origem={p.origem} />
-                              </TableCell>
-                              <TableCell className="py-3 pr-3 align-top whitespace-normal lg:align-middle">
-                                 <div className="flex flex-col items-start gap-1.5 lg:flex-row lg:items-center lg:justify-between">
-                                    <StatusBadge status={p.status} size="sm" className="max-lg:whitespace-normal max-lg:leading-tight" />
-                                    <SlaTag processo={p} compact />
-                                 </div>
-                              </TableCell>
-                              <TableCell className="hidden py-3 2xl:table-cell">
-                                 <div className="text-[13px]">{p.responsavel.nome}</div>
-                                 <div className="text-xs text-muted-foreground">{p.responsavel.setor}</div>
-                              </TableCell>
-                              <TableCell className="hidden py-3 pr-4 text-right text-xs text-muted-foreground lg:table-cell">
-                                 {formatRelative(p.atualizadoEm)}
-                              </TableCell>
-                           </TableRow>
-                        ))}
+                                    <span className="mt-0.5 block text-sm font-bold text-foreground tabular md:hidden">
+                                       RA {p.aluno.ra}
+                                    </span>
+                                 </span>
+                                 <ChevronRight
+                                    aria-hidden
+                                    className="size-4 shrink-0 text-primary/70 transition-transform group-hover:translate-x-0.5"
+                                 />
+                              </button>
+                           </TableCell>
+                           <TableCell className="hidden max-w-[320px] py-3 align-middle xl:table-cell">
+                              <div className="truncate text-sm text-foreground" title={p.curso}>
+                                 {textoAcademico(p.curso)}
+                              </div>
+                              <div
+                                 className="mt-0.5 truncate text-sm text-muted-foreground"
+                                 title={`${TIPO_META[p.tipo].label} · ${textoAcademico(p.serie)} · ${MODALIDADE_LABEL[p.modalidade]}`}
+                              >
+                                 {TIPO_META[p.tipo].label} · {textoAcademico(p.serie)} · {MODALIDADE_LABEL[p.modalidade]}
+                              </div>
+                           </TableCell>
+                           <TableCell className="py-3 pr-3 align-middle whitespace-normal md:pr-2">
+                              <div className="flex flex-col items-start gap-1.5">
+                                 <StatusBadge status={p.status} className="max-md:leading-tight md:whitespace-nowrap" />
+                                 <TempoNaEtapa processo={p} className="md:hidden" />
+                              </div>
+                           </TableCell>
+                           <TableCell className="hidden py-3 pr-4 text-right align-middle md:table-cell">
+                              <TempoNaEtapa processo={p} />
+                           </TableCell>
+                        </TableRow>
+                     ))}
                   </TableBody>
                </Table>
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                <p role="status" className="text-sm text-muted-foreground tabular">
-                  {totalPaginas > 1 ? `${inicio + 1}–${inicio + itens.length} de ` : ""}{lista.length} {lista.length === 1 ? "processo" : "processos"}
+                  {totalPaginas > 1 ? `${inicio + 1}–${inicio + itens.length} de ` : ""}
+                  {lista.length} {lista.length === 1 ? "processo" : "processos"}
                </p>
-               {totalPaginas > 1 && <nav aria-label="Páginas de processos" className="flex flex-wrap items-center gap-2">
-                  <Button variant="outline" size="sm" disabled={paginaAtual <= 1} onClick={() => mudarPagina(paginaAtual - 1)}>Anterior</Button>
-                  <span className="text-sm text-muted-foreground tabular">Página {paginaAtual} de {totalPaginas}</span>
-                  <Button variant="outline" size="sm" disabled={paginaAtual >= totalPaginas} onClick={() => mudarPagina(paginaAtual + 1)}>Próxima</Button>
-               </nav>}
+               {totalPaginas > 1 && (
+                  <nav aria-label="Páginas de processos" className="flex flex-wrap items-center gap-2">
+                     <Button variant="outline" size="sm" disabled={paginaAtual <= 1} onClick={() => mudarPagina(paginaAtual - 1)}>
+                        Anterior
+                     </Button>
+                     <span className="text-sm text-muted-foreground tabular">
+                        Página {paginaAtual} de {totalPaginas}
+                     </span>
+                     <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={paginaAtual >= totalPaginas}
+                        onClick={() => mudarPagina(paginaAtual + 1)}
+                     >
+                        Próxima
+                     </Button>
+                  </nav>
+               )}
             </div>
          </AsyncState>
       </div>

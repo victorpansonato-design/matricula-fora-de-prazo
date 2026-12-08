@@ -24,10 +24,10 @@ const SectionHeading = React.forwardRef<HTMLElement, SectionHeadingProps>(
       {...props}
     >
       <div className="min-w-0">
-        <h2 className="font-display text-[length:var(--type-section)] font-semibold leading-tight text-foreground">
+        <h2 className="font-display text-[length:var(--type-section)] font-bold leading-tight text-foreground">
           {title}
         </h2>
-        {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+        {hint ? <p className="mt-1 text-sm text-muted-foreground">{hint}</p> : null}
       </div>
       {actions ? (
         <div className="flex shrink-0 items-center gap-2">{actions}</div>

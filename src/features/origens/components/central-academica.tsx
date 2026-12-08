@@ -1,7 +1,7 @@
 import logo from "@/assets/icons/icone_header.png";
 import { FrameModal, Spinner } from "@/features/origens/components/frame-modal";
 import { agoraLocal, EASE, emailInstitucional, gerarRa, horaAgora } from "@/features/origens/lib/origem.utils";
-import { entradaVigente, getFaseEntrada, modalidadesLabel, type Entrada } from "@/features/prazos";
+import { codigoEntrada, entradaVigente, getFaseEntrada, rotuloEntrada, type Entrada } from "@/features/prazos";
 import { EQUIPE, useAbrirProcesso, type Processo } from "@/features/processos";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,7 @@ const GREEN = "#166534";
 const PURPLE = "#5b2a86";
 
 const ANALISTA = EQUIPE.ANALISES_TRANSFERENCIA[0];
-const PROTOCOLO_CENTRAL = "AN-2026-004817";
+const PROTOCOLO_CENTRAL = "1398417";
 const CANDIDATA = { nome: "MARIANA SOUZA ALVES", celular: "(11) 97215-6640" };
 const CURSO = "BACHARELADO EM ADMINISTRAÇÃO";
 const UNIDADE = "CAMPUS JUNDIAÍ";
@@ -61,7 +61,7 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
    const navigate = useNavigate();
    const abrir = useAbrirProcesso();
    const entrada = entradaVigente(entradas, "HIBRIDO");
-   const entradaLabel = entrada ? `${modalidadesLabel(entrada)} ${entrada.codigo}` : "";
+   const entradaLabel = entrada ? rotuloEntrada(entrada) : "";
 
    const [aba, setAba] = useState<Aba>("proposta");
    const [modal, setModal] = useState<EtapaModal | null>(null);
@@ -121,7 +121,7 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
                setObs(o => [
                   {
                      id: p.id,
-                     texto: `Matrícula fora de prazo iniciada (protocolo ${p.id}). Aceite por ${canal}. Declaração enviada à candidata; aguardando assinatura e coordenação.`,
+                     texto: `Matrícula fora de prazo iniciada (protocolo nº: ${p.id}). Aceite por ${canal}. Declaração enviada à candidata; aguardando assinatura e coordenação.`,
                      autor: ANALISTA.nome,
                      hora: horaAgora(),
                   },
@@ -204,10 +204,10 @@ export function CentralAcademica({ entradas }: { entradas: Entrada[] }) {
                   <div className="flex flex-wrap items-start justify-between gap-4">
                      <div>
                         <p className="text-[12.5px] text-white/80">
-                           Administração · Híbrido · Portador de diploma · Ciclo {entrada?.codigo ?? "2026/4"}
+                           Administração · Híbrido · Portador de diploma · Ciclo {entrada ? codigoEntrada(entrada.codigo, "HIBRIDO") : "2026/24"}
                         </p>
                         <h1 className="mt-1.5 text-[24px] font-bold tracking-tight">{CANDIDATA.nome}</h1>
-                        <p className="mt-0.5 text-[13px] text-white/80">Protocolo {PROTOCOLO_CENTRAL} · Campus Jundiaí</p>
+                        <p className="mt-0.5 text-[13px] text-white/80">Protocolo nº: {PROTOCOLO_CENTRAL} · Campus Jundiaí</p>
                      </div>
                      <div className="flex items-center gap-1.5">
                         <span className="flex items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 font-mono text-[11.5px]">

@@ -29,7 +29,7 @@ const AuthHeader = React.forwardRef<HTMLDivElement, AuthHeaderProps>(
     return (
       <div ref={ref} className={cn("flex items-center gap-3", className)} {...props}>
         <div
-          className="grid size-9 place-items-center rounded-full border border-border bg-primary-soft text-[13px] font-semibold text-primary"
+          className="grid size-9 place-items-center rounded-full border border-border bg-primary-soft text-sm font-semibold text-primary"
           aria-hidden
         >
           {avatar}
@@ -40,9 +40,9 @@ const AuthHeader = React.forwardRef<HTMLDivElement, AuthHeaderProps>(
           <div className="flex min-w-0 flex-col leading-tight">
             <span className="truncate text-sm font-medium text-foreground">{name}</span>
             {(role || unit) && (
-              <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 {role ? (
-                  <span className="inline-flex items-center rounded-sm bg-primary-soft px-1.5 py-px text-[10px] font-semibold uppercase tracking-[0.04em] text-primary">
+                  <span className="inline-flex items-center rounded-sm bg-primary-soft px-1.5 py-px text-xs font-semibold uppercase tracking-[0.04em] text-primary">
                     {role}
                   </span>
                 ) : null}

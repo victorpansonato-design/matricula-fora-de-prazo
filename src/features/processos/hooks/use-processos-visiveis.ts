@@ -13,8 +13,6 @@ export function visivelPara(persona: Persona, p: Processo): boolean {
          return p.tipo === "MATRICULA_CALOURO";
       case "ANALISES":
          return TIPOS_ANALISES.includes(p.tipo);
-      case "COORDENACAO":
-         return persona.cursos?.includes(p.curso) ?? false;
       default:
          return true;
    }

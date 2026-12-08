@@ -15,7 +15,7 @@
  */
 
 const STORAGE_PREFIX = "mfp";
-const STORAGE_VERSION = 5;
+const STORAGE_VERSION = 7;
 
 export interface LocalCollection<T> {
    all: () => T[];

@@ -17,7 +17,7 @@ export function DeclaracaoDocumento({ processo, className }: { processo: Process
       <div
          className={cn("relative mx-auto w-full max-w-[560px] rounded-md border border-border bg-white text-[#111] shadow-md", className)}
       >
-         <div className="px-5 pt-7 pb-7 font-serif text-[13px] leading-[1.75] sm:px-10 sm:pt-9 sm:pb-10">
+         <div className="px-5 pt-7 pb-7 font-serif text-sm leading-[1.75] sm:px-10 sm:pt-9 sm:pb-10">
             <p className="text-center text-[13.5px] font-bold tracking-wide">CENTRO UNIVERSITÁRIO PADRE ANCHIETA</p>
             <p className="mt-10 text-center text-[15px] font-bold tracking-[0.55em]">DECLARAÇÃO</p>
 
@@ -55,7 +55,7 @@ export function DeclaracaoDocumento({ processo, className }: { processo: Process
                   ) : null}
                </div>
                <div className="w-72 max-w-full border-t border-[#111]" />
-               <p className="mt-1 text-center text-[12.5px] font-bold">- {aluno.nome} -</p>
+               <p className="mt-1 text-center text-sm font-bold">- {aluno.nome} -</p>
             </div>
          </div>
 
@@ -64,7 +64,7 @@ export function DeclaracaoDocumento({ processo, className }: { processo: Process
                initial={{ opacity: 0, scale: 0.96 }}
                animate={{ opacity: 1, scale: 1 }}
                transition={{ duration: motionTiming.enter, ease: easeOut }}
-               className="mx-6 mb-6 flex items-start gap-3 rounded-md border border-[#1f3f94]/25 bg-[#eef2fa] px-4 py-3 font-sans text-[11.5px] leading-snug text-[#1f3f94]"
+               className="mx-6 mb-6 flex items-start gap-3 rounded-md border border-[#1f3f94]/25 bg-[#eef2fa] px-4 py-3 font-sans text-xs leading-snug text-[#1f3f94]"
             >
                <BadgeCheck className="mt-0.5 size-4 shrink-0" />
                <div>
@@ -73,14 +73,14 @@ export function DeclaracaoDocumento({ processo, className }: { processo: Process
                         ? "Assinado eletronicamente pelo aluno"
                         : "Assinatura presencial registrada pela Secretaria Acadêmica"}
                   </p>
-                  <p className="mt-0.5 font-mono text-[10.5px] tabular opacity-80">
+                  <p className="mt-0.5 font-mono text-xs tabular opacity-80">
                      {formatDateTime(declaracao.assinadaEm)}
-                     {declaracao.ip ? ` · IP ${declaracao.ip}` : ""} · Protocolo {processo.id}
+                     {declaracao.ip ? ` · IP ${declaracao.ip}` : ""} · Protocolo nº: {processo.id}
                   </p>
                </div>
             </motion.div>
          ) : (
-            <div className="mx-6 mb-6 flex items-center gap-2 rounded-md border border-dashed border-[#c9a227] bg-[#fdf6dc] px-4 py-2.5 font-sans text-[11.5px] text-[#6b5314]">
+            <div className="mx-6 mb-6 flex items-center gap-2 rounded-md border border-dashed border-[#c9a227] bg-[#fdf6dc] px-4 py-2.5 font-sans text-xs text-[#6b5314]">
                <PenLine className="size-3.5" />
                Aguardando assinatura do aluno · enviada em {formatDateTime(declaracao.enviadaEm)}
             </div>

@@ -49,7 +49,7 @@ const Logo = React.forwardRef<HTMLDivElement, LogoProps>(
             <span className="truncate font-display text-[14px] font-medium text-foreground">
               {title}
             </span>
-            <span className="truncate text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+            <span className="truncate text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">
               {subtitle}
             </span>
           </div>

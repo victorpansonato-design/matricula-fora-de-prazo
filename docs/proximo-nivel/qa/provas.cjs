@@ -44,7 +44,7 @@ async function failAndRetry(browser) {
 
 async function directProtocol(browser) {
    return usePage(browser, { ...small, perfil: "ADMIN" }, async page => {
-      await ready(page, "processos?id=MFP-26-999999");
+      await ready(page, "processos?id=9999999");
       const sheet = processDialog(page);
       await sheet.getByText(/processo não encontrado|não localizamos|não foi possível abrir o processo/i).first().waitFor({ timeout: 12000 });
       await page.keyboard.press("Escape");
@@ -62,7 +62,7 @@ async function directProtocol(browser) {
 
 async function duplicateEffect(browser) {
    return usePage(browser, { ...small, perfil: "CAPTACAO" }, async page => {
-      const id = "MFP-26-104219";
+      const id = "1404219";
       await ready(page, `processos?id=${id}`);
       const sheet = processDialog(page);
       const confirm = sheet.getByRole("button", { name: /confirmar efetivação|registrar efetivação|registrar matrícula efetivada/i });
@@ -76,31 +76,6 @@ async function duplicateEffect(browser) {
       assert.equal(processo.status, "AGUARDANDO_AVA");
       assert.equal(processo.eventos.filter(e => e.tipo === "EFETIVADO").length - initial.eventos.filter(e => e.tipo === "EFETIVADO").length, 1);
       return "Dois cliques na efetivação produziram um único evento e uma mudança para a fila AVA.";
-   });
-}
-
-async function decisionFocus(browser) {
-   return usePage(browser, { ...small, perfil: "COORDENACAO" }, async page => {
-      await ready(page);
-      await page.getByRole("button", { name: /revisar um por vez/i }).press("Enter");
-      await page.getByText(/pedido 1 de 4/i).waitFor();
-      await page.getByRole("button", { name: "Próximo" }).press("Enter");
-      await page.getByText(/pedido 2 de 4/i).waitFor();
-      const declaration = page.getByRole("button", { name: /ver declaração assinada/i });
-      await declaration.waitFor();
-      await declaration.focus();
-      await declaration.press("Enter");
-      await page.getByRole("dialog", { name: /declaração de ciência/i }).waitFor();
-      await page.keyboard.press("Escape");
-      await page.getByRole("dialog", { name: /declaração de ciência/i }).waitFor({ state: "hidden" });
-      assert.ok(await declaration.evaluate(el => el === document.activeElement));
-      await page.getByRole("button", { name: /aprovar larissa freitas/i }).press("Enter");
-      await page.getByRole("dialog", { name: /aprovar matrícula/i }).getByRole("button", { name: /aprovar/i }).press("Enter");
-      await page.getByText(/matrícula fora de prazo aprovada/i).waitFor();
-      await page.getByText(/pedido 2 de 3/i).waitFor();
-      const { data } = await collection(page);
-      assert.equal(JSON.parse(data).find(p => p.id === "MFP-26-104198").status, "AGUARDANDO_EFETIVACAO");
-      return "Modo de revisão alternou pedidos por teclado, abriu a declaração, restaurou o foco e avançou na fila após a aprovação.";
    });
 }
 
@@ -139,73 +114,6 @@ async function paginacao(browser) {
    });
 }
 
-async function motionSamples(browser) {
-   const samples = [];
-   for (const preference of ["no-preference", "reduce"]) {
-      await usePage(browser, { ...large, perfil: "ADMIN", movimento: preference }, async page => {
-         await ready(page, "laboratorio");
-         const demo = page.getByRole("heading", { name: "Abrir o detalhe", exact: true }).locator("xpath=ancestor::section[1]");
-         for (const control of ["Normal", "Reduzido"]) {
-            const sample = await demo.getByRole("button", { name: control, exact: true }).evaluate(button => {
-               const section = button.closest("section");
-               let maxTranslation = 0;
-               const start = performance.now();
-               button.click();
-               return new Promise(resolve => {
-                  function next() {
-                     const preview = section.querySelector(".bg-canvas");
-                     const transform = getComputedStyle(preview).transform;
-                     if (transform !== "none") {
-                        const matrix = new DOMMatrixReadOnly(transform);
-                        maxTranslation = Math.max(maxTranslation, Math.abs(matrix.m41));
-                     }
-                     if (performance.now() - start < 340) requestAnimationFrame(next);
-                     else resolve({ maxTranslation, elapsedMs: Math.round(performance.now() - start) });
-                  }
-                  requestAnimationFrame(next);
-               });
-            });
-            const moved = preference === "no-preference" && control === "Normal";
-            assert.equal(sample.maxTranslation > 0.5, moved);
-            samples.push({ preference, control, ...sample });
-         }
-      });
-   }
-   return samples;
-}
-
-async function approvalMeasurement(browser) {
-   return usePage(browser, { ...large, perfil: "COORDENACAO" }, async page => {
-      await ready(page);
-      const decision = page.getByRole("button", { name: /^aprovar joão pedro correia/i }).first();
-      await decision.waitFor();
-      return decision.evaluate(button => {
-         const row = button.closest("article,li");
-         const text = row.matches("li") ? row.querySelector(":scope>div>div:first-child") : row;
-         const families = new Set();
-         const centers = [];
-         const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
-         let node;
-         while ((node = walker.nextNode())) {
-            const parent = node.parentElement;
-            if (!node.textContent.trim() || parent.closest(".sr-only,[aria-hidden=true]")) continue;
-            const action = parent.closest("button");
-            if (action === button || action?.textContent.trim() === "Negar") continue;
-            const range = document.createRange();
-            range.selectNodeContents(node);
-            const boxes = [...range.getClientRects()].filter(box => box.width > 2 && box.height > 2);
-            if (boxes.length) families.add(getComputedStyle(parent).fontFamily.split(",")[0]);
-            for (const box of boxes) {
-               const center = box.top + box.height / 2;
-               if (!centers.some(previous => Math.abs(center - previous) < 7)) centers.push(center);
-            }
-         }
-         const labels = [...row.querySelectorAll("dt")].filter(dt => getComputedStyle(dt).textTransform === "uppercase").length;
-         return { linhasVisuais: centers.length, rotulosCaixaAlta: labels, familias: Array.from(families), altura: Math.round(row.getBoundingClientRect().height) };
-      });
-   });
-}
-
 async function emailMeasurement(browser) {
    return usePage(browser, { ...large, perfil: "ADMIN" }, async page => {
       await ready(page, "comunicacoes");
@@ -229,7 +137,7 @@ async function emailMeasurement(browser) {
 
 async function sheetMeasurement(browser) {
    return usePage(browser, { ...large, perfil: "ADMIN" }, async page => {
-      await ready(page, "processos?id=MFP-26-104192");
+      await ready(page, "processos?id=1404192");
       const sheet = processDialog(page);
       await sheet.getByRole("heading", { name: /beatriz almeida rocha/i }).waitFor();
       const rotulosAbas = await sheet.getByRole("tab").allTextContents();
@@ -262,8 +170,8 @@ async function main() {
    const browser = await chromium.launch({ executablePath: process.env.MFP_CHROMIUM_PATH || undefined });
    const result = {};
    const checks = process.argv.includes("--medidas")
-      ? [approvalMeasurement, emailMeasurement, sheetMeasurement]
-      : [failAndRetry, directProtocol, duplicateEffect, decisionFocus, communicationSelection, paginacao, motionSamples];
+      ? [emailMeasurement, sheetMeasurement]
+      : [failAndRetry, directProtocol, duplicateEffect, communicationSelection, paginacao];
    try {
       for (const check of checks) {
          if (process.env.MFP_QA_CHECK && check.name !== process.env.MFP_QA_CHECK) continue;

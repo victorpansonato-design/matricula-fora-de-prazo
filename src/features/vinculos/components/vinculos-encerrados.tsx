@@ -1,28 +1,25 @@
 import { AsyncState } from "@/components/ui/async-state";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useEntradas } from "@/features/prazos";
 import { useExecucoes } from "@/features/vinculos/api/execucao.queries";
 import { AlunosImpactados } from "@/features/vinculos/components/alunos-impactados";
 import { ExecucaoKpis } from "@/features/vinculos/components/execucao-kpis";
 import { ExecucaoSelector } from "@/features/vinculos/components/execucao-selector";
-import { ProximaExecucao } from "@/features/vinculos/components/proxima-execucao";
 import { RespostasFunil } from "@/features/vinculos/components/respostas-funil";
 import { useVinculosFiltros } from "@/features/vinculos/hooks/use-vinculos-filtros";
-import { contarSituacoes, entradaRotulo, semPedido, TIPO_EXECUCAO_LABEL } from "@/features/vinculos/lib/execucao.utils";
+import { entradaRotulo, TIPO_EXECUCAO_LABEL } from "@/features/vinculos/lib/execucao.utils";
 import type { ExecucaoDetalhada } from "@/features/vinculos/types/execucao.schema";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { AlertTriangle, ArrowRight, History, Mail, PanelTop } from "lucide-react";
+import { AlertTriangle, History, Mail } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Link } from "react-router-dom";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** Página de vínculos encerrados: execuções dos jobs, respostas ao popup e alunos impactados. */
+/** Resultado das execuções (limpeza e encerramento): números, respostas ao popup e alunos impactados. */
 export function VinculosEncerrados() {
    const { data: execucoes, isLoading, isError, refetch } = useExecucoes();
    const { filtros, setFiltros } = useVinculosFiltros();
@@ -32,17 +29,6 @@ export function VinculosEncerrados() {
 
    return (
       <div className="space-y-8">
-         <PageHeader
-            title="Vínculos encerrados"
-            description="Consulte os alunos afetados por cada execução e as respostas recebidas no portal."
-            actions={
-               <Link to="/popups" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-2")}>
-                  <PanelTop className="size-4" aria-hidden />
-                  Ver popup
-               </Link>
-            }
-         />
-
          <AsyncState
             isLoading={isLoading}
             isError={isError}
@@ -73,7 +59,6 @@ export function VinculosEncerrados() {
             {execucoes && selecionada ? (
                <div className="space-y-6">
                   <ExecucaoSelector execucoes={execucoes} selecionada={selecionada.id} onSelect={selecionar} />
-                  <ProximaExecucao execucoes={execucoes} selecionada={selecionada.id} onVerAlunos={selecionar} />
 
                   <AnimatePresence mode="sync" initial={false}>
                      <motion.div
@@ -86,14 +71,11 @@ export function VinculosEncerrados() {
                      >
                         <CabecalhoExecucao execucao={selecionada} />
                         <ExecucaoKpis execucao={selecionada} />
-                        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-                           <RespostasFunil
-                              execucao={selecionada}
-                              situacaoAtiva={filtros.situacao}
-                              onFiltrar={situacao => setFiltros({ situacao })}
-                           />
-                           <CicloDaEntrada execucao={selecionada} execucoes={execucoes} onSelect={selecionar} />
-                        </div>
+                        <RespostasFunil
+                           execucao={selecionada}
+                           situacaoAtiva={filtros.situacao}
+                           onFiltrar={situacao => setFiltros({ situacao })}
+                        />
                         <AlunosImpactados
                            execucao={selecionada}
                            situacao={filtros.situacao}
@@ -111,105 +93,25 @@ export function VinculosEncerrados() {
 }
 
 function CabecalhoExecucao({ execucao }: { execucao: ExecucaoDetalhada }) {
+   // Só a limpeza dispara e-mail (relatório à Secretaria); o encerramento de vínculo não envia e-mail ao aluno.
    const limpeza = execucao.tipo === "LIMPEZA_PRE_MATRICULA";
-   const email = limpeza
-      ? { id: "SECRETARIA_RELATORIO_LIMPEZA", label: "Ver e-mail enviado à Secretaria" }
-      : { id: "ALUNO_VINCULO_ENCERRADO_NAO_RENOVACAO", label: "Ver e-mail enviado ao aluno" };
 
    return (
       <SectionHeading
          title={`${TIPO_EXECUCAO_LABEL[execucao.tipo]} · ${formatDate(execucao.executadaEm)}`}
-         hint={`${entradaRotulo(execucao)} · executada às 00:00 · ${limpeza ? "D+1 do fim da rematrícula regular" : "D+1 do fim do fora de prazo"}`}
+         hint={entradaRotulo(execucao)}
          actions={
-            <Link
-               to={`/comunicacoes?id=${email.id}`}
-               className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-8 gap-1.5 text-xs text-primary")}
-            >
-               <Mail className="size-3.5" aria-hidden />
-               {email.label}
-            </Link>
+            limpeza ? (
+               <Link
+                  to="/comunicacoes?id=SECRETARIA_RELATORIO_LIMPEZA"
+                  className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-8 gap-1.5 text-xs text-primary")}
+               >
+                  <Mail className="size-3.5" aria-hidden />
+                  Ver e-mail enviado à Secretaria
+               </Link>
+            ) : undefined
          }
       />
-   );
-}
-
-/** Liga a limpeza ao encerramento da mesma entrada (executado ou previsto). */
-function CicloDaEntrada({
-   execucao,
-   execucoes,
-   onSelect,
-}: {
-   execucao: ExecucaoDetalhada;
-   execucoes: ExecucaoDetalhada[];
-   onSelect: (id: string) => void;
-}) {
-   const { data: entradas } = useEntradas();
-   const entrada = entradas?.find(e => e.id === execucao.entradaId);
-   const limpeza = execucao.tipo === "LIMPEZA_PRE_MATRICULA";
-   const par = execucoes.find(e => e.entradaId === execucao.entradaId && e.tipo !== execucao.tipo);
-   const pendentes = semPedido(contarSituacoes(execucao.alunos));
-
-   return (
-      <aside className="flex flex-col rounded-xl border border-border bg-surface p-5">
-         <p className="text-xs font-semibold text-muted-foreground">Ciclo da entrada {execucao.entradaCodigo}</p>
-         <ol className="mt-4 space-y-4 border-l border-border pl-4">
-            <Passo
-               ativo={limpeza}
-               titulo={`Limpeza · ${formatDate(limpeza ? execucao.executadaEm : (par?.executadaEm ?? entrada?.limpezaEm))}`}
-               texto={
-                  limpeza
-                     ? `${formatNumber(execucao.alunos.length)} pré-matrículas removidas.`
-                     : par
-                       ? `${formatNumber(par.alunos.length)} pré-matrículas removidas.`
-                       : "Pré-matrículas não confirmadas removidas."
-               }
-               acao={!limpeza && par ? () => onSelect(par.id) : undefined}
-            />
-            <Passo
-               ativo={false}
-               titulo={`Fim do fora de prazo · ${formatDate(entrada?.fimForaDePrazo)}`}
-               texto="Último dia para pedir rematrícula fora de prazo."
-            />
-            <Passo
-               ativo={!limpeza}
-               titulo={`Encerramento · ${formatDate(!limpeza ? execucao.executadaEm : (par?.executadaEm ?? entrada?.encerramentoVinculoEm))}`}
-               texto={
-                  !limpeza
-                     ? `${formatNumber(execucao.alunos.length)} vínculos encerrados por não renovação.`
-                     : par
-                       ? `${formatNumber(par.alunos.length)} vínculos encerrados por não renovação.`
-                       : `Previsto. Hoje, ${formatNumber(pendentes)} alunos desta limpeza ainda não pediram rematrícula.`
-               }
-               acao={limpeza && par ? () => onSelect(par.id) : undefined}
-            />
-         </ol>
-      </aside>
-   );
-}
-
-function Passo({ ativo, titulo, texto, acao }: { ativo: boolean; titulo: string; texto: string; acao?: () => void }) {
-   return (
-      <li className="relative">
-         <span
-            className={cn(
-               "absolute top-1 -left-[21px] size-2.5 rounded-full border-2",
-               ativo ? "border-primary bg-primary" : "border-border-strong bg-surface",
-            )}
-            aria-hidden
-         />
-         <p className={cn("text-sm font-medium tabular", ativo ? "text-primary" : "text-foreground")}>{titulo}</p>
-         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{texto}</p>
-         {acao ? (
-            <button
-               type="button"
-               onClick={acao}
-               className="mt-1 inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none"
-            >
-               Ver execução
-               <ArrowRight className="size-3" aria-hidden />
-            </button>
-         ) : null}
-      </li>
    );
 }
 

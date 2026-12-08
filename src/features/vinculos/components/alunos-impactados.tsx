@@ -148,13 +148,13 @@ function TabelaAlunos({ alunos, limpeza }: { alunos: AlunoVinculo[]; limpeza: bo
                         </span>
                      </TableCell>
                      <TableCell className="max-w-[260px]">
-                        <span className="block truncate text-[13px]" title={a.curso}>
+                        <span className="block truncate text-sm" title={a.curso}>
                            {a.curso}
                         </span>
                         <span className="block text-xs text-muted-foreground">{a.serie}</span>
                      </TableCell>
                      <TableCell className="max-w-[220px]">
-                        <span className="block text-[13px]">{MODALIDADE_LABEL[a.modalidade]}</span>
+                        <span className="block text-sm">{MODALIDADE_LABEL[a.modalidade]}</span>
                         <span className="block truncate text-xs text-muted-foreground" title={a.unidade}>
                            {a.unidade}
                         </span>
@@ -171,7 +171,7 @@ function TabelaAlunos({ alunos, limpeza }: { alunos: AlunoVinculo[]; limpeza: bo
                            {SITUACAO_META[a.situacao].label}
                         </Badge>
                      </TableCell>
-                     <TableCell className="whitespace-nowrap text-[13px] text-muted-foreground tabular">
+                     <TableCell className="whitespace-nowrap text-sm text-muted-foreground tabular">
                         {formatDateTime(a.respondidoEm)}
                      </TableCell>
                      <TableCell className="pr-4">

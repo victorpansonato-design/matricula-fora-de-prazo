@@ -9,8 +9,8 @@ const outDir = process.env.MFP_QA_PRINT_DIR || path.join(assets, "prints-depois"
 const lista = [
    ["01-painel", "painel", "ADMIN"],
    ["02-processos-lista", "processos", "ADMIN"],
-   ["03-processo-detalhe", "processos?id=MFP-26-104192", "ADMIN"],
-   ["04-aprovacoes-coordenacao", "aprovacoes", "COORDENACAO"],
+   ["03-processo-detalhe", "processos?id=1404192", "ADMIN"],
+   ["04-aprovacoes", "aprovacoes", "ADMIN"],
    ["05-fila-ava", "integracao-ava", "AVA"],
    ["06-declaracoes", "documentos", "SECRETARIA"],
    ["07-calendario", "calendario", "ADMIN"],
@@ -22,7 +22,7 @@ const lista = [
 
 async function stable(page, route) {
    await ready(page, route);
-   if (route.includes("?id=MFP")) {
+   if (route.includes("?id=")) {
       await processDialog(page).getByRole("heading", { name: /beatriz almeida rocha/i }).waitFor();
    }
    const skeleton = page.locator('[data-slot="skeleton"]:visible').first();
@@ -131,7 +131,7 @@ async function main() {
          await captured(browser, `mobile-${title}.png`, route, perfil, "prints-sistema");
       }
       await captured(browser, "01-aprovacoes-cards-poluidos.png", "aprovacoes", "ADMIN", "prints-usuario", "aprovacoes");
-      await captured(browser, "02-detalhe-processo-sheet.png", "processos?id=MFP-26-104192", "ADMIN", "prints-usuario", "sheet");
+      await captured(browser, "02-detalhe-processo-sheet.png", "processos?id=1404192", "ADMIN", "prints-usuario", "sheet");
       await captured(browser, "03-email-declaracao.png", "comunicacoes", "ADMIN", "prints-usuario", "email");
    } finally {
       await browser.close();

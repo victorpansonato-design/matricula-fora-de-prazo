@@ -14,7 +14,7 @@ async function verificar(page) {
    await entrada.waitFor({ state: "hidden" });
    logs.push("Calendário abriu editor, aceitou digitação e voltou à lista por Escape.");
 
-   await ready(page, "popups");
+   await ready(page, "vinculos?aba=popups");
    const popup = page.getByLabel("Modo do construtor");
    const modo = popup.locator("button").last();
    await modo.press("Enter");
@@ -51,16 +51,10 @@ async function verificar(page) {
    assert.ok(Object.values(await viewportHealth(page)).every(value => !value));
    logs.push("Vínculos selecionou outra execução e manteve os indicadores em uma coluna utilizável.");
 
-   await ready(page, "laboratorio");
    const response = await page.request.get(new URL("anchieta-tokens.css", page.url()).href);
    assert.ok(response.ok());
    assert.match(await response.text(), /--brand-blue:/);
-   await page.getByRole("button", { name: "Copiar --primary", exact: true }).click();
-   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), "var(--primary)");
-   await page.getByRole("link", { name: "Explorar direções" }).press("Enter");
-   await page.getByRole("heading", { name: "Direções de interface" }).waitFor();
-   assert.equal(await page.getByRole("heading", { level: 2 }).count(), 3);
-   logs.push("Laboratório baixou o CSS, copiou um token e abriu a comparação das três direções.");
+   logs.push("Os tokens institucionais continuam publicados em anchieta-tokens.css.");
    return logs;
 }
 

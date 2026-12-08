@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { Check, FlaskConical, ChevronsUpDown, LaptopMinimal, LogOut, Moon, Settings2, Sun } from "lucide-react";
+import { Check, ChevronsUpDown, LogOut, Moon, Sun } from "lucide-react";
 
 import {
    DropdownMenu,
@@ -27,20 +27,20 @@ import { PERFIS_ORDEM, PERSONAS, type Perfil } from "@/config/perfis";
 import { useContadoresMenu } from "@/features/processos";
 import { useAuth } from "@/hooks/use-auth";
 import { initials } from "@/lib/format";
+import { easeOut, motionTiming } from "@/lib/motion";
+import { changeTheme } from "@/lib/theme-transition";
 import { ITEM_MOTION_TRANSITION, isPathActive } from "@/layout/sidebar/sidebar.constants";
 import { SidebarNavigationItem, SidebarSectionLabel } from "@/layout/sidebar/sidebar-navigation-item";
 import { usePerfilStore } from "@/stores/perfil.store";
-import { type Theme, useThemeStore } from "@/stores/theme.store";
+import { useResolvedTheme } from "@/stores/theme.store";
 
 import { SystemLogo } from "./system-logo";
 
-const THEME_OPTIONS: { value: Theme; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-   { value: "light", label: "Claro", icon: Sun },
-   { value: "dark", label: "Escuro", icon: Moon },
-   { value: "system", label: "Sistema", icon: LaptopMinimal },
-];
-
-const THEME_LABEL: Record<Theme, string> = { light: "Claro", dark: "Escuro", system: "Sistema" };
+/** Contadores do menu nas cores das etapas do painel; Declarações mantém o selo neutro. */
+const COR_CONTADOR: Partial<Record<"aprovacoes" | "ava" | "documentos", string>> = {
+   aprovacoes: "var(--etapa-aprovado)",
+   ava: "var(--etapa-ava)",
+};
 
 export function AppSidebar() {
    const { pathname } = useLocation();
@@ -48,11 +48,7 @@ export function AppSidebar() {
    const { user, logout } = useAuth();
    const perfil = usePerfilStore(s => s.perfil);
    const collapsed = !isMobile && state === "collapsed";
-   const sections = useMemo(() => {
-      const groups = navigationFor(perfil);
-      if (perfil === "ADMIN") groups.push({ label: "Sistema", items: [{ label: "Laboratório", path: "/laboratorio", icon: FlaskConical, perfis: ["ADMIN"] }] });
-      return groups;
-   }, [perfil]);
+   const sections = useMemo(() => navigationFor(perfil), [perfil]);
    const contadores = useContadoresMenu();
 
    const handleNavigate = useCallback(() => {
@@ -96,6 +92,7 @@ export function AppSidebar() {
                                           onNavigate={handleNavigate}
                                           path={item.path}
                                           count={item.badge ? contadores[item.badge] : undefined}
+                                          countColor={item.badge ? COR_CONTADOR[item.badge] : undefined}
                                        />
                                     ))}
                                  </SidebarMenu>
@@ -109,7 +106,7 @@ export function AppSidebar() {
 
             <SidebarFooter className="gap-2 border-t border-sidebar-border p-3 group-data-[collapsible=icon]:px-1.5">
                {user ? <PerfilCard collapsed={collapsed} name={user.nome} onLogout={() => void logout()} /> : null}
-               <PreferencesMenu collapsed={collapsed} />
+               <ThemeToggle collapsed={collapsed} />
             </SidebarFooter>
          </motion.div>
 
@@ -172,7 +169,7 @@ function PerfilCard({ collapsed, name, onLogout }: { collapsed: boolean; name: s
                      >
                         <span className="flex min-w-0 flex-1 flex-col leading-tight">
                            <span className="truncate text-sm font-medium text-sidebar-foreground">{name}</span>
-                           <span className="truncate text-[11px] text-muted-foreground">{persona.rotulo}</span>
+                           <span className="truncate text-xs text-muted-foreground">{persona.rotulo}</span>
                         </span>
                         <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
                      </motion.span>
@@ -181,20 +178,18 @@ function PerfilCard({ collapsed, name, onLogout }: { collapsed: boolean; name: s
             </motion.button>
          </DropdownMenuTrigger>
          <DropdownMenuContent side="top" align="start" className="w-[290px]">
-            <DropdownMenuLabel className="text-[10px] font-semibold  text-muted-foreground">
-               Acessar como
-            </DropdownMenuLabel>
+            <DropdownMenuLabel className="text-xs font-semibold  text-muted-foreground">Acessar como</DropdownMenuLabel>
             {PERFIS_ORDEM.map(p => {
                const item = PERSONAS[p];
                const active = p === perfil;
                return (
                   <DropdownMenuItem key={p} onSelect={() => trocar(p)} className="flex items-start gap-2.5 py-2">
-                     <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-muted text-[10px] font-semibold text-muted-foreground">
+                     <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-muted text-xs font-semibold text-muted-foreground">
                         {initials(item.nome)}
                      </span>
                      <span className="flex min-w-0 flex-1 flex-col leading-tight">
                         <span className="text-sm font-medium">{item.rotulo}</span>
-                        <span className="truncate text-[11px] text-muted-foreground">
+                        <span className="truncate text-xs text-muted-foreground">
                            {item.nome} · {item.descricao}
                         </span>
                      </span>
@@ -212,59 +207,58 @@ function PerfilCard({ collapsed, name, onLogout }: { collapsed: boolean; name: s
    );
 }
 
-function PreferencesMenu({ collapsed }: { collapsed: boolean }) {
-   const theme = useThemeStore(store => store.theme);
-   const setTheme = useThemeStore(store => store.setTheme);
-   const CurrentIcon = THEME_OPTIONS.find(option => option.value === theme)?.icon ?? LaptopMinimal;
+/** Alterna claro e escuro: sol no tema claro, lua no escuro. A troca se revela em círculo a partir do clique. */
+function ThemeToggle({ collapsed }: { collapsed: boolean }) {
+   const resolved = useResolvedTheme();
+   const dark = resolved === "dark";
+   const atual = dark ? "Escuro" : "Claro";
+   const proximo = dark ? "claro" : "escuro";
 
    return (
-      <DropdownMenu>
-         <DropdownMenuTrigger asChild>
-            <button
-               type="button"
-               className="group flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
-               title="Preferências"
-            >
-               <motion.span layout="position" transition={ITEM_MOTION_TRANSITION} className="grid size-4 shrink-0 place-items-center">
-                  <Settings2 className="size-3.5" />
+      <button
+         type="button"
+         data-theme-toggle=""
+         onClick={event => {
+            // Teclado dispara clique sem coordenadas; nesse caso a revelação parte do centro do botão.
+            const origin = event.detail > 0 ? { x: event.clientX, y: event.clientY } : undefined;
+            changeTheme(dark ? "light" : "dark", origin);
+         }}
+         className="group flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+         title={`Usar tema ${proximo}`}
+      >
+         <motion.span layout="position" transition={ITEM_MOTION_TRANSITION} className="grid size-4 shrink-0 place-items-center" aria-hidden>
+            <AnimatePresence initial={false} mode="popLayout">
+               <motion.span
+                  key={resolved}
+                  initial={{ opacity: 0, rotate: -90, scale: 0.4 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: 90, scale: 0.4 }}
+                  transition={{ duration: motionTiming.expressive, ease: easeOut }}
+                  className="col-start-1 row-start-1 grid place-items-center"
+               >
+                  {dark ? <Moon className="size-3.5" /> : <Sun className="size-3.5" />}
                </motion.span>
+            </AnimatePresence>
+         </motion.span>
 
-               <AnimatePresence initial={false} mode="popLayout">
-                  {!collapsed && (
-                     <motion.span
-                        key="preference-label"
-                        initial={{ opacity: 0, x: -5 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -5 }}
-                        transition={ITEM_MOTION_TRANSITION}
-                        className="flex min-w-0 flex-1 items-center gap-2"
-                     >
-                        <span className="text-left">Aparência</span>
-                        <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-muted-foreground">
-                           <CurrentIcon className="size-3" />
-                           {THEME_LABEL[theme]}
-                        </span>
-                     </motion.span>
-                  )}
-               </AnimatePresence>
-            </button>
-         </DropdownMenuTrigger>
-         <DropdownMenuContent side="top" align="start" className="w-[220px]">
-            <DropdownMenuLabel className="text-[10px] font-semibold  text-muted-foreground">
-               Aparência
-            </DropdownMenuLabel>
-            {THEME_OPTIONS.map(option => {
-               const Icon = option.icon;
-               const active = theme === option.value;
-               return (
-                  <DropdownMenuItem key={option.value} onSelect={() => setTheme(option.value)} className="flex items-center gap-2">
-                     <Icon className="size-4 text-muted-foreground" />
-                     <span className="flex-1">{option.label}</span>
-                     {active ? <Check className="size-3.5 text-primary" /> : null}
-                  </DropdownMenuItem>
-               );
-            })}
-         </DropdownMenuContent>
-      </DropdownMenu>
+         <AnimatePresence initial={false} mode="popLayout">
+            {!collapsed && (
+               <motion.span
+                  key="theme-label"
+                  initial={{ opacity: 0, x: -5 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -5 }}
+                  transition={ITEM_MOTION_TRANSITION}
+                  className="flex min-w-0 flex-1 items-center gap-2"
+               >
+                  <span className="text-left">Aparência</span>
+                  <span className="ml-auto text-xs text-muted-foreground">{atual}</span>
+               </motion.span>
+            )}
+         </AnimatePresence>
+         <span className="sr-only">
+            {collapsed ? `Aparência: tema ${atual.toLowerCase()}. ` : ""}Usar tema {proximo}
+         </span>
+      </button>
    );
 }

@@ -1,4 +1,4 @@
-﻿import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DelayedLoading } from "@/components/ui/async-state";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -8,18 +8,17 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { MODALIDADE_LABEL } from "@/features/prazos";
+import { codigoEntrada, MODALIDADE_LABEL } from "@/features/prazos";
 import { useProcessoAction } from "@/features/processos/api/processo.mutations";
 import { useProcesso } from "@/features/processos/api/processo.queries";
 import { nomeExibicao, textoAcademico } from "@/features/processos/components/apresentacao-processo";
-import { DecisaoDialog } from "@/features/processos/components/decisao-dialog";
 import { DeclaracaoDocumento } from "@/features/processos/components/declaracao-documento";
 import { DisciplinasChecklist } from "@/features/processos/components/disciplinas-checklist";
 import { EnvioPreviewDialog, type EnvioSelecionado } from "@/features/processos/components/envios-list";
 import { Historico } from "@/features/processos/components/historico";
 import { ProcessoStepper } from "@/features/processos/components/processo-stepper";
 import { ProximaAcao } from "@/features/processos/components/proxima-acao";
-import { StatusBadge } from "@/features/processos/components/status-badge";
+import { StatusBadge, TempoNaEtapa } from "@/features/processos/components/status-badge";
 import { useProcessoSheet } from "@/features/processos/hooks/use-processo-sheet";
 import { visivelPara } from "@/features/processos/hooks/use-processos-visiveis";
 import { ORIGEM_LABEL, STATUS_ATIVOS, TIPO_META } from "@/features/processos/lib/catalogo";
@@ -41,7 +40,7 @@ export function ProcessoSheet() {
       <Sheet open={!!id} onOpenChange={open => !open && close()}>
          <SheetContent
             side="right"
-            className="w-full gap-0 overflow-hidden p-0 sm:max-w-[760px]"
+            className="w-full gap-0 overflow-hidden p-0 sm:max-w-[860px]"
             onOpenAutoFocus={event => {
                acionador.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
                event.preventDefault();
@@ -62,7 +61,7 @@ export function ProcessoSheet() {
                      <SheetTitle ref={tituloProvisorio} tabIndex={-1}>
                         Detalhes do processo
                      </SheetTitle>
-                     <SheetDescription>Protocolo {id}</SheetDescription>
+                     <SheetDescription>Protocolo nº: {id}</SheetDescription>
                   </SheetHeader>
                   {carregando ? (
                      <div className="flex flex-col gap-4 p-6" role="status">
@@ -95,24 +94,78 @@ export function ProcessoSheet() {
    );
 }
 
-function Dado({ label, children }: { label: string; children: ReactNode }) {
+/** Fato do cabeçalho: rótulo legível em cima, valor em destaque embaixo. */
+function Fato({ label, children, acao }: { label: string; children: ReactNode; acao?: ReactNode }) {
    return (
-      <div className="grid min-w-0 items-baseline gap-y-0.5 py-2 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-5">
+      <div className="min-w-0">
          <dt className="text-sm text-muted-foreground">{label}</dt>
-         <dd className="min-w-0 text-sm [overflow-wrap:anywhere]">{children}</dd>
+         <dd className="mt-0.5 flex min-h-7 min-w-0 items-center gap-1 text-[15px] leading-snug font-semibold text-foreground">
+            <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
+            {acao}
+         </dd>
       </div>
    );
 }
 
+function Info({ label, children }: { label: string; children: ReactNode }) {
+   return (
+      <div className="min-w-0">
+         <dt className="text-sm text-muted-foreground">{label}</dt>
+         <dd className="mt-0.5 text-sm font-medium text-foreground [overflow-wrap:anywhere]">{children}</dd>
+      </div>
+   );
+}
+
+function Contato({
+   papel,
+   nome,
+   detalhe,
+   email,
+   celular,
+   copiar,
+}: {
+   papel: string;
+   nome: string;
+   detalhe?: string;
+   email: string;
+   celular?: string;
+   copiar: ReactNode;
+}) {
+   return (
+      <li className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-card p-4">
+         <p className="text-sm text-muted-foreground">{papel}</p>
+         <p className="text-[15px] leading-snug font-semibold text-foreground [overflow-wrap:anywhere]">{nome}</p>
+         {detalhe ? <p className="text-sm text-muted-foreground">{detalhe}</p> : null}
+         <div className="mt-1 flex min-w-0 items-center gap-1">
+            <a
+               className="min-w-0 text-sm text-primary underline-offset-2 [overflow-wrap:anywhere] hover:underline"
+               href={`mailto:${email}`}
+            >
+               {email}
+            </a>
+            {copiar}
+         </div>
+         {celular ? (
+            <a
+               className="inline-flex min-h-7 w-fit items-center gap-1.5 text-sm text-primary underline-offset-2 hover:underline"
+               href={`tel:${celular.replace(/[^+\d]/g, "")}`}
+            >
+               <Phone aria-hidden className="size-3.5" /> {celular}
+            </a>
+         ) : null}
+      </li>
+   );
+}
+
 function ProcessoDetalhe({ processo: p }: { processo: Processo }) {
-   const [tab, setTab] = useState("atividade");
-   const [decidir, setDecidir] = useState<"APROVADO" | "NEGADO" | null>(null);
+   const [tab, setTab] = useState("resumo");
    const [envio, setEnvio] = useState<EnvioSelecionado | null>(null);
    const [cancelar, setCancelar] = useState(false);
    const [clipboard, setClipboard] = useState("");
    const disciplinasTab = useRef<HTMLButtonElement>(null);
    const declaracaoStatus = useRef<HTMLParagraphElement>(null);
    const corpo = useRef<HTMLDivElement>(null);
+   const abas = useRef<HTMLDivElement>(null);
    const titulo = useRef<HTMLHeadingElement>(null);
    const menu = useRef<HTMLButtonElement>(null);
    const arquivando = useRef(false);
@@ -123,7 +176,9 @@ function ProcessoDetalhe({ processo: p }: { processo: Processo }) {
 
    const trocarTab = (valor: string) => {
       setTab(valor);
-      corpo.current?.scrollTo({ top: 0 });
+      // Mantém as abas à vista: se a leitura já passou delas, volta até o topo das abas.
+      const topoAbas = abas.current?.offsetTop ?? 0;
+      if (corpo.current && corpo.current.scrollTop > topoAbas) corpo.current.scrollTo({ top: topoAbas });
    };
 
    const copy = async (value: string, label: string) => {
@@ -140,7 +195,7 @@ function ProcessoDetalhe({ processo: p }: { processo: Processo }) {
       <Button
          variant="ghost"
          size="icon"
-         className="size-7 shrink-0 text-muted-foreground"
+         className="-my-1 size-7 shrink-0 text-muted-foreground hover:text-foreground"
          onClick={() => void copy(texto, label)}
          aria-label={`Copiar ${label}`}
       >
@@ -148,218 +203,219 @@ function ProcessoDetalhe({ processo: p }: { processo: Processo }) {
       </Button>
    );
 
-   const proximaAcao = (
-      <ProximaAcao
-         processo={p}
-         onDecidir={setDecidir}
-         onAbrirEmailCoordenacao={() =>
-            setEnvio(p.envios.find(e => e.templateId === "COORD_SOLICITACAO" && e.canal === "EMAIL") ?? "COORD_SOLICITACAO")
-         }
-         onIrParaDisciplinas={() => {
-            trocarTab("disciplinas");
-            disciplinasTab.current?.focus();
-         }}
-      />
-   );
-
    return (
       <div className="flex min-h-0 flex-1 flex-col">
-         <SheetHeader className="relative shrink-0 gap-2 px-4 pt-5 pr-12 pb-3 sm:px-6 sm:pr-12">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-               <span className="font-mono text-xs text-muted-foreground">{p.id}</span>
-               <StatusBadge status={p.status} size="sm" />
-            </div>
-            <SheetTitle ref={titulo} data-passaporte-titulo tabIndex={-1} className="text-xl leading-tight font-semibold sm:text-2xl">
-               {nomeExibicao(p.aluno.nome)}
-            </SheetTitle>
-            <SheetDescription className="text-sm leading-snug">{textoAcademico(p.curso)}</SheetDescription>
-            <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-               <span className="font-mono">RA {p.aluno.ra}</span>
-               {botaoCopiar("RA", p.aluno.ra)}
-               <span>{TIPO_META[p.tipo].label}</span>
-            </div>
-         </SheetHeader>
-
-         <Tabs value={tab} onValueChange={trocarTab} className="min-h-0 flex-1 gap-0">
-            <div className="flex shrink-0 items-center gap-2 px-4 sm:px-6">
-               <TabsList
-                  aria-label="Passaporte do processo"
-                  className="grid h-auto min-w-0 flex-1 grid-cols-4 bg-surface sm:flex sm:flex-none"
-               >
-                  <TabsTrigger value="atividade" className="min-w-0 min-h-9 px-1.5 text-xs sm:px-3 sm:text-sm">
-                     Atividade
-                  </TabsTrigger>
-                  <TabsTrigger value="dados" className="min-w-0 min-h-9 px-1.5 text-xs sm:px-3 sm:text-sm">
-                     Dados
-                  </TabsTrigger>
-                  <TabsTrigger value="declaracao" className="min-w-0 min-h-9 px-1.5 text-xs sm:px-3 sm:text-sm">
-                     Declaração
-                  </TabsTrigger>
-                  <TabsTrigger ref={disciplinasTab} value="disciplinas" className="min-w-0 min-h-9 px-1.5 text-xs sm:px-3 sm:text-sm">
-                     Disciplinas
-                  </TabsTrigger>
-               </TabsList>
-               {ativo && canCancelar ? (
-                  <DropdownMenu>
-                     <DropdownMenuTrigger asChild>
-                        <Button ref={menu} variant="ghost" size="icon" className="size-9 shrink-0" aria-label="Mais ações do processo">
-                           <MoreHorizontal data-icon="inline-start" />
-                        </Button>
-                     </DropdownMenuTrigger>
-                     <DropdownMenuContent align="end">
-                        <DropdownMenuGroup>
-                           <DropdownMenuItem onSelect={() => setCancelar(true)}>
-                              <XCircle className="size-4" /> Cancelar processo
-                           </DropdownMenuItem>
-                        </DropdownMenuGroup>
-                     </DropdownMenuContent>
-                  </DropdownMenu>
-               ) : null}
-            </div>
-            <div ref={corpo} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
-               <TabsContent value="atividade" className="flex-col gap-5 data-[state=active]:flex">
-                  {!ativo ? proximaAcao : null}
-                  <ProcessoStepper processo={p} />
-                  <section aria-labelledby="passaporte-atividade">
-                     <h3 id="passaporte-atividade" className="mb-3 text-sm font-semibold">
-                        Movimentações do processo
-                     </h3>
-                     <Historico processo={p} onVerEnvio={setEnvio} />
-                  </section>
-               </TabsContent>
-
-               <TabsContent value="dados" className="flex-col gap-6 data-[state=active]:flex">
-                  <section aria-labelledby="dados-processo">
-                     <h3 id="dados-processo" className="text-base font-semibold">
-                        Dados de referência
-                     </h3>
-                     <dl className="mt-1 divide-y divide-border">
-                        <Dado label="Curso">{textoAcademico(p.curso)}</Dado>
-                        <Dado label="Série e modalidade">
-                           {textoAcademico(p.serie)} · {MODALIDADE_LABEL[p.modalidade]}
-                        </Dado>
-                        <Dado label="Unidade">{textoAcademico(p.unidade)}</Dado>
-                        <Dado label="Entrada">{p.entradaCodigo}</Dado>
-                        <Dado label="Tipo">{TIPO_META[p.tipo].label}</Dado>
-                        <Dado label="Origem">{ORIGEM_LABEL[p.origem]}</Dado>
-                        <Dado label="Abertura">
-                           <time dateTime={p.abertoEm}>{formatDateTime(p.abertoEm)}</time>
-                        </Dado>
-                        <Dado label="Prazo final">
-                           <time dateTime={p.prazoFinal}>{formatDate(p.prazoFinal)}</time>
-                        </Dado>
-                        <Dado label="Sistema de efetivação">{TIPO_META[p.tipo].sistemaEfetivacao}</Dado>
-                     </dl>
-                  </section>
-                  <section aria-labelledby="dados-contatos">
-                     <h3 id="dados-contatos" className="text-base font-semibold">
-                        Contatos
-                     </h3>
-                     <dl className="mt-1 divide-y divide-border">
-                        <Dado label="Responsável">
-                           {p.responsavel.nome} · {p.responsavel.setor}
-                           <div className="flex flex-wrap items-center gap-x-1">
-                              <a className="text-primary underline [overflow-wrap:anywhere]" href={`mailto:${p.responsavel.email}`}>
-                                 {p.responsavel.email}
-                              </a>
-                              {botaoCopiar("e-mail do responsável", p.responsavel.email)}
-                           </div>
-                        </Dado>
-                        <Dado label="Coordenação">
-                           {p.coordenador.nome}
-                           <div className="flex flex-wrap items-center gap-x-1">
-                              <a className="text-primary underline [overflow-wrap:anywhere]" href={`mailto:${p.coordenador.email}`}>
-                                 {p.coordenador.email}
-                              </a>
-                              {botaoCopiar("e-mail da coordenação", p.coordenador.email)}
-                           </div>
-                        </Dado>
-                        <Dado label="E-mail do aluno">
-                           <div className="flex flex-wrap items-center gap-x-1">
-                              <a className="text-primary underline [overflow-wrap:anywhere]" href={`mailto:${p.aluno.email}`}>
-                                 {p.aluno.email}
-                              </a>
-                              {botaoCopiar("e-mail do aluno", p.aluno.email)}
-                           </div>
-                        </Dado>
-                        <Dado label="Celular do aluno">
-                           <a
-                              className="inline-flex min-h-7 items-center gap-1.5 text-primary underline"
-                              href={`tel:${p.aluno.celular.replace(/[^+\d]/g, "")}`}
+         <div ref={corpo} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <SheetHeader className="gap-0 px-5 pt-6 pb-5 sm:px-8">
+               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pr-10">
+                  <StatusBadge status={p.status} className="rounded-full bg-surface px-3 py-1 ring-1 ring-border" />
+                  <TempoNaEtapa processo={p} />
+                  {ativo && canCancelar ? (
+                     <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                           <Button
+                              ref={menu}
+                              variant="ghost"
+                              size="icon"
+                              className="-my-1 ml-auto size-9 shrink-0"
+                              aria-label="Mais ações do processo"
                            >
-                              <Phone aria-hidden className="size-3.5" /> {p.aluno.celular}
-                           </a>
-                        </Dado>
-                     </dl>
-                     <p className="mt-2 text-xs text-muted-foreground">
-                        O responsável acompanha o processo até o fim e recebe o aviso da decisão.
-                     </p>
-                  </section>
-               </TabsContent>
-
-               <TabsContent value="declaracao" className="flex-col gap-3 data-[state=active]:flex">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                     <p ref={declaracaoStatus} tabIndex={-1} role="status" className="text-sm text-muted-foreground">
-                        {p.declaracao.conferidaEm
-                           ? `Conferida por ${p.declaracao.conferidaPor} em ${formatDateTime(p.declaracao.conferidaEm)}.`
-                           : p.declaracao.assinadaEm
-                             ? "Assinada · aguardando conferência da Secretaria Acadêmica."
-                             : "Aguardando assinatura."}
-                     </p>
-                     {canConferir && p.declaracao.assinadaEm && !p.declaracao.conferidaEm ? (
-                        <Button
-                           size="sm"
-                           variant="outline"
-                           className="h-11 sm:h-9"
-                           disabled={action.isPending}
-                           onClick={() => {
-                              if (arquivando.current) return;
-                              arquivando.current = true;
-                              action.mutate(
-                                 { id: p.id, action: { type: "conferir" } },
-                                 {
-                                    onSettled: () => {
-                                       arquivando.current = false;
-                                    },
-                                    onSuccess: () => declaracaoStatus.current?.focus(),
-                                 },
-                              );
-                           }}
-                        >
-                           <FolderCheck data-icon="inline-start" /> {action.isPending ? "Arquivando…" : "Conferir e arquivar"}
-                        </Button>
-                     ) : null}
-                  </div>
-                  {action.isError ? (
-                     <p className="text-sm text-destructive" role="alert">
-                        Não foi possível arquivar. Tente novamente.
-                     </p>
+                              <MoreHorizontal data-icon="inline-start" />
+                           </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                           <DropdownMenuGroup>
+                              <DropdownMenuItem onSelect={() => setCancelar(true)}>
+                                 <XCircle className="size-4" /> Cancelar processo
+                              </DropdownMenuItem>
+                           </DropdownMenuGroup>
+                        </DropdownMenuContent>
+                     </DropdownMenu>
                   ) : null}
-                  <DeclaracaoDocumento processo={p} />
-               </TabsContent>
+               </div>
+               <SheetTitle
+                  ref={titulo}
+                  data-passaporte-titulo
+                  tabIndex={-1}
+                  className="mt-4 pr-6 text-2xl leading-tight font-bold tracking-tight sm:text-[28px]"
+               >
+                  {nomeExibicao(p.aluno.nome)}
+               </SheetTitle>
+               <SheetDescription className="mt-1 text-base leading-snug text-foreground/80">{textoAcademico(p.curso)}</SheetDescription>
 
-               <TabsContent value="disciplinas" className="flex-col gap-4 data-[state=active]:flex">
-                  {ativo && p.status !== "AGUARDANDO_AVA" ? (
-                     <p className="text-sm text-muted-foreground">As disciplinas entram na fila da Integração AVA depois da efetivação.</p>
-                  ) : null}
-                  <DisciplinasChecklist processo={p} />
-               </TabsContent>
+               <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-border bg-surface px-4 py-3.5 md:grid-cols-4">
+                  <Fato label="RA" acao={botaoCopiar("RA", p.aluno.ra)}>
+                     <span className="tabular">{p.aluno.ra}</span>
+                  </Fato>
+                  <Fato label="Tipo">{TIPO_META[p.tipo].label}</Fato>
+                  <Fato label="Série e modalidade">
+                     {textoAcademico(p.serie)} · {MODALIDADE_LABEL[p.modalidade]}
+                  </Fato>
+                  <Fato label="Entrada">
+                     <span className="tabular">{codigoEntrada(p.entradaCodigo, p.modalidade)}</span>
+                  </Fato>
+               </dl>
+            </SheetHeader>
+
+            <div className="px-5 sm:px-8">
+               <ProximaAcao
+                  processo={p}
+                  onAbrirEmailCoordenacao={() =>
+                     setEnvio(p.envios.find(e => e.templateId === "COORD_SOLICITACAO" && e.canal === "EMAIL") ?? "COORD_SOLICITACAO")
+                  }
+                  onIrParaDisciplinas={() => {
+                     trocarTab("disciplinas");
+                     disciplinasTab.current?.focus();
+                  }}
+               />
             </div>
-         </Tabs>
 
-         {ativo ? (
-            <footer className="max-h-[46dvh] shrink-0 overflow-y-auto bg-background p-3 sm:px-6 sm:pb-4">{proximaAcao}</footer>
-         ) : null}
+            <Tabs value={tab} onValueChange={trocarTab} className="mt-6 gap-0">
+               <div ref={abas} className="sticky top-0 z-10 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur-sm sm:px-8">
+                  <TabsList
+                     aria-label="Seções do processo"
+                     className="scrollbar-none h-auto w-full min-w-0 justify-start overflow-x-auto bg-surface sm:w-fit"
+                  >
+                     <TabsTrigger value="resumo" className="min-h-9 shrink-0 flex-none px-2 text-sm min-[400px]:px-3 sm:px-3.5">
+                        Resumo
+                     </TabsTrigger>
+                     <TabsTrigger value="declaracao" className="min-h-9 shrink-0 flex-none px-2 text-sm min-[400px]:px-3 sm:px-3.5">
+                        Declaração
+                     </TabsTrigger>
+                     <TabsTrigger
+                        ref={disciplinasTab}
+                        value="disciplinas"
+                        className="min-h-9 shrink-0 flex-none px-2 text-sm min-[400px]:px-3 sm:px-3.5"
+                     >
+                        Disciplinas
+                     </TabsTrigger>
+                     <TabsTrigger value="historico" className="min-h-9 shrink-0 flex-none px-2 text-sm min-[400px]:px-3 sm:px-3.5">
+                        Histórico
+                     </TabsTrigger>
+                  </TabsList>
+               </div>
+
+               <div className="px-5 pt-5 pb-8 sm:px-8">
+                  <TabsContent value="resumo" className="flex-col gap-7 data-[state=active]:flex">
+                     <section aria-labelledby="resumo-andamento">
+                        <h3 id="resumo-andamento" className="mb-3 text-base font-bold">
+                           Andamento
+                        </h3>
+                        <ProcessoStepper processo={p} />
+                     </section>
+
+                     <section aria-labelledby="resumo-matricula">
+                        <h3 id="resumo-matricula" className="mb-3 text-base font-bold">
+                           Matrícula
+                        </h3>
+                        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+                           <Info label="Unidade">{textoAcademico(p.unidade)}</Info>
+                           <Info label="Origem">{ORIGEM_LABEL[p.origem]}</Info>
+                           <div className="min-w-0">
+                              <dt className="text-sm text-muted-foreground">Protocolo nº</dt>
+                              <dd className="mt-0.5 flex min-w-0 items-center gap-1 text-sm font-medium text-foreground tabular">
+                                 {p.id}
+                                 {botaoCopiar("protocolo", p.id)}
+                              </dd>
+                           </div>
+                           <Info label="Aberto em">
+                              <time dateTime={p.abertoEm}>{formatDate(p.abertoEm)}</time>
+                           </Info>
+                           <Info label="Prazo final">
+                              <time dateTime={p.prazoFinal}>{formatDate(p.prazoFinal)}</time>
+                           </Info>
+                        </dl>
+                     </section>
+
+                     <section aria-labelledby="resumo-pessoas">
+                        <h3 id="resumo-pessoas" className="mb-3 text-base font-bold">
+                           Pessoas
+                        </h3>
+                        <ul className="grid gap-3 md:grid-cols-3">
+                           <Contato
+                              papel="Aluno"
+                              nome={nomeExibicao(p.aluno.nome)}
+                              email={p.aluno.email}
+                              celular={p.aluno.celular}
+                              copiar={botaoCopiar("e-mail do aluno", p.aluno.email)}
+                           />
+                           <Contato
+                              papel="Coordenação"
+                              nome={p.coordenador.nome}
+                              email={p.coordenador.email}
+                              copiar={botaoCopiar("e-mail da coordenação", p.coordenador.email)}
+                           />
+                           <Contato
+                              papel="Responsável"
+                              nome={p.responsavel.nome}
+                              detalhe={p.responsavel.setor}
+                              email={p.responsavel.email}
+                              copiar={botaoCopiar("e-mail do responsável", p.responsavel.email)}
+                           />
+                        </ul>
+                     </section>
+                  </TabsContent>
+
+                  <TabsContent value="declaracao" className="flex-col gap-3 data-[state=active]:flex">
+                     <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p ref={declaracaoStatus} tabIndex={-1} role="status" className="text-sm font-medium text-foreground">
+                           {p.declaracao.conferidaEm
+                              ? `Conferida por ${p.declaracao.conferidaPor} em ${formatDateTime(p.declaracao.conferidaEm)}.`
+                              : p.declaracao.assinadaEm
+                                ? "Assinada · aguardando conferência da Secretaria Acadêmica."
+                                : "Aguardando assinatura."}
+                        </p>
+                        {canConferir && p.declaracao.assinadaEm && !p.declaracao.conferidaEm ? (
+                           <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-11 sm:h-9"
+                              disabled={action.isPending}
+                              onClick={() => {
+                                 if (arquivando.current) return;
+                                 arquivando.current = true;
+                                 action.mutate(
+                                    { id: p.id, action: { type: "conferir" } },
+                                    {
+                                       onSettled: () => {
+                                          arquivando.current = false;
+                                       },
+                                       onSuccess: () => declaracaoStatus.current?.focus(),
+                                    },
+                                 );
+                              }}
+                           >
+                              <FolderCheck data-icon="inline-start" /> {action.isPending ? "Arquivando…" : "Conferir e arquivar"}
+                           </Button>
+                        ) : null}
+                     </div>
+                     {action.isError ? (
+                        <p className="text-sm text-destructive" role="alert">
+                           Não foi possível arquivar. Tente novamente.
+                        </p>
+                     ) : null}
+                     <DeclaracaoDocumento processo={p} />
+                  </TabsContent>
+
+                  <TabsContent value="disciplinas" className="flex-col gap-4 data-[state=active]:flex">
+                     {ativo && p.status !== "AGUARDANDO_AVA" ? (
+                        <p className="text-sm text-foreground">As disciplinas entram na fila da Integração AVA depois da efetivação.</p>
+                     ) : null}
+                     <DisciplinasChecklist processo={p} />
+                  </TabsContent>
+
+                  <TabsContent value="historico" className="flex-col gap-4 data-[state=active]:flex">
+                     <p className="text-sm text-muted-foreground">Tudo o que aconteceu no processo, do mais recente ao mais antigo.</p>
+                     <Historico processo={p} onVerEnvio={setEnvio} />
+                  </TabsContent>
+               </div>
+            </Tabs>
+         </div>
+
          <p role="status" className="sr-only">
             {clipboard}
          </p>
 
-         <DecisaoDialog
-            processo={decidir ? p : null}
-            decisao={decidir ?? "APROVADO"}
-            onOpenChange={open => !open && setDecidir(null)}
-            focusFallback={() => titulo.current?.focus()}
-         />
          <EnvioPreviewDialog processo={p} envio={envio} onClose={() => setEnvio(null)} />
          <CancelarDialog
             key={cancelar ? p.id : "fechado"}

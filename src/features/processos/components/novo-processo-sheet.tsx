@@ -4,7 +4,7 @@ import { FieldLabel } from "@/components/ui/field-label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { entradaVigente, getFaseEntrada, MODALIDADE_LABEL, useEntradas, type Modalidade } from "@/features/prazos";
+import { entradaVigente, getFaseEntrada, MODALIDADE_LABEL, rotuloEntrada, useEntradas, type Modalidade } from "@/features/prazos";
 import { useAbrirProcesso } from "@/features/processos/api/processo.mutations";
 import { useProcessoSheet } from "@/features/processos/hooks/use-processo-sheet";
 import { cursoInfo, cursosPorModalidade, EQUIPE, seriesDoCurso, TIPO_META, TIPOS_ORDEM, UNIDADES } from "@/features/processos/lib/catalogo";
@@ -155,7 +155,7 @@ export function NovoProcessoSheet({ trigger }: { trigger: ReactElement }) {
                            <Callout
                               tone={fase === "FORA_DE_PRAZO" ? "warning" : "info"}
                               icon={fase === "FORA_DE_PRAZO" ? CalendarClock : AlertTriangle}
-                              title={`Entrada ${entrada.codigo} · ${entrada.nome}`}
+                              title={`Entrada ${rotuloEntrada(entrada)} · ${entrada.nome}`}
                            >
                               {fase === "FORA_DE_PRAZO"
                                  ? `Fora de prazo aberto até ${formatDate(entrada.fimForaDePrazo)}.`

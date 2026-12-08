@@ -4,7 +4,7 @@ import { useProcessoSheet } from "@/features/processos/hooks/use-processo-sheet"
 import { useProcessosVisiveis } from "@/features/processos/hooks/use-processos-visiveis";
 import { matchBusca } from "@/features/processos/lib/processo.utils";
 import { navigationFor } from "@/config/navigation";
-import { useThemeStore } from "@/stores/theme.store";
+import { changeTheme } from "@/lib/theme-transition";
 import { useNavigate } from "react-router-dom";
 import { Search, SunMoon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -15,7 +15,6 @@ export function BuscaProcesso() {
    const [busca, setBusca] = useState("");
    const { data, persona } = useProcessosVisiveis();
    const navegar = useNavigate();
-   const mudarTema = useThemeStore(s => s.setTheme);
    const destinos = navigationFor(persona.perfil).flatMap(grupo => grupo.items);
    function concluir(acao: () => void) {
       setOpen(false);
@@ -47,7 +46,7 @@ export function BuscaProcesso() {
          >
             <Search className="size-4" />
             <span className="flex-1 text-left">Buscar processos e ações…</span>
-            <kbd className="rounded border border-border bg-card px-1.5 font-mono text-[10px]">Ctrl K</kbd>
+            <kbd className="rounded border border-border bg-card px-1.5 font-mono text-xs">Ctrl K</kbd>
          </button>
          <button
             type="button"
@@ -58,7 +57,15 @@ export function BuscaProcesso() {
             <Search className="size-4" />
          </button>
 
-         <CommandDialog open={open} onOpenChange={next => { setOpen(next); if (!next) setBusca(""); }} title="Buscar processo" description="RA, nome do aluno ou protocolo">
+         <CommandDialog
+            open={open}
+            onOpenChange={next => {
+               setOpen(next);
+               if (!next) setBusca("");
+            }}
+            title="Buscar processo"
+            description="RA, nome do aluno ou protocolo"
+         >
             <CommandInput placeholder="RA, nome, protocolo ou ação…" value={busca} onValueChange={setBusca} />
             <CommandList className="max-h-[420px]">
                <CommandEmpty>Nenhum resultado. Tente um RA, nome ou ação.</CommandEmpty>
@@ -77,7 +84,7 @@ export function BuscaProcesso() {
                         <span className="w-16 font-mono text-xs text-primary tabular">{p.aluno.ra}</span>
                         <span className="min-w-0 flex-1">
                            <span className="block truncate text-sm font-medium">{p.aluno.nome}</span>
-                           <span className="block truncate text-[11px] text-muted-foreground">
+                           <span className="block truncate text-xs text-muted-foreground">
                               {p.id} · {p.curso}
                            </span>
                         </span>
@@ -86,14 +93,20 @@ export function BuscaProcesso() {
                   ))}
                </CommandGroup>
                <CommandGroup heading="Ir para">
-                  {destinos.map(item => <CommandItem key={item.path} value={`Abrir ${item.label}`} onSelect={() => concluir(() => navegar(item.path))}>
-                     <item.icon />{item.label}
-                  </CommandItem>)}
+                  {destinos.map(item => (
+                     <CommandItem key={item.path} value={`Abrir ${item.label}`} onSelect={() => concluir(() => navegar(item.path))}>
+                        <item.icon />
+                        {item.label}
+                     </CommandItem>
+                  ))}
                </CommandGroup>
                <CommandGroup heading="Aparência">
-                  {(["light", "dark"] as const).map(t => <CommandItem key={t} onSelect={() => concluir(() => mudarTema(t))}>
-                     <SunMoon />Usar tema {t === "light" ? "claro" : "escuro"}
-                  </CommandItem>)}
+                  {(["light", "dark"] as const).map(t => (
+                     <CommandItem key={t} onSelect={() => concluir(() => changeTheme(t))}>
+                        <SunMoon />
+                        Usar tema {t === "light" ? "claro" : "escuro"}
+                     </CommandItem>
+                  ))}
                </CommandGroup>
             </CommandList>
          </CommandDialog>

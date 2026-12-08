@@ -1,5 +1,5 @@
 import type { ComunicacaoVars } from "@/features/comunicacoes";
-import { MODALIDADE_LABEL } from "@/features/prazos";
+import { codigoEntrada, MODALIDADE_LABEL } from "@/features/prazos";
 import { ORIGEM_LABEL, SLA_ASSINATURA_HORAS, SLA_AVA_HORAS, SLA_COORDENACAO_HORAS, TIPO_META } from "@/features/processos/lib/catalogo";
 import type { Processo } from "@/features/processos/types/processo.schema";
 import { firstName, formatDate, formatDateTime, hoursSince } from "@/lib/format";
@@ -62,7 +62,7 @@ export function processoVars(p: Processo): ComunicacaoVars {
       SERIE: p.serie,
       MODALIDADE: MODALIDADE_LABEL[p.modalidade],
       UNIDADE: p.unidade,
-      ENTRADA: p.entradaCodigo,
+      ENTRADA: codigoEntrada(p.entradaCodigo, p.modalidade),
       TIPO: meta.label,
       ORIGEM: ORIGEM_LABEL[p.origem],
       PROTOCOLO: p.id,

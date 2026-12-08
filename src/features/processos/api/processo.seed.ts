@@ -472,7 +472,7 @@ const SPECS: Spec[] = [
       passos: [4, 26],
       resp: CAMILA,
       conferida: true,
-      motivo: "Mais de 40% do bimestre já ministrado. Orientar o ingresso na entrada 2027/1.",
+      motivo: "Mais de 40% do bimestre já ministrado. Orientar o ingresso na entrada 2027/71.",
    },
    {
       status: "NEGADO",
@@ -633,11 +633,48 @@ const SPECS: Spec[] = [
       entrada: "EADH-2026-3",
       conferida: true,
    },
+
+   // Negociação online: acordo financeiro fechado depois do prazo de matrícula
+   { status: "AGUARDANDO_ASSINATURA", tipo: "NEGOCIACAO_ONLINE", modalidade: "EAD", curso: C("ADM"), serie: 4, aberto: 14, resp: RENATA },
+   {
+      status: "AGUARDANDO_COORDENACAO",
+      tipo: "NEGOCIACAO_ONLINE",
+      modalidade: "EAD",
+      curso: C("ADS"),
+      serie: 3,
+      aberto: 30,
+      passos: [3],
+      resp: ALINE,
+      conferida: true,
+   },
+   {
+      status: "AGUARDANDO_EFETIVACAO",
+      tipo: "NEGOCIACAO_ONLINE",
+      modalidade: "HIBRIDO",
+      curso: C("PED"),
+      serie: 5,
+      aberto: 52,
+      passos: [4, 18],
+      resp: RENATA,
+      conferida: true,
+   },
+   {
+      status: "CONCLUIDO",
+      tipo: "NEGOCIACAO_ONLINE",
+      modalidade: "EAD",
+      curso: C("GRH"),
+      serie: 2,
+      aberto: 160,
+      passos: [5, 22, 30, 8],
+      resp: ALINE,
+      conferida: true,
+   },
 ];
 
 function origemDe(tipo: TipoProcesso, i: number): Origem {
    if (tipo === "MATRICULA_CALOURO") return "SISTEMA_MATRICULAS";
    if (tipo === "REMATRICULA") return i % 3 === 0 ? "APP_ALUNO" : "PORTAL_ALUNO";
+   if (tipo === "NEGOCIACAO_ONLINE") return "PORTAL_ALUNO";
    return "SISTEMA_ANALISES";
 }
 

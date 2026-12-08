@@ -1,7 +1,9 @@
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 export type Theme = "dark" | "light" | "system";
+export type ResolvedTheme = Exclude<Theme, "system">;
 
 type ThemeState = {
    theme: Theme;
@@ -26,20 +28,35 @@ export const useThemeStore = create<ThemeState>()(
    ),
 );
 
-if (typeof window !== "undefined") {
-   const mediaQuery = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+const mediaQuery =
+   typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
+/** Converte a preferência salva no tema que está na tela. */
+export function resolveTheme(theme: Theme): ResolvedTheme {
+   if (theme !== "system") return theme;
+   return mediaQuery?.matches ? "dark" : "light";
+}
+
+function subscribeSystemTheme(onChange: () => void) {
+   mediaQuery?.addEventListener?.("change", onChange);
+   return () => mediaQuery?.removeEventListener?.("change", onChange);
+}
+
+/** Tema efetivo, inclusive quando a preferência segue o sistema operacional. */
+export function useResolvedTheme(): ResolvedTheme {
+   const theme = useThemeStore(store => store.theme);
+   const prefersDark = useSyncExternalStore(subscribeSystemTheme, () => mediaQuery?.matches ?? false, () => false);
+   if (theme !== "system") return theme;
+   return prefersDark ? "dark" : "light";
+}
+
+if (typeof window !== "undefined") {
    function applyTheme(theme: Theme) {
       const root = document.documentElement;
+      const resolved = resolveTheme(theme);
       root.classList.remove("light", "dark");
-      const prefersDark = mediaQuery?.matches ?? false;
-      const isDark = theme === "dark" || (theme === "system" && prefersDark);
-      if (theme === "system") {
-         root.classList.add(prefersDark ? "dark" : "light");
-      } else {
-         root.classList.add(theme);
-      }
-      root.style.colorScheme = isDark ? "dark" : "light";
+      root.classList.add(resolved);
+      root.style.colorScheme = resolved;
    }
 
    applyTheme(useThemeStore.getState().theme);

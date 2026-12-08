@@ -22,8 +22,6 @@ const URL_ACOMPANHAR = `${PORTAL_URL}/solicitacoes/{{PROTOCOLO}}`;
 const URL_PROCESSO = `${APP_URL}/processos/{{PROTOCOLO}}`;
 const URL_AVA_PAINEL = `${APP_URL}/integracao-ava`;
 const URL_ATENDIMENTO = `${PORTAL_URL}/atendimento`;
-const URL_REMATRICULA_FDP = `${PORTAL_URL}/rematricula-fora-de-prazo`;
-const URL_RETORNO = `${PORTAL_URL}/retorno-aos-estudos`;
 
 const REMETENTE_ALUNO = { remetenteNome: "UniAnchieta", remetenteEmail: "naoresponda@anchieta.br" } as const;
 const REMETENTE_SISTEMA = { remetenteNome: "Matrícula Fora de Prazo", remetenteEmail: "matricula.foradeprazo@anchieta.br" } as const;
@@ -90,7 +88,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
             {
                tipo: "dados",
                linhas: [
-                  { rotulo: "Protocolo", valor: "{{PROTOCOLO}}" },
+                  { rotulo: "Protocolo nº", valor: "{{PROTOCOLO}}" },
                   { rotulo: "Curso", valor: "{{CURSO}}" },
                   { rotulo: "Modalidade", valor: "{{MODALIDADE}}" },
                   { rotulo: "Unidade/Polo", valor: "{{UNIDADE}}" },
@@ -134,7 +132,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
             {
                tipo: "dados",
                linhas: [
-                  { rotulo: "Protocolo", valor: "{{PROTOCOLO}}" },
+                  { rotulo: "Protocolo nº", valor: "{{PROTOCOLO}}" },
                   { rotulo: "Prazo final", valor: "{{PRAZO_FINAL}}" },
                ],
             },
@@ -162,7 +160,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
          "Quando o aluno pede a rematrícula fora de prazo pelo Portal ou pelo app (aviso de vínculo encerrado), antes do envio da declaração.",
       email: {
          assunto: "Recebemos sua solicitação de rematrícula fora de prazo",
-         preheader: "Guarde o protocolo {{PROTOCOLO}} e aguarde a declaração de ciência.",
+         preheader: "Guarde o protocolo nº {{PROTOCOLO}} e aguarde a declaração de ciência.",
          prioridade: "NORMAL",
          ...REMETENTE_ALUNO,
          ...PARA_ALUNO,
@@ -175,7 +173,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
             {
                tipo: "dados",
                linhas: [
-                  { rotulo: "Protocolo", valor: "{{PROTOCOLO}}" },
+                  { rotulo: "Protocolo nº", valor: "{{PROTOCOLO}}" },
                   { rotulo: "Curso", valor: "{{CURSO}}" },
                   { rotulo: "Série", valor: "{{SERIE}}" },
                   { rotulo: "Modalidade", valor: "{{MODALIDADE}}" },
@@ -214,7 +212,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
             {
                tipo: "dados",
                linhas: [
-                  { rotulo: "Protocolo", valor: "{{PROTOCOLO}}" },
+                  { rotulo: "Protocolo nº", valor: "{{PROTOCOLO}}" },
                   { rotulo: "Aprovada em", valor: "{{DATA_DECISAO}}" },
                ],
             },
@@ -263,7 +261,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
             {
                tipo: "dados",
                linhas: [
-                  { rotulo: "Protocolo", valor: "{{PROTOCOLO}}" },
+                  { rotulo: "Protocolo nº", valor: "{{PROTOCOLO}}" },
                   { rotulo: "Analisada em", valor: "{{DATA_DECISAO}}" },
                ],
             },
@@ -319,88 +317,6 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
          link: { texto: "Acessar disciplinas", url: AVA_URL },
       },
    },
-   {
-      id: "ALUNO_VINCULO_ENCERRADO_PRAZO",
-      destinatario: "ALUNO",
-      nome: "Vínculo encerrado · prazo de rematrícula",
-      gatilho:
-         "No dia seguinte ao fim do prazo regular de rematrícula, quando a rotina remove as pré-matrículas não confirmadas e os boletos em aberto.",
-      email: {
-         assunto: "Vínculo encerrado — o prazo de rematrícula acabou",
-         preheader: "Ainda é possível solicitar rematrícula até {{PRAZO_FINAL}}.",
-         prioridade: "ALTA",
-         ...REMETENTE_ALUNO,
-         ...PARA_ALUNO,
-         blocos: [
-            SAUDACAO_ALUNO,
-            {
-               tipo: "paragrafo",
-               texto: "O prazo de rematrícula terminou e não identificamos a confirmação da sua rematrícula em **{{CURSO}}**. Por isso, em **{{DATA_LIMPEZA}}**, sua pré-matrícula e os boletos em aberto foram cancelados e o seu vínculo foi encerrado.",
-            },
-            {
-               tipo: "dados",
-               linhas: [
-                  { rotulo: "Curso", valor: "{{CURSO}}" },
-                  { rotulo: "Pré-matrícula", valor: "cancelada em {{DATA_LIMPEZA}}" },
-                  { rotulo: "Boletos cancelados", valor: "{{PARCELAS}}" },
-                  { rotulo: "Rematrícula fora de prazo", valor: "até {{PRAZO_FINAL}}" },
-               ],
-            },
-            {
-               tipo: "paragrafo",
-               texto: "**Ainda dá tempo de continuar.** Você pode solicitar a rematrícula fora de prazo até **{{PRAZO_FINAL}}**.",
-            },
-            { tipo: "link", texto: "Quero seguir com minha rematrícula", url: URL_REMATRICULA_FDP },
-            {
-               tipo: "paragrafo",
-               texto: "Os boletos cancelados não devem ser pagos. Se a rematrícula for aprovada, novos boletos serão emitidos.",
-            },
-            ASSINATURA_ALUNO,
-         ],
-      },
-      push: {
-         titulo: "Confira o prazo de rematrícula",
-         corpo: "Sua pré-matrícula foi cancelada. Você pode pedir rematrícula fora de prazo até {{PRAZO_FINAL}}.",
-         detalhe:
-            "O prazo de rematrícula terminou e não identificamos a confirmação da sua rematrícula em **{{CURSO}}**. Sua pré-matrícula e os boletos em aberto foram cancelados.\n\n**Ainda dá tempo:** você pode solicitar a rematrícula fora de prazo até **{{PRAZO_FINAL}}**.",
-         link: { texto: "Solicitar rematrícula", url: URL_REMATRICULA_FDP },
-      },
-   },
-   {
-      id: "ALUNO_VINCULO_ENCERRADO_NAO_RENOVACAO",
-      destinatario: "ALUNO",
-      nome: "Vínculo encerrado · não renovação",
-      gatilho: "No dia seguinte ao prazo final da rematrícula fora de prazo, para quem não renovou a matrícula.",
-      email: {
-         assunto: "Vínculo encerrado devido a não renovação da matrícula",
-         preheader: "Seu histórico acadêmico permanece disponível para o retorno aos estudos.",
-         prioridade: "NORMAL",
-         ...REMETENTE_ALUNO,
-         ...PARA_ALUNO,
-         blocos: [
-            SAUDACAO_ALUNO,
-            {
-               tipo: "paragrafo",
-               texto: "O prazo para rematrícula, inclusive fora de prazo, terminou em **{{PRAZO_FINAL}}** e não identificamos a renovação da sua matrícula em **{{CURSO}}**. Por isso, seu vínculo com o Centro Universitário Padre Anchieta foi encerrado neste período letivo.",
-            },
-            {
-               tipo: "paragrafo",
-               texto: "Seu histórico acadêmico continua registrado. Se quiser retomar os estudos, você pode solicitar o **retorno no próximo período**.",
-            },
-            { tipo: "link", texto: "Quero voltar a estudar no próximo período", url: URL_RETORNO },
-            { tipo: "paragrafo", texto: "Estaremos aqui quando você decidir voltar." },
-            ASSINATURA_ALUNO,
-         ],
-      },
-      push: {
-         titulo: "Prazo de rematrícula encerrado",
-         corpo: "Seu vínculo foi encerrado neste período letivo. Você pode solicitar o retorno no próximo período.",
-         detalhe:
-            "O prazo de rematrícula terminou em **{{PRAZO_FINAL}}** e não identificamos a renovação da sua matrícula em **{{CURSO}}**. Seu vínculo foi encerrado neste período letivo.\n\nSeu histórico continua registrado e você pode solicitar o **retorno no próximo período**.",
-         link: { texto: "Solicitar retorno aos estudos", url: URL_RETORNO },
-      },
-   },
-
    /* --------------------------- Coordenação -------------------------- */
    {
       id: "COORD_SOLICITACAO",
@@ -513,7 +429,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
                tipo: "lista",
                itens: [
                   "Efetive a matrícula no {{SISTEMA_EFETIVACAO}}.",
-                  `Marque a etapa como concluída no [processo {{PROTOCOLO}}](${URL_PROCESSO}).`,
+                  `Marque a etapa como concluída no [processo nº {{PROTOCOLO}}](${URL_PROCESSO}).`,
                   "A Integração AVA é acionada automaticamente e o(a) aluno(a) é avisado(a) quando o acesso for liberado.",
                ],
             },
@@ -658,7 +574,7 @@ export const COMUNICACOES: ComunicacaoModelo[] = [
                   { rotulo: "Série", valor: "{{SERIE}}" },
                   { rotulo: "Modalidade", valor: "{{MODALIDADE}}" },
                   { rotulo: "Unidade/Polo", valor: "{{UNIDADE}}" },
-                  { rotulo: "Protocolo", valor: "{{PROTOCOLO}}" },
+                  { rotulo: "Protocolo nº", valor: "{{PROTOCOLO}}" },
                   { rotulo: "Assinado em", valor: "{{DATA_ASSINATURA}}" },
                ],
             },

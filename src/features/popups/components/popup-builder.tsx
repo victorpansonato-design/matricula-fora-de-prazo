@@ -138,7 +138,7 @@ export function PopupBuilder({ popup, entrada }: { popup: Popup; entrada: Entrad
                            animate={{ opacity: 1 }}
                            exit={{ opacity: 0 }}
                            transition={{ duration: 0.18 }}
-                           className="text-[13px] text-muted-foreground"
+                           className="text-sm text-muted-foreground"
                         >
                            {modo === "editar"
                               ? "Clique no popup para editar."
@@ -217,7 +217,7 @@ export function PopupBuilder({ popup, entrada }: { popup: Popup; entrada: Entrad
                   type="button"
                   onClick={() => setDraft(salvo)}
                   disabled={!dirty || save.isPending}
-                  className="h-10 cursor-pointer rounded-lg bg-muted px-5 text-[13px] font-medium text-foreground transition-colors hover:bg-secondary disabled:cursor-default disabled:opacity-60"
+                  className="h-10 cursor-pointer rounded-lg bg-muted px-5 text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:cursor-default disabled:opacity-60"
                >
                   Cancelar
                </button>
@@ -247,7 +247,7 @@ function SalvarButton({
          onClick={onClick}
          disabled={!canEdit || disabled || pending}
          className={cn(
-            "inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-primary px-5 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90",
+            "inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90",
             "disabled:cursor-default disabled:opacity-55",
          )}
       >

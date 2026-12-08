@@ -2,7 +2,7 @@
 :root {
    color-scheme: light;
    --radius: 0.625rem;
-   --anchieta-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+   --anchieta-sans: "Atkinson Hyperlegible Next", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
    --anchieta-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
    --type-page: clamp(1.85rem, 2.4vw, 2.6rem);
    --type-section: 1.25rem;
@@ -47,7 +47,7 @@
    --secondary-foreground: oklch(22% 0.03 264);
 
    --muted: oklch(96.5% 0.006 264);
-   --muted-foreground: oklch(48% 0.022 264);
+   --muted-foreground: oklch(40% 0.024 264);
 
    --accent: var(--brand-yellow);
    --accent-foreground: oklch(22% 0.04 86);
@@ -75,6 +75,22 @@
    --chart-3: oklch(60% 0.13 200);
    --chart-4: oklch(56% 0.13 152);
    --chart-5: oklch(58% 0.21 27);
+
+   /* Etapas do processo nas barras do painel (amarelo pendente, verdes aprovado/concluído, laranja AVA, vermelho negado). */
+   --etapa-pendente: oklch(74% 0.16 80);
+   --etapa-aprovado: oklch(64% 0.15 145);
+   --etapa-ava: oklch(63% 0.18 48);
+   --etapa-concluido: oklch(47% 0.12 152);
+   --etapa-negado: oklch(52% 0.2 27);
+
+   /* Tipos de pedido na rosca do painel: uma escala do azul institucional, do maior volume (mais escuro) ao menor. */
+   --tipo-calouro: oklch(30% 0.11 264);
+   --tipo-rematricula: oklch(40% 0.15 264);
+   --tipo-retorno: oklch(50% 0.15 264);
+   --tipo-portador: oklch(59% 0.13 264);
+   --tipo-transf-externa: oklch(68% 0.1 264);
+   --tipo-transf-interna: oklch(77% 0.07 264);
+   --tipo-negociacao: oklch(85% 0.045 264);
 
    /* A sidebar faz parte da moldura: herda --shell para fundir com o fundo. */
    --sidebar: var(--shell);
@@ -113,7 +129,7 @@
    --secondary-foreground: oklch(96% 0.006 264);
 
    --muted: oklch(22% 0.025 264);
-   --muted-foreground: oklch(76% 0.018 264);
+   --muted-foreground: oklch(82% 0.016 264);
 
    --accent: oklch(82% 0.165 86);
    --accent-foreground: oklch(18% 0.04 86);
@@ -142,6 +158,20 @@
    --chart-4: oklch(68% 0.14 152);
    --chart-5: oklch(65% 0.2 27);
 
+   --etapa-pendente: oklch(76% 0.15 84);
+   --etapa-aprovado: oklch(70% 0.14 145);
+   --etapa-ava: oklch(67% 0.17 50);
+   --etapa-concluido: oklch(56% 0.12 152);
+   --etapa-negado: oklch(60% 0.19 27);
+
+   --tipo-calouro: oklch(84% 0.07 264);
+   --tipo-rematricula: oklch(74% 0.11 264);
+   --tipo-retorno: oklch(65% 0.14 264);
+   --tipo-portador: oklch(56% 0.15 264);
+   --tipo-transf-externa: oklch(48% 0.13 264);
+   --tipo-transf-interna: oklch(40% 0.1 264);
+   --tipo-negociacao: oklch(34% 0.07 264);
+
    --sidebar: var(--shell);
    --sidebar-foreground: var(--shell-foreground);
    --sidebar-primary: oklch(65% 0.15 263.91);
@@ -151,4 +181,3 @@
    --sidebar-border: oklch(21% 0.026 264);
    --sidebar-ring: oklch(65% 0.15 263.91);
 }
-

@@ -1,4 +1,4 @@
-﻿import { ETAPAS, STATUS_META } from "@/features/processos/lib/catalogo";
+import { ETAPAS, STATUS_META } from "@/features/processos/lib/catalogo";
 import type { Processo } from "@/features/processos/types/processo.schema";
 import { cn } from "@/lib/utils";
 import { Check, Circle, Minus } from "lucide-react";
@@ -17,7 +17,7 @@ export function ProcessoStepper({ processo, dense = false }: { processo: Process
    const atual = interrompido ? etapaInterrompida(processo) : meta.etapa;
    const concluido = processo.status === "CONCLUIDO";
 
-   return (
+   const lista = (
       <ol className={cn("grid grid-cols-5 gap-1", !dense && "sm:gap-2")} aria-label="Etapas do processo">
          {ETAPAS.map((etapa, i) => {
             const feita = concluido || i < atual;
@@ -53,7 +53,13 @@ export function ProcessoStepper({ processo, dense = false }: { processo: Process
                      {i < ETAPAS.length - 1 ? <span className={cn("h-px flex-1", feita ? "bg-primary/45" : "bg-border")} /> : null}
                   </span>
                   {!dense ? (
-                     <span aria-hidden className="mt-1.5 block text-xs leading-tight whitespace-normal">
+                     <span
+                        aria-hidden
+                        className={cn(
+                           "mt-1.5 hidden text-sm leading-tight whitespace-normal sm:block",
+                           corrente && "font-semibold text-foreground",
+                        )}
+                     >
                         {etapa.key === "coordenacao" ? (
                            <>
                               <span className="sm:hidden">Decisão</span>
@@ -68,5 +74,23 @@ export function ProcessoStepper({ processo, dense = false }: { processo: Process
             );
          })}
       </ol>
+   );
+   if (dense) return lista;
+   const etapaAtual = ETAPAS[Math.min(atual, ETAPAS.length - 1)]!;
+   return (
+      <div>
+         {lista}
+         {/* No celular os cinco rótulos não cabem lado a lado: mostra só a etapa em foco. */}
+         <p aria-hidden className="mt-2 text-sm sm:hidden">
+            {concluido ? (
+               <strong className="font-semibold">Acesso liberado</strong>
+            ) : (
+               <>
+                  Etapa {atual + 1} de {ETAPAS.length} · <strong className="font-semibold">{etapaAtual.label}</strong>
+                  {interrompido ? " (interrompida)" : ""}
+               </>
+            )}
+         </p>
+      </div>
    );
 }
